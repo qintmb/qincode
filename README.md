@@ -342,15 +342,18 @@ The plain chords are on the **Command key**, the way a Mac reader expects them: 
 thirty actions from the manual to the git panel — stays where it was.
 
 A Command chord only arrives in a terminal that reports the Command key: **Ghostty**, **kitty**,
-**WezTerm** and **iTerm2** do, Terminal.app never does. Ghostty also keeps `Cmd+C` and `Cmd+V`
-for its own clipboard, so let them through in its config:
+**WezTerm** and **iTerm2** do, Terminal.app never does. Ghostty keeps `Cmd+C`, `Cmd+V` and
+`Cmd+A` for itself, so release them in its config:
 
 ```ini
-keybind = unconsumed:super+c=copy_to_clipboard:mixed
+keybind = super+c=unbind
 keybind = super+v=unbind
 keybind = super+a=unbind
 keybind = shift+insert=paste_from_clipboard
 ```
+
+Ghostty still copies a mouse selection by itself — `copy-on-select` is on by default — and
+`Shift+Insert` pastes into the terminal.
 
 Settings live in `~/.config/cleecode/settings.toml` — the path the upstream project used, kept
 so an existing configuration keeps working.

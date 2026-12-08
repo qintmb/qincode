@@ -591,14 +591,18 @@ rather than ending the process: a broken terminal costs you that terminal, at mo
 | `Alt`+drag | Column selection (also in the Edit menu, then `Shift`+arrows). Typing writes on every line of the block, `Backspace` deletes on every line, `Esc` drops it |
 
 The `Cmd` chords need a terminal that reports the Command key: Ghostty, kitty, WezTerm and
-iTerm2 do, Terminal.app never does. Ghostty also keeps `Cmd+C` and `Cmd+V` for its own
-clipboard, so let them through in its config:
+iTerm2 do, Terminal.app never does. Ghostty keeps `Cmd+C`, `Cmd+V` and `Cmd+A` for itself, so
+release them in its config:
 
 ```ini
-keybind = unconsumed:super+c=copy_to_clipboard:mixed
+keybind = super+c=unbind
 keybind = super+v=unbind
 keybind = super+a=unbind
+keybind = shift+insert=paste_from_clipboard
 ```
+
+Ghostty still copies a mouse selection by itself (`copy-on-select` is on by default), and
+`Shift+Insert` pastes into the terminal.
 
 
 In the file tree: `↑↓` move, `→` expand, `←` collapse or jump to parent, `Enter` / double-click
