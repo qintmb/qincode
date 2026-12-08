@@ -1,6 +1,6 @@
 //! Handing a pane's picture to a kitty host ourselves, instead of through `ratatui-image`.
 //!
-//! This exists for one number. While a film plays in a pane, CleeCode spends thirteen per cent
+//! This exists for one number. While a film plays in a pane, Qincode spends thirteen per cent
 //! of a core, and sixty-nine per cent of that is the `write` that puts the frame on the host's
 //! terminal: 1.36 MB of escape sequence, thirty times a second. The picture `mpv` hands over is
 //! already three bytes a pixel, and the kitty graphics protocol will take it that way — `f=24`
@@ -38,10 +38,10 @@
 //!
 //! Since then the frame has stopped travelling by value at all, where the host will have it the
 //! other way. Measured in a real Ghostty at thirty frames a second, a pane playing a film handed
-//! over 2.1 MB an escape and spent 66.8 % of everything CleeCode's CPU went on inside one
+//! over 2.1 MB an escape and spent 66.8 % of everything Qincode's CPU went on inside one
 //! `write`; another 27.6 % was ratatui diffing a cell whose symbol was that same two megabytes,
 //! which moves with the same number. So the picture now goes into a POSIX shared-memory segment
-//! CleeCode owns and the escape carries only its name — `t=s`, sixty bytes rather than two
+//! Qincode owns and the escape carries only its name — `t=s`, sixty bytes rather than two
 //! million — which is the same road `mpv` already uses to hand frames *to* a pane. See `stage`
 //! for the ring of segments and who owns one after it has been read, `by_name` for the single
 //! question that decides whether the road is taken, and the note on `encode_by` for the shape of
@@ -184,7 +184,7 @@ fn by_name() -> bool {
 /// Four, and the number is the answer to two different questions at once. The first is how many
 /// frames may be in flight: the escape naming a segment is written into a cell, the cell reaches
 /// the host when ratatui flushes, and the host reads it some unknown moment later — so a ring of
-/// one would be CleeCode writing frame N+1 into the pages the host is reading frame N out of,
+/// one would be Qincode writing frame N+1 into the pages the host is reading frame N out of,
 /// which is tearing, intermittently, in exactly the way no test catches. The second is how many
 /// pictures may be on screen: the ring is the process's and not the pane's, so two panes each
 /// playing a film take two slots of every editor frame, and four leaves each of them a full
@@ -229,7 +229,7 @@ static RING: Mutex<Ring> = Mutex::new(Ring { next: 0, slots: [Frame { addr: 0, l
 /// the leading slash**, and `shm_open` answers `ENAMETOOLONG` past it — which arrives here as a
 /// segment that was never created, and reads exactly like a host that said no. `preview.rs` has
 /// the same note over its probe fixtures and the same arithmetic. This name is
-/// `/clee-frame-` (twelve) plus a pid (seven at the very widest anything writes one) plus a dash
+/// `/qincode-frame-` (twelve) plus a pid (seven at the very widest anything writes one) plus a dash
 /// and one digit of slot: twenty-one, with ten to spare, and there is a test that says so.
 ///
 /// The leading slash is part of the name and stays part of what is transmitted. `mpv` strips it
@@ -238,7 +238,7 @@ static RING: Mutex<Ring> = Mutex::new(Ring { next: 0, slots: [Frame { addr: 0, l
 /// receiving end. Sent whole, both hosts look up the same thing.
 #[cfg(unix)]
 fn frame_name(slot: usize) -> String {
-    format!("/clee-frame-{}-{slot}", std::process::id())
+    format!("/qincode-frame-{}-{slot}", std::process::id())
 }
 
 /// Puts a frame in the next segment of the ring and returns the name to send, or `None` when
@@ -296,7 +296,7 @@ fn stage(bytes: &[u8]) -> Option<String> {
         }
         // Either the name is held at the wrong length — a pane resized around a film — or
         // something is there that should not be, such as a segment left behind by a previous
-        // CleeCode killed on the same pid. Removing it is removing our own name and nobody
+        // Qincode killed on the same pid. Removing it is removing our own name and nobody
         // else's, since the pid in it is this process's.
         // SAFETY: a nul-terminated name.
         unsafe { libc::shm_unlink(spelling.as_ptr()) };
@@ -370,7 +370,7 @@ fn stage(_bytes: &[u8]) -> Option<String> {
 ///
 /// A session that is killed rather than closed still leaks them. That is the same hole
 /// `preview.rs` leaves behind its probe fixtures and it is bounded the same way — `FRAMES`
-/// names, all carrying this pid, all of which the next CleeCode on that pid removes on its first
+/// names, all carrying this pid, all of which the next Qincode on that pid removes on its first
 /// turn of the ring.
 pub fn release_frames() {
     #[cfg(unix)]
@@ -532,11 +532,11 @@ impl PaneKitty {
     /// a global every other test in the process shares. So the question is asked once, at the
     /// top, and everything below it is a function of the answer.
     ///
-    /// **`t=s`: the frame by name.** The picture goes into a segment of CleeCode's own and the
+    /// **`t=s`: the frame by name.** The picture goes into a segment of Qincode's own and the
     /// escape carries the name of it — which is some sixty bytes where the same frame by value
     /// is two million, and the whole of why any of this was written. Two things about the shape
     /// of that command are not arbitrary. The payload is the base64 of the *name*, not the name,
-    /// because that is what the protocol says and what CleeCode's own receiving side decodes
+    /// because that is what the protocol says and what Qincode's own receiving side decodes
     /// before it opens anything. And there is no `m` key at all: `m` is the protocol's chunking
     /// and chunking is a thing a direct transmission does, so a command carrying a name is
     /// complete by arriving — `pane_graphics` says the same thing from the other end, where
@@ -1200,7 +1200,7 @@ mod tests {
         assert!(!header.contains("m="), "{header}");
 
         let name = named(&slot.transmit);
-        assert!(name.starts_with("/clee-frame-"), "{name}");
+        assert!(name.starts_with("/qincode-frame-"), "{name}");
         // The escape is now a name and its framing, where the same frame by value is 80,000
         // bytes of base64 — and that ratio is the whole feature.
         assert!(slot.transmit.len() < 128, "{} bytes of escape", slot.transmit.len());
@@ -1330,9 +1330,9 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn a_segment_name_fits_what_the_platform_will_take() {
-        let widest = format!("/clee-frame-{}-{}", u32::MAX, FRAMES - 1);
+        let widest = format!("/qincode-frame-{}-{}", u32::MAX, FRAMES - 1);
         assert!(widest.len() <= 31, "{widest} is {} characters", widest.len());
-        assert!(frame_name(0).starts_with("/clee-frame-"));
+        assert!(frame_name(0).starts_with("/qincode-frame-"));
     }
 
     #[test]

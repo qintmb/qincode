@@ -1,5 +1,5 @@
 //! The Extras panel: the README's "Optional extras", one Enter away instead of one README
-//! away. Each row is a thing CleeCode reaches for and works without — the bundled font, the
+//! away. Each row is a thing Qincode reaches for and works without — the bundled font, the
 //! PDF rasteriser, pandoc and its PDF engine, the picture-to-cells fallback — shown with
 //! whether this machine has it. A missing one, chosen, gets its install command typed at a
 //! shell prompt **unsent**, the drawer launcher's rule word for word: the line is read before

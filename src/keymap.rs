@@ -1,6 +1,6 @@
 //! Where the application layer's chords come from.
 //!
-//! CleeCode's own keys live on `Ctrl+Shift+<letter>` and `Ctrl+Shift+<arrow>`, and the reasons
+//! Qincode's own keys live on `Ctrl+Shift+<letter>` and `Ctrl+Shift+<arrow>`, and the reasons
 //! for that choice — no function keys, no `Alt+<letter>`, no `Ctrl+<arrow>` — are written out
 //! beside the dispatch in `app.rs`. They are sound *for an Italian layout on macOS*, which is
 //! the machine this is developed on, and arbitrary for everybody else: a layout where `Ctrl` is
@@ -79,7 +79,7 @@ pub enum Action {
     SaveAll,
 }
 
-/// Every action, its name in settings.toml, and the chord CleeCode ships with.
+/// Every action, its name in settings.toml, and the chord Qincode ships with.
 ///
 /// One table rather than three matches, because the three would drift: an action added to the
 /// enum and forgotten here is caught by `every_action_has_a_default`, and there is nowhere else
@@ -128,7 +128,7 @@ fn build_table() -> Vec<(Action, &'static str, Chord)> {
         // lists Ctrl+Shift+Z as one — and a digit is a key nobody remembers and nothing spells.
         // Q sits one Shift away from Ctrl+Q, which quits, and the fat finger costs almost
         // nothing in either direction: quitting prompts when there is unsaved work, and a format
-        // arrived at by accident is one Ctrl+Z from never having happened. A chord that could
+        // arrived at by accident is one Cmd+Z from never having happened. A chord that could
         // silently destroy something would not have been allowed to sit there.
         (Action::FormatDocument, "format-document", letter('q')),
         // The arrows, and they are the reason the Super layer exists at all: an expanding
@@ -165,7 +165,7 @@ impl Action {
         table().iter().find(|(_, n, _)| *n == name).map(|(action, _, _)| *action)
     }
 
-    /// The chord CleeCode ships with, whatever settings.toml says.
+    /// The chord Qincode ships with, whatever settings.toml says.
     pub fn default_chord(self) -> Chord {
         table()
             .get(self.index())
@@ -576,7 +576,7 @@ mod tests {
         }
     }
 
-    /// The defaults are exactly what CleeCode has always shipped, and this is the file that says
+    /// The defaults are exactly what Qincode has always shipped, and this is the file that says
     /// so. Almost every one of them is `Ctrl+Shift` and a letter or an arrow — no function key, no
     /// `Alt+<letter>`, no bare `Ctrl+<arrow>` — for the reasons written beside the dispatch.
     ///

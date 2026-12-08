@@ -1,24 +1,24 @@
-.\" Man page for CleeCode. Rendered with: man docs/clee.1
+.\" Man page for Qincode. Rendered with: man docs/qincode.1
 .\" Kept in roff by hand rather than generated: it is short, and a generator would be one more
 .\" thing to keep in step with the key bindings.
-.TH CLEE 1 "November 2026" "CleeCode 0.30.2" "User Commands"
+.TH CLEE 1 "November 2026" "Qincode 0.30.2" "User Commands"
 .SH NAME
-clee \- terminal IDE with a file tree, embedded terminals and syntax highlighting
+qincode \- terminal IDE with a file tree, embedded terminals and syntax highlighting
 .SH SYNOPSIS
-.B clee
+.B qincode
 .RI [ FILE | DIRECTORY ]
 .br
-.B clee
+.B qincode
 .BR \-w " " \fINAME\fR
 .RI [ DIRECTORY ]
 .br
-.B clee
+.B qincode
 .BR \-e " " \fIFILE\fR
 .br
-.B clee
+.B qincode
 .BR \-\-reuse " " \fIFILE\fR ...
 .br
-.B clee
+.B qincode
 .RB [ \-\-install\-font ]
 .RB [ \-\-install\-app ]
 .RB [ \-\-mcp ]
@@ -26,7 +26,7 @@ clee \- terminal IDE with a file tree, embedded terminals and syntax highlightin
 .RB [ \-h ]
 .RB [ \-V ]
 .SH DESCRIPTION
-.B CleeCode
+.B Qincode
 puts an editor, a file tree and real terminals in one window. The terminals are proper ptys, so
 .BR ssh (1),
 .BR vim (1)
@@ -37,7 +37,7 @@ no argument the project is the directory the command was run in, and the files y
 last time come back with it \(em they come back only in the folder they belong to. A directory
 argument becomes the project root, wherever else it sits on the command line; a file argument is
 opened in the current directory. A bare
-.B clee
+.B qincode
 never reopens a saved workspace \(em that is always a deliberate act, with
 .B \-w
 or the Workspace menu.
@@ -60,34 +60,34 @@ shell's startup command run for it. With no
 it lists the workspaces you have and exits.
 .IP
 A directory given as well \(em
-.BR "clee \-w work ." ,
+.BR "qincode \-w work ." ,
 in either order \(em opens that set-up in that directory instead of the root the workspace was
 saved in: the frames, the shells and their startup commands come over, the files do not, since
 they belong to the project you are not in. A file given as well is opened inside the workspace.
 .TP
 .B \-\-install\-font
-Install the bundled CleeCodeMono Nerd Font for the current user, so the file tree's icons render.
+Install the bundled QincodeMono Nerd Font for the current user, so the file tree's icons render.
 Restart the terminal afterwards.
 .TP
 .B \-\-install\-app
 macOS only. Build a
-.B CleeCode.app
+.B Qincode.app
 launcher in
 .IR /Applications ,
 or in
 .I ~/Applications
-when the first is not writable, so CleeCode can sit in the Dock and be chosen as the application
+when the first is not writable, so Qincode can sit in the Dock and be chosen as the application
 that opens a file or a folder. The bundle is built locally rather than downloaded, which is what
 keeps it free of Gatekeeper's quarantine; it needs
 .BR ghostty (1)
 to host the editor, and has the path to
-.B clee
+.B qincode
 compiled into it, so run this again after moving the binary. Uninstall by dragging the app to the
 Bin.
 .TP
 .B \-\-mcp
 Run as a Model Context Protocol server on standard input and output instead of starting the
-editor, so an agent can ask CleeCode what only the editor knows: the files open in tabs and which
+editor, so an agent can ask Qincode what only the editor knows: the files open in tabs and which
 is active
 .RB ( open_files ),
 the active file with the cursor's line and column and the selected text
@@ -100,31 +100,31 @@ which opens it beside the user's work without taking the keyboard focus. No tool
 buffer.
 .IP
 Not meant to be typed. It belongs in the agent's own configuration, for example
-.B claude mcp add clee \-\- clee \-\-mcp
+.B claude mcp add qincode \-\- qincode \-\-mcp
 for
 .BR claude (1).
 The server finds the editor through
 .BR CLEE_SESSION ,
-which every shell CleeCode starts carries and an agent launched in a pane inherits; run outside a
-CleeCode terminal, every tool answers that it is not inside a session.
+which every shell Qincode starts carries and an agent launched in a pane inherits; run outside a
+Qincode terminal, every tool answers that it is not inside a session.
 .TP
 .BR \-\-reuse " " \fIFILE\fR ...
-Hand the files to a CleeCode that is already running and exit at once, without drawing anything or
+Hand the files to a Qincode that is already running and exit at once, without drawing anything or
 touching the terminal. Each one is opened in the running editor as though an
 .B open_file
 had asked for it, made absolute first, so it is found from wherever this was run.
 .IP
 Meant for a launcher rather than for the keyboard: a wrapper handling a double click tries this
 first and starts a real editor only when it fails, so a file opened from Finder lands in the
-window already on screen instead of a second CleeCode beside it. With several windows open, the
+window already on screen instead of a second Qincode beside it. With several windows open, the
 files go to the one whose editor was doing something most recently. Exit status 3 means no
-CleeCode was running to take them \(em the signal the wrapper acts on \(em and is not an error
+Qincode was running to take them \(em the signal the wrapper acts on \(em and is not an error
 worth reporting.
 .TP
 .B \-\-resume
 Start in the project last worked in, whatever directory the command was run from. This is what
 the Dock launcher uses, because an icon has no current directory; a bare
-.B clee
+.B qincode
 still opens where you are standing.
 .TP
 .BR \-h ", " \-\-help
@@ -179,23 +179,23 @@ on a .py file, the \fB[run_commands]\fR entry for any other extension.
 .B Ctrl+Shift+U
 Resize mode: arrows grow the focused frame, Shift+arrow shrinks it, Esc or Enter leaves.
 .TP
-.BR Ctrl+P ", " Ctrl+O
+.BR Cmd+P ", " Cmd+O
 Command palette and quick open, both fuzzy. Nothing needs to be memorised.
 .SS Files and editing
 .TP
-.BR Ctrl+S ", " Ctrl+Shift+S
+.BR Cmd+S ", " Ctrl+Shift+S
 Save, save all. An unnamed buffer asks for a name.
 .TP
-.BR Ctrl+W ", " Ctrl+D
+.BR Ctrl+W ", " Cmd+D
 Close the current tab, prompting if it is unsaved.
 .TP
-.BR Ctrl+Z ", " Ctrl+Y
+.BR Cmd+Z ", " Cmd+Y
 Undo, redo.
 .TP
 .BR Ctrl+F ", " Ctrl+G
 Find and replace, go to line.
 .TP
-.B Ctrl+K
+.B Cmd+K
 Toggle a line comment.
 .TP
 .B Alt+\(<-/\(->
@@ -302,10 +302,10 @@ an arrow
 .RB ( left / right / up / down ", or " \(<- \(->\(ua\(da ),
 .BR enter ", " tab ", " esc " or " space .
 .PP
-.B "CleeCode \(bu Keybindings..."
+.B "Qincode \(bu Keybindings..."
 writes the whole table into settings.toml as comments \(em every action, on the key it is on now
 \(em and opens the file. Uncomment a line, change its chord, save; the new chords take effect on
-that save. A name or a chord CleeCode cannot read is a sentence on the status line and a default
+that save. A name or a chord Qincode cannot read is a sentence on the status line and a default
 left where it was, never a file that fails to load, and two actions on one chord is reported with
 the first of the two winning. The manual and the menus then advertise the chord you chose.
 .SH WORKSPACES
@@ -320,9 +320,9 @@ is always offered and cannot be deleted or overwritten: it is the layout to go b
 frames have wandered.
 .PP
 Five more are built in and are not files:
-.BR "clee \-w octave" " and " "clee \-w pylab" ,
+.BR "qincode \-w octave" " and " "qincode \-w pylab" ,
 which open a numeric session, and
-.BR "clee \-w claude" ", " "clee \-w opencode" " and " "clee \-w codex" ,
+.BR "qincode \-w claude" ", " "qincode \-w opencode" " and " "qincode \-w codex" ,
 which open a coding agent \(em the agent in a terminal tab named after it, a plain shell in the
 next tab, and the editor beside them (underneath them on a window narrower than 150 columns,
 where two columns would leave the agent forty). They are the whole integration: these are real
@@ -357,7 +357,7 @@ false, and a program that reads one and concludes it has a graphics protocol wil
 pty that never had one.
 .B CLEECODE=1
 is set instead, and is the name to test for in an rc file or a script: it is true, and it is
-CleeCode's own.
+Qincode's own.
 .SH PICTURES
 A picture \(em .png, .jpg, .jpeg, .gif, .webp, .bmp, .ico, .tiff \(em opens in a tab that draws
 it, rather than the blank read\-only buffer a binary file gives. There is nothing in one to edit,
@@ -365,13 +365,13 @@ so no buffer is made for it.
 .PP
 On a terminal with a graphics protocol (kitty, iTerm2, sixel) those are real pixels; elsewhere it
 falls back to coloured half\-blocks. The status line names which was used when the tab opens.
-CleeCode writes the graphics itself rather than leaving it to the host terminal \(em which is also
+Qincode writes the graphics itself rather than leaving it to the host terminal \(em which is also
 why this works over
 .BR ssh (1).
 .PP
 .SS Pictures in a terminal pane
 A program running in a pane may draw one too. A pane is parsed into a grid of cells, so the
-escape sequences cannot simply be passed on; instead CleeCode reads the kitty graphics protocol
+escape sequences cannot simply be passed on; instead Qincode reads the kitty graphics protocol
 out of the pane's own output, decodes the picture and draws it at the cell the program put it
 at. That means it works the same way the tabs do \(em real pixels where the host terminal has a
 protocol, half\-blocks where it has none, and over
@@ -449,7 +449,7 @@ Pages are rasterised by
 .BR pdftoppm (1)
 from poppler, or failing that by
 .BR gs (1).
-Neither is bundled: a PDF renderer CleeCode could link is either under a licence this project
+Neither is bundled: a PDF renderer Qincode could link is either under a licence this project
 cannot take or a prebuilt binary blob per platform. With neither installed the tab says so
 rather than sitting empty; any TeX distribution brings Ghostscript with it.
 .PP
@@ -497,9 +497,9 @@ mapping a program name to an absolute path. Octave on Windows is found automatic
 Files, and a .m file is handed to an Octave prompt that is already open rather than starting a
 second interpreter.
 .SH NUMERIC SESSIONS
-.B clee \-w octave
+.B qincode \-w octave
 and
-.B clee \-w pylab
+.B qincode \-w pylab
 open the interpreter already running, with a second terminal window beside it showing what the
 session holds: every variable with its size, class and range, filling in by itself whenever a
 command finishes. Nothing is typed at your prompt to ask \(em the session reports its own state
@@ -520,7 +520,7 @@ writes it out.
 .PP
 .B Plots as tabs
 in the Run menu turns the capture off, and then Octave keeps its qt windows and matplotlib its own backend \(em
-plotting behaves as it does outside CleeCode. The same switch is
+plotting behaves as it does outside Qincode. The same switch is
 .B plots_in_tabs
 in
 .IR settings.toml .
@@ -547,7 +547,7 @@ Preferences, layout, terminal scrollback, run commands per file extension, inter
 the
 .B [keys]
 table of remapped chords. On Windows,
-.IR %APPDATA%\ecleecode\e .
+.IR %APPDATA%\eqincode\e .
 .TP
 .I ~/.config/cleecode/workspaces/
 One TOML file per saved workspace.
@@ -557,14 +557,14 @@ Run commands belonging to one project, overriding the shared ones. Written when 
 command is set and removed when the last one goes; meant to be committed with the project.
 .TP
 .I ~/.config/cleecode/panic.log
-Written if something goes wrong internally. CleeCode contains such a failure rather than closing,
+Written if something goes wrong internally. Qincode contains such a failure rather than closing,
 so a shell running in a pane is never taken down with it; this is where the detail goes.
 .SH ENVIRONMENT
 .TP
 .B CLEECODE
 Set to
 .B 1
-in every shell CleeCode starts, so a shell rc can skip heavy startup work when it is not wanted
+in every shell Qincode starts, so a shell rc can skip heavy startup work when it is not wanted
 here \(em for example
 .RB ` "if not set -q CLEECODE; fastfetch; end" '
 in fish.
@@ -572,11 +572,11 @@ in fish.
 .B SHELL
 The shell each terminal runs.
 .SH EXIT STATUS
-.B clee
+.B qincode
 exits 0 on a normal quit, including after an internal error it had to give up on.
 .PP
 .B \-\-reuse
-has two endings of its own: 2 when it was given no file to hand over, and 3 when no CleeCode was
+has two endings of its own: 2 when it was given no file to hand over, and 3 when no Qincode was
 running to take one \(em which is an answer, not a failure, and what tells a launcher to start the
 editor itself.
 .SH SEE ALSO
@@ -587,4 +587,4 @@ editor itself.
 The built\-in manual, Ctrl+Shift+M, covers the same ground with diagrams and stays in step with
 the binary.
 .SH AUTHOR
-Matteo Savoia \(la https://github.com/msavox/cleecode \(ra
+Matteo Savoia \(la https://github.com/qintmb/qincode \(ra

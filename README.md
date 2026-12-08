@@ -1,12 +1,13 @@
-# CleeCode 🐢
+# Qincode 🐢
 
 An editor, a file tree and real terminals in one window. Written in Rust, driven from the
 keyboard, with the mouse as an alternative rather than the only way.
 
-By **Matteo Savoia** ([msavox](https://github.com/msavox)) ·
-**[cleecode.marunja.com](https://cleecode.marunja.com)**
+By **Matteo Savoia** ([msavox](https://github.com/msavox)), forked and kept as
+**qincode** by [@qintmb](https://github.com/qintmb) ·
+**[github.com/qintmb/qincode](https://github.com/qintmb/qincode)**
 
-![CleeCode in six beats: the splash, a script run, Markdown rendered beside its source, the
+![Qincode in six beats: the splash, a script run, Markdown rendered beside its source, the
 commit graph, the Turbo theme repainting the whole screen, and the split editor](docs/demo.gif)
 
 *Six beats, one feature each: it starts, it runs your code, it renders your documents, it
@@ -17,9 +18,9 @@ knows the repository's history, it changes its skin in one keypress, and it spli
 `Ctrl+Shift+A` opens the agent drawer beside whatever you were doing. Empty, it is the
 launcher — claude, codex, opencode, gemini, drawn large, arrows and Enter to start one, the
 ones you do not have shown anyway and dimmed. The agent is the TUI you already have, on the
-subscription you already pay for: CleeCode holds no API key and rebuilds no chat. Subscription
+subscription you already pay for: Qincode holds no API key and rebuilds no chat. Subscription
 login and API keys both work, because the editor is agnostic by construction — the agent in
-the pane is the real CLI and authenticates itself; CleeCode never asks for, stores, or sees a
+the pane is the real CLI and authenticates itself; Qincode never asks for, stores, or sees a
 credential of any kind.
 
 ![The agent drawer opens on its launcher, claude starts inside it, and the edit it makes
@@ -33,14 +34,14 @@ launcher back, and the agent you pick starts in a tab of its own, beside the fir
 same way. The little square on a tab's chip ends that conversation; the one on the window only
 hides the column, every conversation running on.
 
-Press `Ctrl+Shift+A` again with an agent running and CleeCode writes where you are at its
+Press `Ctrl+Shift+A` again with an agent running and Qincode writes where you are at its
 prompt — selection, diagnostic or cursor line, as `path:line` — and never presses Enter for
 you. The files the agent rewrites reload on their own, the new lines lit in the gutter; a
 buffer with your unsaved edits never reloads itself, because your work wins over the agent's,
 always. Follow mode (*View → Follow edits made outside*, off until you ask) opens the files
 you did not have open beside your work, without ever taking the keyboard.
 
-And the editor answers back. `clee --mcp` makes it an MCP server with seven tools: the open
+And the editor answers back. `qincode --mcp` makes it an MCP server with seven tools: the open
 files (unsaved ones flagged), the selection, the diagnostics, `open_file` with a line range
 the editor highlights, `preview` for rendering a file beside your work — in the layout you have, never
 by opening the split for you — `say` for one line in the status bar — and `edit_buffer`, which changes an unsaved buffer only after asking you, on
@@ -48,30 +49,30 @@ your terms (`once`, `always this session`, or `no`). **An agent started from the
 all of it with zero configuration.** Any other agent takes one line. Claude Code:
 
 ```
-claude mcp add clee -- clee --mcp
+claude mcp add qincode -- qincode --mcp
 ```
 
 codex, in `~/.codex/config.toml`:
 
 ```toml
-[mcp_servers.clee]
-command = "clee"
+[mcp_servers.qincode]
+command = "qincode"
 args = ["--mcp"]
 ```
 
 opencode, in `~/.config/opencode/opencode.json`:
 
 ```json
-{ "mcp": { "clee": { "type": "local", "command": ["clee", "--mcp"], "enabled": true } } }
+{ "mcp": { "qincode": { "type": "local", "command": ["qincode", "--mcp"], "enabled": true } } }
 ```
 
 gemini, in `~/.gemini/settings.json`:
 
 ```json
-{ "mcpServers": { "clee": { "command": "clee", "args": ["--mcp"] } } }
+{ "mcpServers": { "qincode": { "command": "qincode", "args": ["--mcp"] } } }
 ```
 
-Then start the agent inside a CleeCode terminal: the wiring works by inheritance, so an agent
+Then start the agent inside a Qincode terminal: the wiring works by inheritance, so an agent
 started anywhere else is told it is not in a session rather than handed a wrong answer.
 
 ## Installing
@@ -79,9 +80,9 @@ started anywhere else is told it is not in a session rather than handed a wrong 
 ### macOS and Linux — Homebrew
 
 ```bash
-brew tap msavox/clee
-brew trust msavox/clee
-brew install clee
+brew tap qintmb/qincode
+brew trust qintmb/qincode
+brew install qintmb/qincode/qincode
 ```
 
 `brew trust` exists from Homebrew 6 onwards, where it is required rather than a formality; on
@@ -92,7 +93,7 @@ builds from source: well under a minute on macOS, longer on Linux, where it also
 <details>
 <summary>If <code>brew tap</code> or <code>brew install</code> refuses…</summary>
 
-`Refusing to load formula msavox/clee/clee from untrusted tap` means Homebrew 6 without the
+`Refusing to load formula qintmb/qincode/qincode from untrusted tap` means Homebrew 6 without the
 `brew trust` line: a formula is Ruby code Homebrew executes locally, so it refuses to load one
 from a third-party tap until you trust the source — tapping alone doesn't grant that.
 
@@ -104,17 +105,10 @@ git rule is rewriting HTTPS URLs to SSH and you have no key on that machine.
 that install on Ubuntu, but only the *install* is tested.
 </details>
 
-### Windows — Scoop
-
-```powershell
-scoop bucket add clee https://github.com/msavox/scoop-clee
-scoop install clee
-```
-
 ### Prebuilt binaries
 
 macOS arm64/x86_64, Linux arm64/x86_64 and Windows x86_64 builds are attached to each
-[release](https://github.com/msavox/cleecode/releases), each built on the architecture it
+[release](https://github.com/qintmb/qincode/releases), each built on the architecture it
 names — the arm64 Linux one covers an Ampere or Graviton server and a 64-bit Raspberry Pi OS.
 The Linux binaries need glibc and libxcb — install `libxcb1` (Debian/Ubuntu) or `libxcb`
 (Fedora/Arch) if one fails to start. For Alpine/musl, build from source.
@@ -124,12 +118,12 @@ over ssh needs nothing but a `curl` that can GET. Latest release, checksum verif
 `~/.local/bin`:
 
 ```bash
-V=$(curl -fsSL https://api.github.com/repos/msavox/cleecode/releases/latest | grep -o '"tag_name": *"[^"]*"' | cut -d'"' -f4)
-curl -fsSLO https://github.com/msavox/cleecode/releases/download/$V/clee-$V-linux-x86_64.tar.gz
-curl -fsSLO https://github.com/msavox/cleecode/releases/download/$V/clee-$V-linux-x86_64.tar.gz.sha256
-sha256sum -c clee-$V-linux-x86_64.tar.gz.sha256   # stop here unless it says OK
-tar xzf clee-$V-linux-x86_64.tar.gz
-install -Dm755 clee-$V-linux-x86_64/clee ~/.local/bin/clee
+V=$(curl -fsSL https://api.github.com/repos/qintmb/qincode/releases/latest | grep -o '"tag_name": *"[^"]*"' | cut -d'"' -f4)
+curl -fsSLO https://github.com/qintmb/qincode/releases/download/$V/qincode-$V-linux-x86_64.tar.gz
+curl -fsSLO https://github.com/qintmb/qincode/releases/download/$V/qincode-$V-linux-x86_64.tar.gz.sha256
+sha256sum -c qincode-$V-linux-x86_64.tar.gz.sha256   # stop here unless it says OK
+tar xzf qincode-$V-linux-x86_64.tar.gz
+install -Dm755 qincode-$V-linux-x86_64/qincode ~/.local/bin/qincode
 hash -r
 ```
 
@@ -138,7 +132,7 @@ is `shasum -a 256 -c`). The tarball also carries the man page and the bundled fo
 
 ### Optional extras
 
-Previews reach for a few outside tools. None is required — without them CleeCode shows less
+Previews reach for a few outside tools. None is required — without them Qincode shows less
 rather than failing, and says so in the tab instead of leaving it blank.
 
 ```bash
@@ -170,37 +164,37 @@ sudo dnf install gcc pkgconf-pkg-config libxcb-devel
 # Arch
 sudo pacman -S base-devel libxcb
 
-cargo install --locked --git https://github.com/msavox/cleecode
+cargo install --locked --git https://github.com/qintmb/qincode
 ```
 
-That puts `clee` in `~/.cargo/bin` (`%USERPROFILE%\.cargo\bin`), so make sure it's on your
+That puts `qincode` in `~/.cargo/bin` (`%USERPROFILE%\.cargo\bin`), so make sure it's on your
 `PATH`.
 
 ### From a clone
 
 ```bash
 cargo build --release
-./target/release/clee              # the last project, its open files and your layout
-./target/release/clee src/main.rs  # current directory, with a file pre-opened
-./target/release/clee ./some-dir   # that directory as the project root
-./target/release/clee -w work      # open the saved workspace called "work"
-./target/release/clee -w           # list the saved workspaces
-./target/release/clee -e notes.md  # just that file, everything else hidden
-./target/release/clee -e new.md    # a name that is not there yet: created when you save
-./target/release/clee --help       # usage, --version, --install-font, --install-app
+./target/release/qincode              # the last project, its open files and your layout
+./target/release/qincode src/main.rs  # current directory, with a file pre-opened
+./target/release/qincode ./some-dir   # that directory as the project root
+./target/release/qincode -w work      # open the saved workspace called "work"
+./target/release/qincode -w           # list the saved workspaces
+./target/release/qincode -e notes.md  # just that file, everything else hidden
+./target/release/qincode -e new.md    # a name that is not there yet: created when you save
+./target/release/qincode --help       # usage, --version, --install-font, --install-app
 ```
 
-An argument skips the startup splash; the splash only shows on a bare `clee` or with `-w`,
+An argument skips the startup splash; the splash only shows on a bare `qincode` or with `-w`,
 where it names the workspace being opened. *Splash screen at startup* in the settings
-(`Ctrl+Shift+O`) turns it off for good, for the bare `clee` too.
+(`Ctrl+Shift+O`) turns it off for good, for the bare `qincode` too.
 
 ### Nerd Font icons
 
-The file tree's icons need a [Nerd Font](https://www.nerdfonts.com/). CleeCode bundles
+The file tree's icons need a [Nerd Font](https://www.nerdfonts.com/). Qincode bundles
 JetBrainsMono Nerd Font Mono and can install it:
 
 ```bash
-./target/release/clee --install-font
+./target/release/qincode --install-font
 ```
 
 It copies the font into your per-user font directory (`~/Library/Fonts`,
@@ -210,16 +204,16 @@ just point your terminal at a Nerd Font you already have.
 
 ### In the Dock (macOS)
 
-CleeCode is a terminal application, but it can have an icon like any other editor:
+Qincode is a terminal application, but it can have an icon like any other editor:
 
 ```bash
-clee --install-app
+qincode --install-app
 ```
 
-That builds `CleeCode.app` in `/Applications` (or `~/Applications`, if the first is not
+That builds `Qincode.app` in `/Applications` (or `~/Applications`, if the first is not
 writable) and registers it. Clicking it opens the project you were last in; dropping a file
-or a folder on it — or picking CleeCode under *Open with* in Finder's Get Info — opens that,
-with its folder as the project root. A file lands in the CleeCode already on screen when one
+or a folder on it — or picking Qincode under *Open with* in Finder's Get Info — opens that,
+with its folder as the project root. A file lands in the Qincode already on screen when one
 is running, rather than in a second window; a folder always opens an editor of its own, since
 a folder names a project root. To keep it in the Dock, open it once and choose
 *Options ▸ Keep in Dock*; to uninstall, drag the app to the Bin.
@@ -236,7 +230,7 @@ whatever your own Ghostty config says — no "Process exited. Press any key" lef
 
 The bundle is built on your machine rather than downloaded, which is what keeps it free of
 Gatekeeper warnings: nothing arrives quarantined, so nothing needs an Apple Developer
-signature to open. The launcher is compiled into it, path to `clee` and all, so re-run the
+signature to open. The launcher is compiled into it, path to `qincode` and all, so re-run the
 command after moving or reinstalling the binary — and to pick up any change to the launcher
 itself that came with a new version.
 </details>
@@ -246,7 +240,7 @@ itself that came with a new version.
 An editor with 200-odd languages highlighted, real terminals in the same window, previews for
 pictures, PDFs and Markdown, and Octave and Python as a live numeric session.
 
-![CleeCode main view](docs/screenshots/main.png)
+![Qincode main view](docs/screenshots/main.png)
 
 **Editing.** Multi-file tabs, a split editor, find and replace with regular expressions,
 project-wide search, code folding, column selection, and a git panel that stages, commits and
@@ -267,17 +261,17 @@ branches and stashes are the other tabs, and the keys are written along the bott
 
 **Terminals that are real.** Tiled shells that survive the editor's own mistakes, each with a
 name and a startup command. Save the whole set-up — root, files, frames, shells — as a named
-workspace and open it with `clee -w NAME`. Double-click a row of output to go where it points:
+workspace and open it with `qincode -w NAME`. Double-click a row of output to go where it points:
 a `path:line` opens in the editor at that line, a `https://…` opens in the browser. Four
 workspaces ship built in and need no file of their own: the default layout, `octave` and `pylab`
 below, and `minimal` — no sidebar, no terminal, no menu bar, just the editor.
 
 **Previews.** A `.png` opens as pixels, a PDF as pages that re-render when you typeset them, a
 Markdown file as a document beside its source. When a file wants a real application instead,
-right-click it in the tree: *Open outside CleeCode* hands it to whatever the desktop opens that
+right-click it in the tree: *Open outside Qincode* hands it to whatever the desktop opens that
 kind with.
 
-**Octave and Python, as an IDE.** `clee -w octave` or `clee -w pylab` opens the interpreter with
+**Octave and Python, as an IDE.** `qincode -w octave` or `qincode -w pylab` opens the interpreter with
 a second window beside it showing what the session holds — filling in by itself, with nothing
 typed at your prompt to ask. Send a cell to the running session, get plots as tabs, look inside a
 variable, set a breakpoint and stop in it.
@@ -315,12 +309,17 @@ gutter, in any file now — and stopping marks the line and opens a panel with t
 frame's variables and your watch expressions, where `c`, `n`, `s` and `o` do what gdb taught
 your fingers they do.
 
-**Ten themes, six dark and four light.** The button beside the background toggle on the menu
+**Fourteen themes, ten dark and four light.** The button beside the background toggle on the menu
 bar opens the list, or *View → Theme…* if your hands are on the keyboard. The choice is written
 out at once, because the reason to reach for it is usually that the screen has become hard to
 read, and having to make it again next session would be its own small misery.
 
-![The nine themes: CleeCode, Turbo, Solarized Dark, Eighties, Mocha, CleeCode Light, Solarized Light, Ocean Light and GitHub](docs/screenshots/themes.png)
+Four of the dark ones are taken from Ghostty's own themes — `ayu-dark`, `catppuccin-mocha`,
+`dracula-default` and `tokyo-night-default` — with the colours read straight out of the
+terminal's configuration file rather than guessed at, and the syntax theme built from the same
+palette, so the code sits on the background the terminal would have painted.
+
+![The nine themes: Qincode, Turbo, Solarized Dark, Eighties, Mocha, Qincode Light, Solarized Light, Ocean Light and GitHub](docs/screenshots/themes.png)
 
 *Turbo is the blue screen, for anyone who learned to program on one: a light bar over a dark
 field, and the initial of each menu entry in red. The four light ones paint their own surface —
@@ -328,23 +327,45 @@ they have to, or their dark text lands on whatever your terminal's background is
 paint theirs too, so the theme you chose is the theme you get; a translucent terminal comes
 back with one switch, View → Transparent background.*
 
-**It does not close on you.** CleeCode hosts long-running shells, so an internal failure is
+**It does not close on you.** Qincode hosts long-running shells, so an internal failure is
 contained and reported in the status line rather than ending the process. A broken terminal
 costs you that terminal, at most — and against what no shield stops, `kill -9` included, your
 dirty buffers are copied to a recovery folder every few seconds and offered back at the next
 start.
 
+## Keys
+
+The plain chords are on the **Command key**, the way a Mac reader expects them: `Cmd+C` copies,
+`Cmd+V` pastes, `Cmd+Z` undoes, `Cmd+P` opens the palette. `Ctrl+Q`, `Ctrl+W`, `Ctrl+T`, `Ctrl+F`,
+`Ctrl+G` and `Ctrl+E` stay on `Ctrl`, because Ghostty and macOS keep `Cmd+Q`, `Cmd+W`, `Cmd+T`,
+`Cmd+F`, `Cmd+G` and `Cmd+E` for themselves. The application's own layer — `Ctrl+Shift+<letter>`,
+thirty actions from the manual to the git panel — stays where it was.
+
+A Command chord only arrives in a terminal that reports the Command key: **Ghostty**, **kitty**,
+**WezTerm** and **iTerm2** do, Terminal.app never does. Ghostty also keeps `Cmd+C` and `Cmd+V`
+for its own clipboard, so let them through in its config:
+
+```ini
+keybind = unconsumed:super+c=copy_to_clipboard:mixed
+keybind = super+v=unbind
+keybind = super+a=unbind
+keybind = shift+insert=paste_from_clipboard
+```
+
+Settings live in `~/.config/cleecode/settings.toml` — the path the upstream project used, kept
+so an existing configuration keeps working.
+
 ## More
 
   · **[The whole tour](docs/features.md)** — every feature, with the screenshots
   · **[The numeric side](docs/numeric.md)** — Octave and Python, start to finish
-  · **The built-in manual** — `Ctrl+Shift+M`, or `man clee`. It ships in the binary, so it is
+  · **The built-in manual** — `Ctrl+Shift+M`, or `man qincode`. It ships in the binary, so it is
     always the version you are running.
 
 
 ## Requirements
 
-**macOS** is the supported platform — where CleeCode is developed, tested and released.
+**macOS** is the supported platform — where Qincode is developed, tested and released.
 **Linux and Windows** are written for throughout (paths, clipboard, shell, fonts, venvs) and
 compile in CI, where the binary is also started to confirm it links and launches. Beyond that
 nobody has used the editor there, so those builds are experimental and bug reports are welcome.
@@ -357,7 +378,8 @@ Terminal panes launch `$SHELL` (falling back to `/bin/bash`) on Unix and `%ComSp
 
 ## Status
 
-Personal project, actively evolving. If it earns a place in your day,
+A fork of [CleeCode](https://github.com/msavox/cleecode) by Matteo Savoia, maintained as
+qincode. Personal project, actively evolving. If it earns a place in your day,
 [a coffee](https://ko-fi.com/msavox) ☕ is a kind way to say so.
 
 ## License

@@ -1,4 +1,4 @@
-# CleeCode — roadmap
+# Qincode — roadmap
 
 > **Come si legge questo file.** Le prime due parti sono un piano di implementazione per LSP e
 > Git scritto da opencode, riportato **invariato**; la terza è la valutazione che lo corregge, e
@@ -10,12 +10,12 @@
 
 ---
 
-# PIANO: Implementazione LSP e Git Enhancement in CleeCode
+# PIANO: Implementazione LSP e Git Enhancement in Qincode
 *(di opencode, riportato invariato — le correzioni sono più sotto)*
 
 ## Contesto
 
-CleeCode è un terminal IDE scritto in Rust (edition 2024) con ratatui. Attualmente ha:
+Qincode è un terminal IDE scritto in Rust (edition 2024) con ratatui. Attualmente ha:
 - Editor con syntax highlighting (syntect)
 - File tree con indicatori git (solo status colorato)
 - Terminali PTY reali
@@ -242,7 +242,7 @@ if let Some(client) = lsp_state.get_client(lang) {
 
 ## NOTE TECNICHE IMPORTANTI
 
-1. **LSP è async**: tower-lsp richiede un async runtime. CleeCode è attualmente sync. Servirà aggiungere `tokio` e gestire il runtime in un thread separato.
+1. **LSP è async**: tower-lsp richiede un async runtime. Qincode è attualmente sync. Servirà aggiungere `tokio` e gestire il runtime in un thread separato.
 
 2. **Thread safety**: I client LSP girano in thread separati. Usare `Arc<Mutex<LspState>>` per condividere lo stato.
 
@@ -284,7 +284,7 @@ del blocco del main thread**. Su questi tre punti il piano ha ragione e restano.
 
 ### `tower-lsp` è la crate sbagliata
 
-`tower-lsp` serve a **scrivere** un language server, non a parlarci. A CleeCode serve un
+`tower-lsp` serve a **scrivere** un language server, non a parlarci. A Qincode serve un
 *client*: con quella dipendenza si finisce a costruire l'estremità opposta del protocollo.
 
 Serve `lsp-types` per i tipi, e JSON-RPC su stdio scritto a mano — meno lavoro di quanto
@@ -292,7 +292,7 @@ sembri: intestazioni `Content-Length`, un thread lettore, un canale.
 
 ### `tokio` introduce un secondo modello di concorrenza
 
-Il piano dice "LSP è async, serve tokio". Ma CleeCode **ha già il suo schema** e lo usa tre
+Il piano dice "LSP è async, serve tokio". Ma Qincode **ha già il suo schema** e lo usa tre
 volte: thread che lavora, `mpsc` che risponde, `poll_*` nel ciclo a 30 fps. Git status,
 decodifica anteprime e scp funzionano tutti così. Un server LSP su stdio è JSON-RPC a righe:
 quel modello gli calza. Aggiungere tokio significa due modelli di concorrenza nella stessa
@@ -427,14 +427,14 @@ ciclo di input.
    indistinguibile da un dollaro letterale finché non lo si risolve — e a quel punto il file è
    già cambiato.
 
-4. ✅ **Verificato guidando il binario vero**, non solo coi test unitari. Uno script apre `clee`
+4. ✅ **Verificato guidando il binario vero**, non solo coi test unitari. Uno script apre `qincode`
    in uno pseudo-terminale, rende l'output con `pyte` e rilegge la griglia di caratteri: il
    popup si apre a due lettere, offre le parole del buffer *e* le parole chiave di Rust perché
    il file è `.rs`, si restringe scrivendo, mette per prima la parola più vicina al cursore, si
    chiude con Esc senza toccare il testo, riappare scrivendo ancora, accetta con Tab e torna
    indietro in un solo passo di undo. Quindici controlli, tutti verdi.
 
-   Da sapere se lo si rifà: CleeCode interroga il terminale (device attributes, protocolli
+   Da sapere se lo si rifà: Qincode interroga il terminale (device attributes, protocolli
    kitty) e disegna il primo fotogramma solo dopo che quelle domande vanno in timeout, quindi un
    driver deve aspettare una *condizione*, non un tempo fisso. E `▶` da solo non basta a trovare
    il popup: c'è anche nel pulsante `▶ Run` della barra.
@@ -465,7 +465,7 @@ funzioni pure per framing, URI e conversione delle posizioni; il thread lettore 
 trascrizione finta in memoria; e `Client` contro un **processo vero**, `scripts/lsp_stub.py`, che
 riecheggia l'URI ricevuto invece di inventarne uno — uno stub con l'URI in conserva passerebbe
 anche con la codifica rotta. Poi `scripts/drive_lsp.py` mette lo stub sul PATH col nome che
-CleeCode cerca e guida l'editor vero: pyte tiene colore e attributi per cella, quindi
+Qincode cerca e guida l'editor vero: pyte tiene colore e attributi per cella, quindi
 "sottolineato" e "rosso" si controllano davvero. Nove controlli.
 
 **Il bug che solo l'end-to-end poteva trovare.** Tutti i test unitari usavano percorsi assoluti.
@@ -486,9 +486,9 @@ che è lì apposta dalla 0.7.
 **0.9 — Modalità IDE per Octave e Python**
 
 Proposta arrivata il 2026-08-20 da una sessione parallela, con prototipi funzionanti e tre
-documenti di handoff in `~/cleecode-octave-ws/` (fuori dal repo, non sotto git). Pannello del
-workspace dal vivo, figure come tab di anteprima navigabili, preset `clee -w octave` e
-`clee -w pylab`. **Non ancora portata nel repo**: qui c'è la valutazione, non il lavoro.
+documenti di handoff in `~/qincode-octave-ws/` (fuori dal repo, non sotto git). Pannello del
+workspace dal vivo, figure come tab di anteprima navigabili, preset `qincode -w octave` e
+`qincode -w pylab`. **Non ancora portata nel repo**: qui c'è la valutazione, non il lavoro.
 
 *L'inquadratura da preservare* — ed è la parte più preziosa dell'handoff: **una funzionalità
 con due backend, non due lavori**. Ogni voce della lista vale per entrambi i linguaggi, e tutta
@@ -524,7 +524,7 @@ Corretti:
   | PyREPL (predefinito) | **60** | **60** |
 
   Nel REPL basico l'affermazione regge esattamente (4 = i tre statement più la `print` finale).
-  Nel PyREPL — che è il predefinito in un terminale vero, cioè quello che CleeCode avrà
+  Nel PyREPL — che è il predefinito in un terminale vero, cioè quello che Qincode avrà
   *sempre* — sono una **ventina di chiamate per statement**: PyREPL stringifica il prompt più
   volte per ridisegno, e non cambia niente se il testo arriva tutto insieme o digitato.
 
@@ -572,7 +572,7 @@ Non verificato: la fingerprint O(n²) (7,46 ms/tick a 200 variabili) — è un d
 prototipo, plausibile, e non cambia la forma della cosa.
 
 *Da sistemare nell'handoff prima di portarlo:* `HANDOFF-SHARED.md` si contraddice sul nome —
-riga 11 dice `clee -w octavelab`, riga 77 dice `clee -w octave` e la sezione Naming argomenta
+riga 11 dice `qincode -w octavelab`, riga 77 dice `qincode -w octave` e la sezione Naming argomenta
 contro `octavelab`. Vale la seconda.
 
 **Passo 1 fatto** il 2026-08-20: **eseguire selezione e celle `%%`**, `Ctrl+Shift+X`. Il seam
@@ -585,7 +585,7 @@ seconda risposta.
 
 Il marcatore di cella è **uno solo per entrambi**: `%%`, con davanti il carattere di commento
 del linguaggio — `%% titolo` in Octave, `# %%` in Python. Sono le due cose che quei mondi già
-scrivono, quindi nessuno deve imparare una convenzione di CleeCode per usare la funzionalità. Un
+scrivono, quindi nessuno deve imparare una convenzione di Qincode per usare la funzionalità. Un
 file senza marcatori è una cella sola, che è la lettura onesta di "esegui questa cella" in uno
 script che nessuno ha diviso.
 
@@ -607,17 +607,17 @@ quindi funzionerebbe in due emulatori e non farebbe niente in silenzio in tutti 
 *Provato contro interpreti veri*, non contro stub, perché il punto è che la **sessione** si
 tiene quello che la cella ha fatto e uno stub proverebbe solo che una stringa è arrivata a un
 prompt. `scripts/drive_cells.py` avvia un Octave vero e un Python vero dentro i terminali di
-CleeCode, esegue una cella in ciascuno e poi chiede *alla sessione* la variabile: 12 controlli,
+Qincode, esegue una cella in ciascuno e poi chiede *alla sessione* la variabile: 12 controlli,
 compreso che l'**altra** cella non è girata — altrimenti "esegui cella" è un Run travestito.
 
 Per farlo l'imbracatura ha dovuto imparare a **rispondere alle domande del terminale**. Tutte le
-scorciatoie dell'applicazione sono chord Ctrl+Shift, che esistono solo se CleeCode abilita il
+scorciatoie dell'applicazione sono chord Ctrl+Shift, che esistono solo se Qincode abilita il
 protocollo kitty, e lo abilita solo se il terminale risponde a `CSI ? u`. Ora `pty_drive.py`
 risponde a quella e alle altre due, il che rende provabile ogni scorciatoia dell'app — e come
 effetto collaterale il primo fotogramma arriva in **1 secondo invece di 15**, perché non si
 aspettano più i timeout.
 
-**Passo 2 fatto**: i **preset**, `clee -w octave` e `clee -w pylab`, con il nome asimmetrico
+**Passo 2 fatto**: i **preset**, `qincode -w octave` e `qincode -w pylab`, con il nome asimmetrico
 deciso dall'handoff e per il motivo che ci dà — *Python* è ambiguo, un layout Django e uno
 numerico non hanno niente in comune, mentre `octave` è già lo strumento di calcolo con i grafici
 e un `octavelab` non disambiguerebbe niente.
@@ -644,14 +644,14 @@ file che collide può solo essere più vecchio del preset che ha preso il nome �
 insostituibile, dove il built-in è documentato e riproducibile. L'utente se lo sente dire, con
 scritto come riavere il preset. Il rifiuto del salvataggio ora nomina il built-in giusto invece
 di dire sempre `DEFAULT_NAME`, che era vero con uno solo ed è diventato una bugia con tre. E
-`clee -w` elenca i built-in marcando quelli ombreggiati.
+`qincode -w` elenca i built-in marcando quelli ombreggiati.
 
 **Passo 3 fatto**: il **workspace dal vivo**, ed è una **finestra** e non una scheda — scelta
 dell'utente, e ha ragione: una scheda è un posto dove vai, una finestra è una cosa che guardi di
 sfuggita. Esegui una cella e alzi lo sguardo, che è il motivo per cui i desktop di Octave e
 MATLAB lo tengono agganciato.
 
-*Il visualizzatore è CleeCode stesso*, `clee --watch-workspace <dir>`, avviato dal preset in
+*Il visualizzatore è Qincode stesso*, `qincode --watch-workspace <dir>`, avviato dal preset in
 quella finestra. Niente da installare, nessuno script esterno, e la tabella la disegniamo noi.
 Non usa schermo alternato né modalità raw: Ctrl+C lo chiude come qualsiasi programma, il
 pannello si ridimensiona senza che debba saperne niente, e se muore non ha sequestrato il
@@ -659,7 +659,7 @@ terminale. È un programma che stampa una tabella.
 
 *L'hook si installa senza toccare la home dell'utente*, ed è meglio di quanto proponeva §5
 dell'handoff. Non serve il blocco in `~/.octaverc`: il comando di avvio del preset è
-`octave --no-gui --persist --path "$CLEECODE_OCTAVE_LIB" --eval cleecode_boot`, e le variabili
+`octave --no-gui --persist --path "$CLEECODE_OCTAVE_LIB" --eval qincode_boot`, e le variabili
 d'ambiente sono già lì. Verificato in un PTY: lo snapshot compare all'avvio, `seq` sale a ogni
 comando, e la trascrizione dell'utente resta **pulita** — nemmeno una riga in più. Il `.octaverc`
 resta la strada per chi digita `octave` da sé, e quando servirà sarà un comando esplicito come
@@ -769,9 +769,9 @@ vettoriale; il PNG per chi vuole i pixel è già su disco.
 
 La history era "quasi gratis" come diceva l'handoff — l'hook Octave legge già `history()` per il
 rilevamento delle modifiche — **ma sarebbe stata inutile senza una cosa in più**: conterrebbe
-anche i comandi che CleeCode inietta, e un elenco di comandi recenti pieno di
-`figure(1); zoom(2);` è l'elenco di quello che ha fatto CleeCode, che nessuno ha chiesto di
-vedere. Adesso ogni comando che CleeCode digita finisce con un commento che lo marca. Due lavori
+anche i comandi che Qincode inietta, e un elenco di comandi recenti pieno di
+`figure(1); zoom(2);` è l'elenco di quello che ha fatto Qincode, che nessuno ha chiesto di
+vedere. Adesso ogni comando che Qincode digita finisce con un commento che lo marca. Due lavori
 con una riga: nella trascrizione dice *chi* ha scritto quella riga, e nella history è ciò che
 permette di escluderla. Marcato con un commento e non con una convenzione sulla forma, così chi
 scrive `figure(2)` di suo non viene mai scambiato per noi.
@@ -793,7 +793,7 @@ principio numero uno di questo progetto dice di non fare.
 *E il bug l'ha detto prima ancora del principio.* Scritture **identiche byte per byte** allo
 stesso terminale venivano eseguite la seconda volta e ignorate la prima, con qualsiasi attesa in
 mezzo e da qualsiasi percorso di codice — verificato registrando i byte davvero scritti sul pty.
-Invece di continuare a inseguirlo ho cambiato canale: CleeCode scrive un file di *richiesta*,
+Invece di continuare a inseguirlo ho cambiato canale: Qincode scrive un file di *richiesta*,
 l'hook che gira già a ogni momento di inattività la legge e risponde. Niente prompt, niente riga
 nella trascrizione dell'utente, e niente da azzeccare con un line editor. Al primo colpo, sempre.
 
@@ -809,7 +809,7 @@ frame nel pannello. `Ctrl+Shift+P` mette o toglie un breakpoint sulla riga del c
 
 | domanda | risposta misurata |
 |---|---|
-| l'hook continua a scattare al prompt `debug>`? | **sì** — quindi essere fermi è una cosa che CleeCode *vede*, non che l'utente deve dire |
+| l'hook continua a scattare al prompt `debug>`? | **sì** — quindi essere fermi è una cosa che Qincode *vede*, non che l'utente deve dire |
 | `dbstop` funziona da dentro l'hook? | **sì**, via `evalin` — quindi mettere un breakpoint non lascia una riga nella trascrizione |
 | l'hook può vedere le variabili del frame fermo? | **sì**, con `evalin("caller", ...)`; `evalin("base", ...)` dà quelle di fuori |
 | `dbstep` funziona da dentro l'hook? | **no** — non dà errore e non si muove |
@@ -824,7 +824,7 @@ quella che a mano è scomoda.
   "undefined" e il `try/catch` del tick si mangiava l'intero snapshot. Sintomo unico: un pannello
   che smetteva di aggiornarsi. È la seconda volta che quel catch silenzioso costa un'ora, quindi
   adesso `CLEECODE_DBG_LOG` fa scrivere il motivo da qualche parte.
-- **Quando la sessione si fermava, CleeCode si prendeva la tastiera** per mostrare la riga —
+- **Quando la sessione si fermava, Qincode si prendeva la tastiera** per mostrare la riga —
   proprio mentre stavi per scrivere `dbstep` al prompt. Adesso mostra senza prendere, come fa
   una figura che si apre.
 
@@ -837,7 +837,7 @@ history, ispettore, debugger, figure — e adesso ci sono tutte, guidate dallo s
 guida Octave (`scripts/drive_python.py`, gli stessi controlli in una passata sola).
 
 Il senso del seam si vede qui: il lato Rust ha cambiato *quattro variabili d'ambiente e un
-campo JSON*. Tutto il resto è stato lavoro dentro `cleecode_pyws.py`, perché i due interpreti
+campo JSON*. Tutto il resto è stato lavoro dentro `qincode_pyws.py`, perché i due interpreti
 rispondono alle stesse tre domande scritte negli stessi tre file.
 
 *Ogni pezzo ha voluto una strada sua, e nessuna somigliava a quella di Octave:*
@@ -861,7 +861,7 @@ l'unica finestra in cui un breakpoint può essere raggiunto. Il prompt poi la ri
   breakpoint" solo se `botframe` è impostato; senza, la prima riga che vede è quella di PyREPL e
   si ferma lì. Impostarlo dà anche la velocità: una chiamata dentro un file senza breakpoint non
   viene più tracciata riga per riga.
-- **`/var` contro `/private/var`.** CleeCode scrive il path risolto, Python importa quello con il
+- **`/var` contro `/private/var`.** Qincode scrive il path risolto, Python importa quello con il
   link; `bdb` li confronta dopo `abspath`, che i link non li segue. Stesso file, due nomi, e la
   sessione passava oltre il breakpoint **senza un errore da nessuna parte**. Risolto una volta
   sola sovrascrivendo `canonic`, che è il punto da cui passano entrambi i lati del confronto.
@@ -918,13 +918,13 @@ risposta era "un server remoto via ssh", che è il posto dove un IDE da terminal
   nostro, e il comando del preset torna a leggersi come una riga che scriverebbe una persona.
   Si antepone al path dell'utente invece di sostituirlo: perdergli le sue cartelle sarebbe un
   bug molto peggiore di quello che stavo correggendo.
-- **gnuplot quando non c'è un display.** Una sessione che CleeCode pilota non mostra mai una
+- **gnuplot quando non c'è un display.** Una sessione che Qincode pilota non mostra mai una
   finestra, quindi al toolkit basta saper *stampare*. Misurato: gnuplot e qt producono la stessa
   figura, stessa dimensione, stessa geometria degli assi — 451 ms contro 298. Lento e presente
   batte veloce e assente. Senza nessun toolkit, il pannello lo dice dal primo snapshot invece di
   lasciare che `figure()` fallisca dentro lo script dell'utente.
 - **Il pannello si apre da qualsiasi layout.** Esisteva solo dentro i due preset, quindi un
-  workspace salvato tuo — cioè quello in cui sta davvero chi usa CleeCode da un po' — non ne
+  workspace salvato tuo — cioè quello in cui sta davvero chi usa Qincode da un po' — non ne
   aveva e non poteva chiederne uno.
 
 *E una cosa che vale più dei quattro bug:* `drive_inspect` **asseriva che il bug fosse il
@@ -1096,7 +1096,7 @@ fallire. Merge e rebase vogliono risolvere conflitti, che è una funzione dell'e
   lunga vita — e un server di lunga vita raggiunto via ssh è esattamente il posto dove un editor
   da terminale serve. La stessa lezione della 0.9.1, applicata prima di prenderla in faccia.
 - **I percorsi partono dalla cima dell'albero.** `--porcelain` li stampa relativi al top del
-  repository, mentre il pannello gira nella cartella in cui CleeCode è stato aperto. Da una root
+  repository, mentre il pannello gira nella cartella in cui Qincode è stato aperto. Da una root
   due livelli più giù, `src/app.rs` sarebbe un file che non c'è e git risponderebbe che lo
   pathspec non corrisponde a niente — vero e inutile. Quindi lo snapshot si porta dietro `top` e
   le azioni passano percorsi assoluti.
@@ -1145,7 +1145,7 @@ si portava dentro le righe dello script — e `first` era scritto a riga 2 del f
 `drive_inspect` e `drive_python` serviva a dire "al prompt dell'utente non è stato scritto
 niente". Sul serio leggeva **una colonna di bordo vuoto**: il riquadro più a destra su quelle
 righe non è il terminale, è la finestra workspace accanto. Quei due controlli passavano a
-prescindere — sarebbero passati anche se CleeCode avesse scritto l'intera richiesta al prompt.
+prescindere — sarebbero passati anche se Qincode avesse scritto l'intera richiesta al prompt.
 Un controllo che verifica un'**assenza** e guarda nel posto sbagliato è un PASS gratis, ed è più
 insidioso di uno che guarda troppo largo: quello almeno può fallire.
 
@@ -1253,7 +1253,7 @@ cui uscire, letta dal filesystem (`rebase-merge`, `MERGE_HEAD`, …) e non dalla
 **Fetch, pull e push ci sono, e girano nel terminale.** È la risposta alla cosa che li ha tenuti
 fuori per tre release, non un cambio di idea: possono fermarsi a chiedere una password, un codice
 a due fattori o una host key, e un pannello modale non ha dove mettere quella domanda. Un
-terminale è esattamente la cosa che può farla, e CleeCode ne ha di veri a un tasto di distanza.
+terminale è esattamente la cosa che può farla, e Qincode ne ha di veri a un tasto di distanza.
 Quindi il pannello si chiude, la shell prende il fuoco, e il comando appare a un prompt.
 
 *Le grafie restano quelle vecchie,* per la ragione già scritta nella 0.10: `stash save` e non
@@ -1283,7 +1283,7 @@ Il pannello esisteva solo dietro `Ctrl+Shift+D` e una riga sepolta nel menu Modi
 
 - **I pallini git nell'albero non comparivano mai** aprendo il progetto come `.` — cioè nel modo
   normale. `git_status` archiviava per percorso assoluto (`toplevel/rel`) e l'albero cerca con la
-  grafia della root che gli è stata data, che lanciando `clee` in una cartella è `./main.rs`. Ogni
+  grafia della root che gli è stata data, che lanciando `qincode` in una cartella è `./main.rs`. Ogni
   lookup mancava, nessuna riga prendeva il pallino, e **niente da nessuna parte lo diceva**: un
   editor senza marcatori git è identico a un repository senza modifiche. È la stessa forma del bug
   `file:///./src/main.rs` dell'LSP nella 0.8 — un percorso giusto, in una grafia che l'altro capo
@@ -1361,8 +1361,8 @@ Una linea che arriva al bordo **copre la tacca su cui dovrebbe poggiare**, e il 
 griglia che fluttua staccata da un asse senza tacche. Che è esattamente quello che sembrava, ed
 esattamente la prima cosa che si nota confrontando le due figure.
 
-*Il lavoro sulla griglia è in due file suoi* (`cleecode_grid.m`, `cleecode_grid_undo.m`) invece che
-sottofunzioni di `cleecode_figs`, perché così si può chiamare, stampare e guardare da sola — che è
+*Il lavoro sulla griglia è in due file suoi* (`qincode_grid.m`, `qincode_grid_undo.m`) invece che
+sottofunzioni di `qincode_figs`, perché così si può chiamare, stampare e guardare da sola — che è
 come il difetto della griglia maggiore è stato trovato. E il controllo che il codice interprete
 viaggi dentro al binario **non ha più una lista scritta a mano**: legge le chiamate dal codice. Una
 lista a mano fallisce solo per una funzione che qualcuno si è ricordato di aggiungerci, e il caso
@@ -1376,11 +1376,11 @@ in un processo che finiva subito — le variabili sparivano prima che il pannell
 le figure le disegnava qualcosa che non esisteva più. Octave consegna il file alla sessione viva
 dalla 0.9; adesso lo fa anche Python, con `exec(open(...).read())`, che gira nel namespace del
 prompt. Poi puoi continuare a scrivere comandi che usano quello che il file ha lasciato — che è
-il modo in cui `clee -w pylab` somiglia al foglio che sembra.
+il modo in cui `qincode -w pylab` somiglia al foglio che sembra.
 
 *La motivazione contraria era scritta e diceva:* un REPL Python aperto di lato mentre editi una
 web application non è dove deve girare `manage.py`. Descrive una sessione vera e manca quella per
-cui CleeCode spedisce un preset. E la scelta adesso non è più nostra: **la tendina del target di
+cui Qincode spedisce un preset. E la scelta adesso non è più nostra: **la tendina del target di
 Run ha una riga in cima, "la sessione già aperta"**, e scegliere un venv significa scegliere di
 avviare un interprete — la stessa domanda detta dall'altro capo. La spunta segue quello che Run
 farebbe *davvero*: preferenza attiva ma nessun prompt aperto, e la spunta sta sul venv.
@@ -1425,11 +1425,11 @@ finestra Qt. La causa è una riga sola, e non era dove la cercavo.
 **`figure(n)` su una figura che esiste già la *alza*** — e alzare, in Octave, vuol dire rimettere
 `visible` a `"on"`. `defaultfigurevisible`, che la sessione tiene a `off` proprio perché nessuna
 finestra si apra mai, decide solo come una figura *nasce*. Quindi un `figure(n)` la disfa per
-sempre. E ogni comando di navigazione che CleeCode mandava cominciava così: `figure(2); view(60,
+sempre. E ogni comando di navigazione che Qincode mandava cominciava così: `figure(2); view(60,
 30);`. Premere una freccia su una scheda faceva comparire una finestra vera e ce la lasciava.
 
 Misurato in Octave 11.3.0: `set(0, 'currentfigure', n)` seleziona **senza** alzare, e `xlim()`
-subito dopo lavora sulla figura giusta. È quello che CleeCode manda adesso, e l'export non
+subito dopo lavora sulla figura giusta. È quello che Qincode manda adesso, e l'export non
 seleziona affatto — l'handle di una figura numerata *è* il suo numero, quindi `print(n, ...)`
 basta.
 
@@ -1438,7 +1438,7 @@ non la finisce nessuno: il tick la rimette a `off` a ogni giro. Lo script dell'u
 due volte nella stessa figura la alza esattamente allo stesso modo, ed è codice suo, legittimo.
 
 **Il controllo che lo tiene chiuso chiede alla sessione, non allo schermo:** una finestra Qt si
-apre fuori dal disegno di CleeCode, quindi dal terminale non se ne può leggere niente. Il driver
+apre fuori dal disegno di Qincode, quindi dal terminale non se ne può leggere niente. Il driver
 scrive `printf('VISIBLE=%s\n', get(1,'visible'))` al prompt dopo aver premuto tutti i tasti che
 muovono il grafico. Dimostrato non vacuo rimettendo il bug: fallisce.
 
@@ -1460,8 +1460,8 @@ Il pannello si aggiorna quando l'interprete **aspetta un comando**: misurato, `a
 non scatta nemmeno una volta durante un comando che dura due secondi. Giusto per un pannello di
 variabili, e vuol dire che un ciclo è invisibile mentre gira.
 
-Quindi un ciclo che vuole essere guardato lo dice: `cleecode_frame()` in Octave,
-`_cleecode_pyws.frame()` in Python. Fuori da CleeCode non fanno niente, così lo script resta
+Quindi un ciclo che vuole essere guardato lo dice: `qincode_frame()` in Octave,
+`_qincode_pyws.frame()` in Python. Fuori da Qincode non fanno niente, così lo script resta
 eseguibile dovunque. Costo di un fotogramma, misurato qui:
 
 | | ms per fotogramma | |
@@ -1478,7 +1478,7 @@ Il primo menu della barra prende il nome della sessione: **Ottavio** con il work
 **Pitone** con pylab. È uno scherzo ed è anche il segno più chiaro di quale dei due preset sei
 dentro — cosa che altrimenti si legge nel grigetto in fondo alla barra. Una funzione sola decide
 il nome, perché a chiederlo sono in tre — il disegno, il click e il mnemonico — e "Ottavio" è una
-colonna più corto di "CleeCode": una larghezza diversa fra disegno e hit-test manderebbe ogni
+colonna più corto di "Qincode": una larghezza diversa fra disegno e hit-test manderebbe ogni
 click sul menu sbagliato, e solo a chi usa un preset.
 
 ## 0.11.2 — chi ha chiamato octave-gui (2026-08-23)
@@ -1496,7 +1496,7 @@ grafico finiva nella sua finestra invece che nella scheda, e su questo Mac `octa
 Adesso il default dice `--no-gui`, e — la metà che conta — **la stringa vecchia viene riscritta**
 in `settings.toml`: chi ha eseguito un `.m` anche una volta ce l'ha salvata, e correggere solo il
 default avrebbe corretto solo le installazioni nuove. Riconosciuta alla lettera e solo fra le
-stringhe che CleeCode ha scritto: un comando modificato dall'utente è suo, qualunque cosa dica.
+stringhe che Qincode ha scritto: un comando modificato dall'utente è suo, qualunque cosa dica.
 
 ## 0.12 — le animazioni che non sfarfallano, e una figura che resta la stessa (2026-08-23)
 
@@ -1535,7 +1535,7 @@ bretelle, una decodifica fallita non porta più via l'immagine che è già su.
 
 **«Su octave mi sa che manco partono, scatta un frame ogni tanto»** era una quinta cosa, e
 diversa. La scheda veniva riletta solo quando cambiava lo *snapshot*, e lo snapshot lo scrive un
-hook che gira mentre l'interprete aspetta un comando — un ciclo non aspetta mai. `cleecode_frame`
+hook che gira mentre l'interprete aspetta un comando — un ciclo non aspetta mai. `qincode_frame`
 ristampa le figure, e non deve ricostruire uno snapshot sessanta volte al secondo, quindi
 un'animazione Octave si muoveva solo quando il ciclo lasciava entrare l'hook per caso. Il
 timestamp della figura è ciò che dice che è stata ridisegnata, e costa uno `stat` per figura
@@ -1578,7 +1578,7 @@ Ora sono del colore che il selettore usa già per le parti che appartengono all'
 **Il rumore che si può zittire e quello che no.** La riga `qt.qpa.fonts: Populating font family
 aliases…` è logging Qt e se ne va con una regola sola, una categoria, solo i warning. La riga
 `FALLBACK (log once): Fallback to SW vertex processing` è il driver OpenGL di Apple e non
-risponde a nessuna regola: misurato, la stampa il `print` — quello che chiede CleeCode, non il
+risponde a nessuna regola: misurato, la stampa il `print` — quello che chiede Qincode, non il
 `plot` dell'utente — una volta per sessione, e stampare col renderer vettoriale la evita al
 prezzo di 190 ms a fotogramma contro 37.
 
@@ -1586,7 +1586,7 @@ prezzo di 190 ms a fotogramma contro 37.
 lavora *prima* che nella sua libreria, quindi un `plot.m` lì dentro diventa "il" plot per ogni
 script lanciato da quella cartella — e quello aveva pure una parentesi di troppo. Risultato:
 `anima.m` falliva con l'errore di sintassi di un file che non nomina. Ora si chiama `grafico.m`,
-e `anima.m` gira fino in fondo anche fuori da CleeCode, dove `cleecode_frame` non è inerte: non
+e `anima.m` gira fino in fondo anche fuori da Qincode, dove `qincode_frame` non è inerte: non
 esiste proprio.
 
 Nei driver quattro controlli nuovi, tutti falliti prima della loro correzione: un'animazione
@@ -1634,7 +1634,7 @@ scorciatoie — nessuna voce ha entrambe, e un test lo tiene vero — e scrive l
 qualunque cosa dica l'impostazione.
 
 **Lo splash è un'impostazione.** Un argomento sulla riga di comando lo salta da sempre, quindi
-`clee src/main.rs` va dritto al lavoro e `clee` nudo mostra la tartaruga per un secondo e otto
+`qincode src/main.rs` va dritto al lavoro e `qincode` nudo mostra la tartaruga per un secondo e otto
 decimi. *Schermata iniziale all'avvio*, spenta, lo salta anche lì.
 
 Verificato pilotando il binario in uno pseudo-terminale, non solo con `cargo test`: la voce di
@@ -1648,7 +1648,7 @@ default in silenzio. Una preferenza ignorata e un file che non si legge hanno lo
 
 ## 0.12.2 — l'immagine che rompeva l'anteprima (2026-08-23)
 
-Segnalato come "alcuni md li vedo, il README di clee solo in modalità testo": la differenza fra
+Segnalato come "alcuni md li vedo, il README di qincode solo in modalità testo": la differenza fra
 i due era una figura.
 
 **typst e i percorsi assoluti.** pandoc estrae le immagini di un documento in una directory
@@ -1664,9 +1664,9 @@ ci sono: invertita la correzione, fallisce con l'errore vero.
 producing PDF." — vera e inutile. Il motore la spiega sopra: typst apre con `error:`, TeX con
 `!`, e adesso è quella a comparire.
 
-**Apri fuori da CleeCode.** Prima voce del menu contestuale dell'albero, e nella palette: passa il
+**Apri fuori da Qincode.** Prima voce del menu contestuale dell'albero, e nella palette: passa il
 file al programma che il sistema associa a quel tipo — un PDF al lettore, un `.md` al browser,
-tutto quello che CleeCode può solo mostrare. `open` su macOS, `xdg-open` su Linux, `start` su
+tutto quello che Qincode può solo mostrare. `open` su macOS, `xdg-open` su Linux, `start` su
 Windows, dove il primo argomento fra virgolette è il *titolo della finestra* e non il percorso —
 il bug classico di quella funzione da tre righe, qui evitato e testato. Via ssh rifiuta e lo dice:
 l'apertura avverrebbe sulla macchina in fondo alla connessione, su un desktop dove non è seduto
@@ -1694,8 +1694,8 @@ posto:
 | superficie 3-D con colorbar 640×480 | 345 ms | 74 ms |
 | immagine 500×400 | 233 ms | 47 ms |
 
-La figura resta la stessa: la griglia la disegna CleeCode come oggetti linea veri (vedi
-cleecode_grid), quindi sopravvive al cambio di strada. Confrontate le due immagini una accanto
+La figura resta la stessa: la griglia la disegna Qincode come oggetti linea veri (vedi
+qincode_grid), quindi sopravvive al cambio di strada. Confrontate le due immagini una accanto
 all'altra — linea, superficie, colorbar — non si distinguono.
 
 **Due controlli, perché la strada è stretta.** Sotto qt l'argomento del terminale viene ignorato e
@@ -1716,7 +1716,7 @@ non si vede: le due immagini hanno la stessa linea sottile. Resta la velocità, 
 
 Tre cose trovate usando l'editor, non leggendolo.
 
-**"Lo switch di preferenza non viene cagato se non riavvio clee".** Mezzo vero, ed è la metà
+**"Lo switch di preferenza non viene cagato se non riavvio qincode".** Mezzo vero, ed è la metà
 interessante. Misurato pilotando il binario: una shell aperta *dopo* il toggle riceve già
 `CLEECODE_PLOTS=windows` senza riavviare niente. Quella che era già aperta no, e non può: l'ambiente
 di un processo è una copia fatta quando è partito, e da fuori non si cambia. Quindi l'`octave` che
@@ -1724,11 +1724,11 @@ digiti dopo, al prompt in cui stavi lavorando da un'ora, continua a fare quello 
 l'impostazione vecchia — e l'unico gesto che rimetteva tutto d'accordo era far ripartire l'editor.
 
 Adesso la risposta sta anche in un file, che i due hook leggono *quando parte l'interprete*:
-`cleecode_boot` prima di scegliere il toolkit, `sync_plots` in `sitecustomize` prima che qualcuno
+`qincode_boot` prima di scegliere il toolkit, `sync_plots` in `sitecustomize` prima che qualcuno
 possa importare matplotlib — che il backend lo sceglie all'import e poi non riguarda più la
 variabile. La variabile resta come ripiego. Verificato nei due sensi su entrambi i linguaggi: con
 la variabile che dice `tabs` e il file `windows` Octave svuota `CLEECODE_OCTAVE_FIGS`, e Python in
-una shell mai riavviata passa da `tabs/module://cleecode_mpl` a `windows/None`. Una sessione già
+una shell mai riavviata passa da `tabs/module://qincode_mpl` a `windows/None`. Una sessione già
 avviata tiene quello con cui è nata, che non è una politica ma un fatto sui processi — e il
 messaggio adesso lo dice: "dal prossimo Octave o Python che avvii".
 
@@ -1761,7 +1761,7 @@ linea, superficie con colorbar e immagine indistinguibili dalle stampate.
 
 Quindi non è "print è lento" a essere sbagliato — quello resta vero e misurato, 243 ms contro 55
 attraverso l'hook. È sbagliato aver considerato sufficiente una verifica fatta dove il caso
-critico non esiste. La nota in `cleecode_figs.m` dice cosa è costata e cosa andrebbe dimostrato
+critico non esiste. La nota in `qincode_figs.m` dice cosa è costata e cosa andrebbe dimostrato
 prima di riprovarci: una Linux con il display inoltrato via ssh, che è esattamente la
 configurazione che si è rotta.
 
@@ -1814,17 +1814,17 @@ starebbero. Specifica scritta a tavolino dopo una ricognizione del codice, imple
 delegata, 17 test nuovi (418 in tutto).
 
 Ripagato anche un piccolo debito trovato per strada: la 0.13.0 e la 0.13.1 erano uscite senza
-aggiornare né la man page (ferma a "CleeCode 0.12.5") né `.github/release-notes.md` — il
+aggiornare né la man page (ferma a "Qincode 0.12.5") né `.github/release-notes.md` — il
 guard della release confronta il tag col solo `Cargo.toml`. Le due sezioni mancanti sono
 state scritte a posteriori insieme a quella nuova.
 
 ## 0.13.3 — il doppio click apre anche gli URL (2026-09-01)
 
-Prima contribuzione da fuori: [PR #1](https://github.com/msavox/cleecode/pull/1) di
+Prima contribuzione da fuori: [PR #1](https://github.com/qintmb/qincode/pull/1) di
 [@rikhza](https://github.com/rikhza), arrivata non richiesta su un repo che aveva appena
 superato le trenta stelle. Il doppio click su una riga di terminale che dice `percorso:riga`
 apriva già il file; ora una riga che dice `https://…` apre il browser, con la stessa consegna
-al desktop di *Apri fuori da CleeCode* e lo stesso rifiuto via ssh, dove il desktop è di chi
+al desktop di *Apri fuori da Qincode* e lo stesso rifiuto via ssh, dove il desktop è di chi
 sta seduto dall'altra parte. Codice pulito, nelle convenzioni della casa — commenti che dicono
 il perché, test con nomi che sono frasi, i18n EN+IT, manuale integrato aggiornato in entrambe
 le lingue — e con i rilievi di Copilot già chiusi dall'autore prima della review.
@@ -1871,7 +1871,7 @@ Dieci test nuovi (428 in tutto).
 
 ## Il posizionamento, prima delle release
 
-CleeCode non vince contro Zed o VS Code sul loro terreno, e non deve provarci. Il terreno suo
+Qincode non vince contro Zed o VS Code sul loro terreno, e non deve provarci. Il terreno suo
 è un altro: **l'IDE che funziona via ssh a configurazione zero**. Un binario, batterie incluse,
 il mouse funziona, l'output del compilatore si clicca. Contro VS Code Remote (che vuole il suo
 server sulla macchina in fondo) e contro Neovim (che è un progetto di configurazione prima che
@@ -1907,7 +1907,7 @@ E due cose piccole che la review ha segnato:
 
 Deciso il 2026-08-24, su indicazione dell'utente: prima dei temi e prima dell'LSP completo,
 perché nel 2026 è la prima domanda che un utente nuovo fa a un editor — e perché qui la
-risposta costa poco. **Claude Code, opencode e codex sono programmi da terminale, e CleeCode
+risposta costa poco. **Claude Code, opencode e codex sono programmi da terminale, e Qincode
 ospita terminali veri.** Nessun editor GUI parte da questa posizione: loro devono *incorporare*
 un agente, noi dobbiamo solo presentargli bene la casa. Le ondate della review hanno appena
 reso vero il prerequisito senza saperlo: mouse reporting, bracketed paste, tasti funzione e
@@ -1916,7 +1916,7 @@ usabile in un riquadro.
 
 L'integrazione è in quattro pezzi, dal più economico al più profondo:
 
-**1. I preset.** `clee -w claude`, `clee -w opencode`, `clee -w codex`: editor a sinistra,
+**1. I preset.** `qincode -w claude`, `qincode -w opencode`, `qincode -w codex`: editor a sinistra,
 l'agente in una scheda del terminale, una shell semplice nell'altra — la stessa macchina dei
 preset octave/pylab, che esiste apposta. Un preset è una promessa su cosa compare quando scrivi
 il suo nome, e i driver la verificano scrivendolo.
@@ -1980,7 +1980,7 @@ hook PostToolUse di Claude Code che scrive il percorso toccato in un file di con
 pattern wsnap) — zucchero per-agente sopra un meccanismo che regge senza.
 
 **4. Il canale profondo: un server MCP, non tre integrazioni.** Tutti e tre gli agenti parlano
-MCP; CleeCode può *essere* un server MCP su stdio — `clee --mcp` — che espone quello che solo
+MCP; Qincode può *essere* un server MCP su stdio — `qincode --mcp` — che espone quello che solo
 l'editor sa: i file aperti e quello attivo, la selezione, i diagnostici del language server,
 e un piccolo set di azioni (apri questo file a questa riga). Una implementazione, tre
 consumatori; la configurazione per-agente è una riga nel suo config, documentata nel manuale.
@@ -1989,7 +1989,7 @@ test) — niente tokio, niente dipendenze nuove, il modello thread+mpsc+poll che
 Stessa regola del pannello Git per le azioni: leggere ha rischio zero e si espone largo,
 scrivere passa dal consenso dell'utente.
 
-> **Fatto.** `clee --mcp` in `src/mcp.rs`: NDJSON su stdio (non il framing LSP), quattro tool —
+> **Fatto.** `qincode --mcp` in `src/mcp.rs`: NDJSON su stdio (non il framing LSP), quattro tool —
 > `open_files`, `selection`, `diagnostics`, `open_file`. Il ponte è file-based come wsnap: la dir
 > di sessione `~/.config/cleecode/sessions/<pid>/`, esportata alle shell come `CLEE_SESSION` e
 > quindi ereditata dall'agente e dal suo server; `state.json` scritto atomico e throttlato,
@@ -1997,8 +1997,8 @@ scrivere passa dal consenso dell'utente.
 > tool scrive in un buffer: il consenso dell'utente è UI di un'iterazione successiva.
 
 **Cosa deliberatamente NON si fa:** nessuna chat ricostruita dentro l'editor, nessuna chiave
-API custodita da CleeCode, nessun agente reimplementato. Gli agenti esistono, sono bravi, e
-sono TUI: il valore di CleeCode è essere il posto migliore dove farli girare — con l'editor,
+API custodita da Qincode, nessun agente reimplementato. Gli agenti esistono, sono bravi, e
+sono TUI: il valore di Qincode è essere il posto migliore dove farli girare — con l'editor,
 il compilatore cliccabile e il pannello Git attorno — non una copia peggiore di uno di loro.
 Chi ha l'agente ce l'ha già; chi non ce l'ha ha un editor completo senza.
 
@@ -2046,10 +2046,10 @@ più un ri-highlight dei buffer aperti quando il tema cambia.
 
 **Il pezzo difficile c'è già.** `paint_background` riempie ogni cella rimasta sul colore del
 terminale, fatto come passata sul frame finito apposta perché i modali che fanno `Clear` non
-aprano buchi trasparenti. CleeCode sa già smettere di essere trasparente e dipingere la propria
+aprano buchi trasparenti. Qincode sa già smettere di essere trasparente e dipingere la propria
 superficie: un tema con un campo opaco è quel meccanismo con un altro colore dentro.
 
-**Il tema attuale si chiama CleeCode** ed è il default; tutti gli altri sono aggiunte. Per i temi
+**Il tema attuale si chiama Qincode** ed è il default; tutti gli altri sono aggiunte. Per i temi
 importati la palette della UI si può *derivare*, perché un tema syntect porta nei suoi `settings`
 sfondo, primo piano, selezione e gutter; scritte a mano restano solo le palette dei temi nostri.
 
@@ -2102,7 +2102,7 @@ vim: è la possibilità di spostare una corda che sul tuo layout non esiste.
 
 > Fatto in `src/keymap.rs`: ventiquattro azioni con nome kebab-case, i default intatti, avviso
 > sulla status line per nome o corda illeggibile e per due azioni sulla stessa corda (vince la
-> prima dichiarata). **CleeCode ▸ Scorciatoie...** semina in `settings.toml` la sezione `[keys]`
+> prima dichiarata). **Qincode ▸ Scorciatoie...** semina in `settings.toml` la sezione `[keys]`
 > con ogni azione commentata sul tasto di oggi — generata dalla tabella, quindi un'azione nuova ci
 > compare da sé — e apre il file; salvarlo ricarica le corde.
 
@@ -2374,7 +2374,7 @@ riscritti con la strada temp+rename.
 
 - **L'agente di fianco al lavoro: il cassetto, e basta** (pensato il 2026-09-02 in tre giri
   di conversazione; semplificato il 2026-09-03 con la decisione giusta). C'era una versione
-  a due stadi di questa voce — prima una composizione `clee -w octave+claude`, poi il
+  a due stadi di questa voce — prima una composizione `qincode -w octave+claude`, poi il
   cassetto che l'avrebbe assorbita — ed è stata tagliata dall'osservazione che la taglia:
   se il pannello dell'agente è indipendente, la composizione non serve. Costruirla prima
   avrebbe voluto dire un parser di `+` e un builder di layout obsoleti il giorno stesso in
@@ -2382,7 +2382,7 @@ riscritti con la strada temp+rename.
   workspace salvato a mano: preset, `Ctrl+Shift+T`, il nome dell'agente, `Ctrl+Shift+W` —
   e col pannello a destra le finestre si impilano già in verticale, quindi il layout
   editor | agente sopra l'interprete si monta oggi, senza codice. (Un eventuale zucchero
-  `clee -w octave --agent claude` — il preset col cassetto già aperto — si valuta a
+  `qincode -w octave --agent claude` — il preset col cassetto già aperto — si valuta a
   cassetto esistente, come riga di comando sopra il meccanismo e non come meccanismo.)
 
   > **Fatto, in due fette (2026-09-03).** La prima: il pannello pinnato fuori da
@@ -2470,7 +2470,7 @@ riscritti con la strada temp+rename.
 
   E la logica si estende (2026-09-03): a cassetto esistente, nemmeno i preset agente hanno
   più senso — un pannello LLM sempre disponibile è quello che i preset cercavano di dare
-  per nome. `clee -w claude` è un comando pubblicato, e la decisione è di **ritirare la
+  per nome. `qincode -w claude` è un comando pubblicato, e la decisione è di **ritirare la
   promessa dichiarandola**: obsoleta, rimpiazzata dalla feature nuova. La strada del
   ritiro, in due tempi. Nella release che porta il cassetto, i quattro nomi vengono
   deprecati ad alta voce — il comando per quella release apre ancora qualcosa di sensato
@@ -2505,7 +2505,7 @@ riscritti con la strada temp+rename.
   e al ritorno. Un frame dedicato agli LLM nella *split dell'editor* resta valutato e rimandato:
   la split ospita buffer, un pty lì dentro tocca focus e routing per comprare solo estetica. A mano si fa già oggi — preset, `Ctrl+Shift+T`, il nome dell'agente,
   `Ctrl+Shift+W` — quindi la voce non è renderlo possibile: è renderlo di serie, col
-  layout giusto e un nome che si legge da solo nella lista di `clee -w`. Il flusso che ne
+  layout giusto e un nome che si legge da solo nella lista di `qincode -w`. Il flusso che ne
   esce non ce l'ha nessun editor intero: l'agente vede diagnostici e selezione via MCP,
   Ctrl+Shift+A gli dà il punto dello script, i suoi edit si ricaricano in diretta, e
   Ctrl+Shift+R fa girare il file nella sessione che tiene lo stato e le figure.
@@ -2516,7 +2516,7 @@ riscritti con la strada temp+rename.
   > compra niente che il cassetto non dia già. I quattro nomi — claude, opencode, codex,
   > gemini — escono da `BUILT_INS` e `agent_workspace()` muore con loro nella stessa release
   > che li ritira, non in quella dopo. La dichiarazione viaggia con la sparizione invece di
-  > precederla: `clee -w claude` non apre più il preset ma la status line dice perché — "non è
+  > precederla: `qincode -w claude` non apre più il preset ma la status line dice perché — "non è
   > più un preset — Ctrl+Shift+A apre il cassetto agente" — e le note di release dicono lo
   > stesso a chi legge il changelog. Al posto dei quattro, un quarto preset di layout entra in
   > `BUILT_INS`: **`minimal`**, l'editor spoglio — niente sidebar, niente terminale, niente
@@ -2599,7 +2599,7 @@ progetto resta intatto e l'invidia si spegne.
 
 La promozione più pesante, per decisione dell'utente: DAP esce da "cosa resta fuori" ed entra
 nei numeri, *prima* della 1.0 — perché è l'unica rinuncia dichiarata che fa male sul terreno
-di CleeCode. Chi vive via ssh debugga comunque, e "il debugger gira nel terminale accanto" è
+di Qincode. Chi vive via ssh debugga comunque, e "il debugger gira nel terminale accanto" è
 onesto ma non pareggia breakpoint nel gutter e frame nel pannello. Una 1.0 che dichiara "una
 giornata di lavoro senza limiti non dichiarati" è più vera se la giornata col debugger dentro
 c'è già stata.
@@ -2646,12 +2646,12 @@ trovabile e installabile quello che le release costruiscono, e si fa a pezzi acc
 Tre pezzi, in ordine di dipendenza:
 
 - **Il marchio Marunja.** La gerarchia, detta una volta per tutte: Marunja è la casa,
-  msavox (Matteo Savoia) l'autore, CleeCode il marchio dell'applicazione. CleeCode si
+  msavox (Matteo Savoia) l'autore, Qincode il marchio dell'applicazione. Qincode si
   dichiara un prodotto Marunja nella finestra About, nel README e nel piè di pagina del
-  sito — un'apposizione sobria, non un rebranding: l'editor si chiama CleeCode e continua
+  sito — un'apposizione sobria, non un rebranding: l'editor si chiama Qincode e continua
   a chiamarsi così. Ovunque serva un copyright (il sito madre già fa così) la firma è
   © msavox.
-- **Il sito: `cleecode.marunja.com`.** Una vetrina alla maniera del sito di VS Code: le
+- **Il sito: `qincode.marunja.com`.** Una vetrina alla maniera del sito di VS Code: le
   feature principali mostrate (gli screenshot dei temi e le tape demo esistono già in
   `docs/` e si rigenerano da script — il sito li riusa, non li duplica), e i pulsanti di
   download per sistema operativo. Il selling point in testa è quello della 0.15: il tuo
@@ -2659,7 +2659,7 @@ Tre pezzi, in ordine di dipendenza:
   l'editor, e i suoi edit visibili live nei buffer; nessuna chiave API da configurare, da
   custodire o da pagare a consumo. Nessun editor GUI può dire questa frase intera, e la
   vetrina la dice per prima. E subito sotto, la precisazione che evita la domanda
-  (2026-09-03): **subscription E chiavi API funzionano entrambe**, perché CleeCode è
+  (2026-09-03): **subscription E chiavi API funzionano entrambe**, perché Qincode è
   agnostico per costruzione — l'agente nel pane è il CLI vero e si autentica da sé, col
   login o con la chiave che trova nell'ambiente; "nessuna chiave custodita" significa che
   l'editor non chiede, non conserva e non vede mai una credenziale, di nessun tipo. Non un
@@ -2668,10 +2668,10 @@ Tre pezzi, in ordine di dipendenza:
   marunja.com e ci arriva con una redirezione. Il sito dice anche la strada che c'è già:
   `brew install` dal tap per macOS. E il sito madre ricambia: su marunja.com un piccolo
   banner — o una card, come quella che Maestrino ha già — che manda a
-  `cleecode.marunja.com`; il sito madre è VitePress nel monorepo marunja-suite, e la card
+  `qincode.marunja.com`; il sito madre è VitePress nel monorepo marunja-suite, e la card
   di Maestrino è il precedente da copiare.
 - **I pacchetti Linux: `.deb` come minimo.** Oggi Linux scarica un binario dalla release;
-  un utente Debian/Ubuntu si aspetta `apt install ./clee.deb`. Il pacchetto entra nella CI
+  un utente Debian/Ubuntu si aspetta `apt install ./qincode.deb`. Il pacchetto entra nella CI
   guidata dai tag accanto ai binari esistenti (il guard tag↔versione della 0.13 vale anche
   per lui), con dentro binario, man page e desktop entry. Gli altri formati — rpm,
   AppImage — dopo, se qualcuno li chiede: un formato di pacchetto è una promessa di
@@ -2679,17 +2679,17 @@ Tre pezzi, in ordine di dipendenza:
 
   > Primo utente concreto (2026-09-02): una macchina condivisa in datacenter, dove la rete
   > manomette le POST git verso GitHub — `brew update` non può passare, e una chiave
-  > personale su una macchina condivisa non ce la si vuole lasciare. Lì clee oggi si
+  > personale su una macchina condivisa non ce la si vuole lasciare. Lì qincode oggi si
   > aggiorna col tarball di release: una GET, verificata col checksum. Un pacchetto che si
   > installa con una GET è esattamente quella strada, resa ufficiale.
 
 - **Windows: un brew anche lì (2026-09-04, su indicazione dell'utente).** La release
   costruisce già lo zip `windows-x86_64`; quello che manca è la strada per installarlo con
   due comandi. Il primo canale è **Scoop**, perché è il gemello del tap: un bucket
-  `scoop-clee` di proprietà nostra, un manifest `clee.json` che punta allo zip di release
+  `scoop-qincode` di proprietà nostra, un manifest `qincode.json` che punta allo zip di release
   col suo checksum (la CI lo stampa già per Homebrew — si stampa anche questo), campo
   `autoupdate` così l'aggiornamento a una release nuova è un giro di `checkver`, niente
-  amministratore e niente moderazione altrui: `scoop bucket add` e `scoop install clee`.
+  amministratore e niente moderazione altrui: `scoop bucket add` e `scoop install qincode`.
   **winget** viene dopo, come canale ufficiale: manifest di tipo portable sulla stessa zip,
   ma ogni versione è una PR moderata su `microsoft/winget-pkgs` — una promessa di
   manutenzione più impegnativa, e le promesse si fanno una alla volta, come per i formati
@@ -2711,7 +2711,7 @@ La 1.0 non è una release di funzionalità: è un elenco di frasi che devono ess
 6. `Ctrl+Shift+A` apre un posto di lavoro completo per l'agente che scegli: un pane
    usabile, il contesto dell'editor a un tasto, i suoi edit visibili nei buffer e nel
    pannello Git senza toccare niente. (Fino al ritiro dei preset, 2026-09-03, questo punto
-   citava `clee -w claude`; il cassetto è la superficie che lo mantiene vero adesso.)
+   citava `qincode -w claude`; il cassetto è la superficie che lo mantiene vero adesso.)
 
 > Il punto 5 ha già avuto la sua prova del nove (2026-09-02): i driver girati a mano contro
 > un `target/debug` stantio di tre versioni hanno prodotto un'ora di falso allarme su un
@@ -2758,7 +2758,7 @@ finito, nei formati che macOS e Windows vogliono.
   > senza dipendenza C si è rivelata sufficiente.
 - **Il multi-cursor** (annotato il 2026-09-05, perché l'omissione diventi una scelta: era
   l'unico gap della review di agosto rimasto senza una decisione scritta). La risposta di
-  CleeCode esiste già ed è la selezione colonna che scrive — un cursore e un'ancora che
+  Qincode esiste già ed è la selezione colonna che scrive — un cursore e un'ancora che
   descrivono una colonna, una lettera su ogni riga del blocco — il caso che copre la gran
   parte degli usi reali del multi-cursor. Una lista di caret indipendenti è un secondo
   modello del cursore da tenere in pari con ogni comando dell'editor — undo, replace,

@@ -1,10 +1,10 @@
-//! The workspace viewer: `clee --watch-workspace <dir>`.
+//! The workspace viewer: `qincode --watch-workspace <dir>`.
 //!
-//! It runs in one of CleeCode's own terminal windows, which is what makes it a *window* and not
+//! It runs in one of Qincode's own terminal windows, which is what makes it a *window* and not
 //! a panel — it stays on screen beside the prompt instead of being something you open and
 //! dismiss. That was the point: you watch values change as you run cells, rather than asking.
 //!
-//! CleeCode itself rather than a script, so there is nothing to install and the table is drawn
+//! Qincode itself rather than a script, so there is nothing to install and the table is drawn
 //! by us. It reads the snapshot the interpreter writes — see `wsnap.rs` — and redraws when it
 //! changes.
 //!
@@ -94,7 +94,7 @@ pub fn render(snapshot: Option<&Snapshot>, cols: u16, rows: u16, lang: Lang) -> 
             format!("{dim}{}{off}", i18n::t(lang, Key::WsWaitingQuiet)),
         ];
     };
-    // A file written by a newer CleeCode is said to be one rather than half-read into a table
+    // A file written by a newer Qincode is said to be one rather than half-read into a table
     // that looks right and is not. Nothing about this format is guessable from a version we do
     // not know, so guessing is the one thing not to do.
     if snapshot.v != 0 && snapshot.v != 1 {
@@ -103,7 +103,7 @@ pub fn render(snapshot: Option<&Snapshot>, cols: u16, rows: u16, lang: Lang) -> 
                 "{dim}This session is writing version {} of the workspace format.{off}",
                 snapshot.v
             ),
-            format!("{dim}This CleeCode reads version 1. Update it, or the two will disagree{off}"),
+            format!("{dim}This Qincode reads version 1. Update it, or the two will disagree{off}"),
             format!("{dim}quietly rather than loudly.{off}"),
         ];
     }
@@ -464,7 +464,7 @@ fn clip(text: &str, width: usize) -> String {
 mod tests {
     /// Every size a terminal can be, including the ones it should not.
     ///
-    /// This is where CleeCode has actually crashed before — a terminal opened at zero height, a
+    /// This is where Qincode has actually crashed before — a terminal opened at zero height, a
     /// split editor in a very narrow window — and the workspace view is the newest thing drawing
     /// into a pane whose size it does not choose. A user dragging a seam passes through every
     /// width on the way, one frame each.

@@ -41,7 +41,7 @@ pub struct Drawer {
     /// Whether the column is carved out of the layout right now.
     ///
     /// Closing sets this to `false` and touches nothing else: the pty goes on running, exactly
-    /// as the terminal panel's does under `Ctrl+J`. That is the difference between dismissing an
+    /// as the terminal panel's does under `Cmd+J`. That is the difference between dismissing an
     /// agent and killing it, and it is the only reason hiding the drawer is a cheap thing to do.
     pub open: bool,
     /// Whether the launcher is up *over* agents that are already running — someone asking for
@@ -166,7 +166,7 @@ pub fn stays_open(pinned: bool, has_the_keyboard: bool) -> bool {
 /// puts a `.py` beside a Python file — and nothing more: nominative use, the same rule the file
 /// tree's icons and the themes' editor names already run under. Each is a few dozen half-block
 /// cells at a size no logo survives being copied at; none is anybody's artwork lifted, none is
-/// used as CleeCode's own mark, and the brand colours are fixed values rather than palette roles
+/// used as Qincode's own mark, and the brand colours are fixed values rather than palette roles
 /// precisely because they belong to somebody else and must not drift with a theme. House rule
 /// discussed 2026-09-03; the older rule this replaces (block-letter wordmarks, "not logos") is in
 /// docs/ROADMAP.md under the drawer and is superseded by this note.

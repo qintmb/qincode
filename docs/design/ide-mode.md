@@ -8,7 +8,7 @@ later — it is the shape of the thing, and building it as two parallel implemen
 "might converge" produces two half-features that never do. **The Rust side should know about
 one session abstraction with two adapters from the first commit.**
 
-Ship `clee -w octave` and `clee -w pylab` off the same code.
+Ship `qincode -w octave` and `qincode -w pylab` off the same code.
 
 *(This line said `octavelab` when the document arrived, which contradicted the Naming section
 at the bottom — that section argues against `octavelab` at length and is the one that stands.)*
@@ -54,7 +54,7 @@ failing in one.
 
 **Which binary is "the interpreter".** For Octave, plotting requires `octave` (qt toolkit),
 **not** `octave-cli` (fltk here, and fltk demands an X11 display that is not installed on
-this machine). For Python it is whatever the active venv resolves to, which CleeCode already
+this machine). For Python it is whatever the active venv resolves to, which Qincode already
 tracks via `apply_venv`. Two different problems wearing the same name.
 
 ## Feature list, in build order
@@ -69,7 +69,7 @@ tracks via `apply_venv`. Two different problems wearing the same name.
 4. **History panel.** Nearly free — the Octave adapter already reads `history()` for its
    change detection.
 5. **Completion from the live session.** Verified: with `myvar = 42` in memory,
-   `completion_matches("myv")` returns `myvar`. CleeCode has `complete.rs` already.
+   `completion_matches("myv")` returns `myvar`. Qincode has `complete.rs` already.
 6. **Figure export** (PNG/PDF/SVG), matching the figure window's Save.
 
 Then, as a larger tier on the same channels: a real debugger — breakpoints in the editor
@@ -77,13 +77,13 @@ gutter, a navigable stack, and the frame's own workspace in the panel.
 
 ## Naming
 
-`clee -w octave` and `clee -w pylab`.
+`qincode -w octave` and `qincode -w pylab`.
 
 The asymmetry is deliberate. `pylab` exists because *Python* is ambiguous: a Django layout
 and a numerical one have nothing in common, so the preset has to say which mode of work it
 means. Octave has no such ambiguity — it is already the numerical-computing-with-plots tool,
 and there is no other kind of Octave session the name could mislead about. An `octavelab`
-would disambiguate nothing, and `clee -w octave` is what anyone types first.
+would disambiguate nothing, and `qincode -w octave` is what anyone types first.
 
 `pylab` is also not a pattern to extend — it is an established term (numpy plus pyplot,
 Python used the way MATLAB and Octave are). Coining `octavelab` to rhyme with it imitates a

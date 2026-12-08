@@ -4,7 +4,7 @@
 //! Area codepoints and need it (or another Nerd Font) to render as icons rather than
 //! tofu boxes.
 //!
-//! Two doors into the same work. `clee --install-font` narrates on stdout, for a person at a
+//! Two doors into the same work. `qincode --install-font` narrates on stdout, for a person at a
 //! shell. The in-app offer — first launch, file not on disk — goes through `install_quietly`,
 //! because a TUI is drawing over stdout and a println from a background thread would land in
 //! the middle of somebody's editor. Either way the install itself only ever runs because a
@@ -124,7 +124,7 @@ pub fn install_quietly() -> Result<Installed, String> {
 }
 
 /// Installs the bundled font into the user's font directory, narrating on stdout. Run via
-/// `clee --install-font` — the talking wrapper around `install_quietly`, for a shell where
+/// `qincode --install-font` — the talking wrapper around `install_quietly`, for a shell where
 /// println is the medium rather than a bug.
 pub fn install() {
     println!("Installing bundled Nerd Font ({FONT_FAMILY})...");

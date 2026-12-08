@@ -112,16 +112,16 @@ pub struct Workspace {
 }
 
 /// The layout workspace. It is not a file and never becomes one: picking it puts the frames back
-/// the way CleeCode ships them, in whatever project you are already in. It exists because the
+/// the way Qincode ships them, in whatever project you are already in. It exists because the
 /// layout is easy to wander away from — a hidden sidebar here, a dragged seam there — and there
 /// was no way back short of editing settings by hand.
 pub const DEFAULT_NAME: &str = "Default layout";
 
-/// The workspaces CleeCode ships rather than reads from a file.
+/// The workspaces Qincode ships rather than reads from a file.
 ///
 /// Two of them set up a session for a language: a prompt for it already running, a shell beside
 /// it, and the frames arranged the way that kind of work wants them. One puts the frames back to
-/// CleeCode's own shape — the default layout. And one strips them away entirely: no sidebar, no
+/// Qincode's own shape — the default layout. And one strips them away entirely: no sidebar, no
 /// terminal, no menu bar, just the editor — the micro/nano feel, quoted rather than named, since
 /// the preset is called `minimal` and not after either of them. Coding agents used to be four
 /// more of these, a tab with the agent's name and a shell beside it; they are not any more, now
@@ -135,7 +135,7 @@ pub fn is_built_in(name: &str) -> bool {
     BUILT_INS.iter().any(|b| slug(b) == slug(name))
 }
 
-/// The built-in of that name, if any, spelled the way CleeCode spells it — so a message about a
+/// The built-in of that name, if any, spelled the way Qincode spells it — so a message about a
 /// clash can name the built-in rather than echo back what the user typed.
 pub fn built_in_named(name: &str) -> Option<&'static str> {
     BUILT_INS.iter().copied().find(|b| slug(b) == slug(name))
@@ -151,7 +151,7 @@ pub struct Shape {
     /// would open a prompt without the packages the project was set up for, which is the one
     /// thing that preset exists to avoid.
     pub python: String,
-    /// The command that opens the workspace view, or `None` where CleeCode cannot name its own
+    /// The command that opens the workspace view, or `None` where Qincode cannot name its own
     /// executable — in which case the preset is the prompt and the shell, and nothing pretends
     /// otherwise.
     pub workspace_view: Option<String>,
@@ -172,7 +172,7 @@ pub fn built_in(name: &str, shape: &Shape) -> Option<Workspace> {
     let name = built_in_named(name)?;
     Some(match name {
         // `--persist` because `--eval` otherwise runs and exits; `--path` so the interpreter can
-        // find the boot file, which installs the hook only if CleeCode asked for one. `octave`
+        // find the boot file, which installs the hook only if Qincode asked for one. `octave`
         // and not `octave-cli`: plotting needs the qt toolkit, and the cli build here has only
         // fltk, which wants an X display that is not installed on a Mac.
         "octave" => session_workspace(
@@ -438,7 +438,7 @@ mod tests {
 
     fn temp_dir(name: &str) -> PathBuf {
         let dir =
-            std::env::temp_dir().join(format!("cleecode_ws_test_{}_{}", std::process::id(), name));
+            std::env::temp_dir().join(format!("qincode_ws_test_{}_{}", std::process::id(), name));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
@@ -619,7 +619,7 @@ mod tests {
             root: PathBuf::from("/somewhere"),
             cols,
             python: "python3".to_string(),
-            workspace_view: Some("clee --watch-workspace /tmp/snaps".to_string()),
+            workspace_view: Some("qincode --watch-workspace /tmp/snaps".to_string()),
         }
     }
 
@@ -711,7 +711,7 @@ mod tests {
         );
     }
 
-    /// Where CleeCode cannot name its own executable there is no viewer to start, and the preset
+    /// Where Qincode cannot name its own executable there is no viewer to start, and the preset
     /// is the prompt and the shell — rather than a window running a command that is not there.
     #[test]
     fn without_a_viewer_the_preset_is_still_a_preset() {

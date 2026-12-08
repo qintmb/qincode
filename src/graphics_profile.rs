@@ -1,6 +1,6 @@
 //! Where a pane's video actually spends its time, counted rather than guessed.
 //!
-//! A pane playing a film through `mpv --vo=kitty` costs more CPU in CleeCode than it does in
+//! A pane playing a film through `mpv --vo=kitty` costs more CPU in Qincode than it does in
 //! `mpv`, and the reason is a road that is walked twice: the frame arrives in a shared-memory
 //! segment, is copied out of it, copied again on its way to the drawing, turned from RGB into
 //! RGBA, base64-encoded and written to the host terminal as a megabyte of escape sequence. The

@@ -7,7 +7,7 @@ value is in what the measurements *ruled out*, which is the part that would othe
 rediscovered the hard way.
 
   · [One feature, two backends](ide-mode.md) — the seam, and why both languages share it
-  · [CleeCode + Octave](ide-mode-octave.md) — the idle hook, figures, the debugger
+  · [Qincode + Octave](ide-mode-octave.md) — the idle hook, figures, the debugger
   · [The same thing for Python](ide-mode-python.md) — two mechanisms where Octave needs one
 
 For what any of it does rather than how, see [the numeric guide](../numeric.md).

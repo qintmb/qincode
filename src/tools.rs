@@ -1,4 +1,4 @@
-//! Finding the programs CleeCode does not ship: rasterisers, converters, coding agents.
+//! Finding the programs Qincode does not ship: rasterisers, converters, coding agents.
 //!
 //! A module of its own because the question is not one feature's. It began in `preview.rs`,
 //! asked about pandoc and Ghostscript; the agent drawer asks exactly the same question about
@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 
 /// Where an external tool is looked for when the PATH does not lead to it.
 ///
-/// CleeCode started from the Dock inherits launchd's environment, not a shell's: no
+/// Qincode started from the Dock inherits launchd's environment, not a shell's: no
 /// /opt/homebrew/bin, no /Library/TeX/texbin, nothing /etc/paths.d contributes — those reach the
 /// PATH from a shell's startup files, and a launcher never reads them. Every tool this program
 /// shells out to then looks uninstalled, so a PDF that previews perfectly from a terminal opens
@@ -111,7 +111,7 @@ mod tests {
             assert_eq!(lookup(bin(), "sh"), Some(PathBuf::from("/bin/sh")));
             // A name nothing provides stays absent however many directories are searched, which
             // is what lets "no rasteriser found" be the truth rather than a guess.
-            assert!(lookup(bin(), "cleecode-no-such-tool").is_none());
+            assert!(lookup(bin(), "qincode-no-such-tool").is_none());
             // Neither a directory nor a file without the execute bit is a tool, however
             // promising the name: a `gs` that cannot be run must not be reported as found.
             assert!(lookup(std::iter::once(PathBuf::from("/")), "bin").is_none());

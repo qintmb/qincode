@@ -1,4 +1,4 @@
-# What CleeCode does
+# What Qincode does
 
 The tour. Every key here is also in the built-in manual (`Ctrl+Shift+M`), which ships inside
 the binary and so cannot fall out of step with it; this page is the version you can read
@@ -10,7 +10,7 @@ Two more pages go deeper where a paragraph is not enough:
   · [How the interpreter side was built](design/ide-mode.md) — the measurements behind it
 
 
-![CleeCode main view](screenshots/main.png)
+![Qincode main view](screenshots/main.png)
 
 *The demo and most stills are replayed from [`docs/demo.tape`](demo.tape) and
 [`docs/shots.tape`](shots.tape), so they are re-made after a UI change rather than left to
@@ -36,7 +36,7 @@ typed. The line number stands on the first row and the continuations line up und
 `↑`/`↓` move one screen row at a time, a click on a continuation lands where it points, and the
 wheel scrolls a paragraph taller than the pane row by row.
 
-`Ctrl+L` splits the editor into two independent editors sharing one pool of buffers: each half
+`Cmd+L` splits the editor into two independent editors sharing one pool of buffers: each half
 has its own tabs, no file is in both strips at once, and closing the last tab of a half closes
 the split rather than leaving it empty. Closing the last tab of all leaves nothing open — an
 empty frame that says how to open something — rather than the untitled buffer that used to take
@@ -100,7 +100,7 @@ the Run button beside it.*
 Markdown gets a live preview beside the source — one file, two tabs, one copy of the text, so
 the two can never disagree about what it says. Where `pandoc` is installed it is a real
 document, pictures the text refers to included; elsewhere it falls back to styled terminal text.
-CleeCode draws all of it itself, so it works over `ssh` too.
+Qincode draws all of it itself, so it works over `ssh` too.
 
 ![A LaTeX source and its typeset PDF side by side](screenshots/preview-pdf.png)
 
@@ -142,7 +142,7 @@ the rewrite it knows how to do. The diagnostic you are sitting in travels with t
 is what makes the answer a fix for *that* error rather than a list about the file in general; with
 a selection, the question is about the selection. The answer is a list you narrow by typing, and
 picking a row carries it out: all inside one open buffer it lands as a single edit that one
-`Ctrl+Z` takes back, and anything wider comes up in the rename's diff first, with the rename's
+`Cmd+Z` takes back, and anything wider comes up in the rename's diff first, with the rename's
 refusals — including the count of files it wants that no tab holds. Some servers name an action
 and work out what it would change only once it is chosen, so a row can take a moment. On demand
 only, like the rename and the format, and with no chord of its own: every `Ctrl+Shift` letter is
@@ -154,7 +154,7 @@ The server is asked once and answers with the whole ladder, so every press after
 instant; anything else that moves the cursor ends the walk, and the next widening starts from
 where you now are. Both are in the **Edit** menu as well, beside Select all.
 
-That modifier is the one thing in CleeCode your terminal has to be able to send: it is `Cmd` on
+That modifier is the one thing in Qincode your terminal has to be able to send: it is `Cmd` on
 macOS and `Super` elsewhere, and only the kitty keyboard protocol reports it with the keypress —
 Ghostty, kitty, WezTerm, iTerm2 and foot do, Terminal.app does not, and neither does a window
 manager that keeps that key for itself. Where it never arrives the two menu rows do exactly the
@@ -212,7 +212,7 @@ the panel, and that is the point rather than a shortcut: they can stop to ask fo
 two-factor code or a host key, and a modal panel has nowhere to put such a question. A terminal is
 exactly the thing that can ask it. The panel closes and the shell takes the focus.
 
-`X` throws away every change to a file, and it is the only thing in CleeCode that destroys work:
+`X` throws away every change to a file, and it is the only thing in Qincode that destroys work:
 what it removes is in no commit and no stash. So it asks first, and the question takes one letter
 and reads every other key as no — including the ones that do something to the list behind it. A
 file git has never been told about is refused rather than deleted; there is nothing to put back,
@@ -230,9 +230,9 @@ spellings are the old ones — `reset HEAD --`, `checkout HEAD --`, `stash save`
 long-lived server reached over `ssh` is exactly where a terminal editor earns its keep, and it is
 also where the newer commands are missing.
 
-For a one-off edit there is `clee -e FILE`: the editor and nothing else, leaving your saved
+For a one-off edit there is `qincode -e FILE`: the editor and nothing else, leaving your saved
 layout and session untouched. The file does not have to exist — a name that is not there yet opens
-as an empty buffer and is created by the first save, so `clee -e notes.md` is how a file is
+as an empty buffer and is created by the first save, so `qincode -e notes.md` is how a file is
 started as well as how one is changed.
 
 ![Split editor view](screenshots/split.png)
@@ -265,7 +265,7 @@ cell is. It also *stops* answering to a name that is not its own: `TERM_PROGRAM`
 inside one they are false and a program that believes them draws into a pty that cannot show it.
 `CLEECODE=1` is there instead, and is the one to test for in an rc file.
 
-**Pictures in a pane.** A program running in a pane can draw one: CleeCode reads the kitty
+**Pictures in a pane.** A program running in a pane can draw one: Qincode reads the kitty
 graphics protocol out of the pane's own output and draws the picture itself, at the cell the
 program put it at — real pixels where the host terminal has a protocol, half-blocks where it has
 none, and over `ssh` either way. So `chafa -f kitty` works in a pane, and so do the thumbnails
@@ -289,15 +289,15 @@ is the lever that actually works.
 
 ### Agents, over MCP
 
-Claude Code, codex, opencode and gemini are terminal programs, and CleeCode hosts real terminals —
+Claude Code, codex, opencode and gemini are terminal programs, and Qincode hosts real terminals —
 so an agent already runs in a pane beside the file it is working on, with nothing to install. What
 an integration adds is the other direction: telling the agent what only the editor knows.
 
-`clee --mcp` is that. CleeCode becomes an MCP server on stdin and stdout, spawned by the agent
-itself: one implementation, four consumers. It works by descent — every shell CleeCode starts
+`qincode --mcp` is that. Qincode becomes an MCP server on stdin and stdout, spawned by the agent
+itself: one implementation, four consumers. It works by descent — every shell Qincode starts
 carries `CLEE_SESSION`, the directory this editor publishes into, so an agent launched in a pane
-inherits it and the `clee --mcp` it spawns inherits it in turn. Neither end searches for the
-other, which is what stops two open CleeCodes being mistaken for each other; an agent started
+inherits it and the `qincode --mcp` it spawns inherits it in turn. Neither end searches for the
+other, which is what stops two open Qincodes being mistaken for each other; an agent started
 anywhere else gets a tool that says so rather than a wrong answer.
 
 Ten tools. Four read: `open_files` (the files open in tabs, which is active, and which have
@@ -334,16 +334,16 @@ session, `N` or Esc to refuse, and the agent's call waits up to two minutes for 
 change lands in the buffer as one step of undo and is *not* saved — the file on disk stays yours
 to write. The settings panel decides whether it asks at all, and `agent_edits = "ask"` /
 `"allow"` / `"deny"` in `settings.toml` is the same switch. Clean files need none of this: an
-agent edits those on disk as it edits anything, and CleeCode reloads the tab by itself.
+agent edits those on disk as it edits anything, and Qincode reloads the tab by itself.
 
 **An agent started from the drawer needs no configuration at all.** `Ctrl+Shift+A`, Enter, and it
-comes up with `clee --mcp` already registered — by whichever mechanism that agent has: claude is
+comes up with `qincode --mcp` already registered — by whichever mechanism that agent has: claude is
 handed `--mcp-config`, codex two `-c` overrides on its command line, opencode `$OPENCODE_CONFIG`
 and gemini `$GEMINI_CLI_SYSTEM_SETTINGS_PATH`. The files those name are written into the session
-directory, which goes when this CleeCode does, and the binary they name is the CleeCode that is
-running — so a development build registers itself rather than whatever `clee` is on the `PATH`.
+directory, which goes when this Qincode does, and the binary they name is the Qincode that is
+running — so a development build registers itself rather than whatever `qincode` is on the `PATH`.
 Nothing is ever written into `~/.claude.json`, `~/.codex/`, `~/.config/opencode/` or `~/.gemini/`:
-each of the four *merges* what CleeCode passes with the servers you registered yourself, and your
+each of the four *merges* what Qincode passes with the servers you registered yourself, and your
 own model, provider and keys are exactly where you left them.
 
 The two that take it on the command line are asked first whether they understand the flag — their
@@ -353,34 +353,34 @@ own `--help` is read for it — and one whose version does not is started bare i
 you would yourself.
 
 An agent you start anywhere else — a terminal pane, another window, another editor — is your
-program run your way, and CleeCode leaves it alone. It still reaches this session by descent, and
+program run your way, and Qincode leaves it alone. It still reaches this session by descent, and
 one line of configuration is what gives it the tools. Claude Code:
 
 ```
-claude mcp add clee -- clee --mcp
+claude mcp add qincode -- qincode --mcp
 ```
 
 codex, in `~/.codex/config.toml`:
 
 ```toml
-[mcp_servers.clee]
-command = "clee"
+[mcp_servers.qincode]
+command = "qincode"
 args = ["--mcp"]
 ```
 
 opencode, in `~/.config/opencode/opencode.json`:
 
 ```json
-{ "mcp": { "clee": { "type": "local", "command": ["clee", "--mcp"], "enabled": true } } }
+{ "mcp": { "qincode": { "type": "local", "command": ["qincode", "--mcp"], "enabled": true } } }
 ```
 
 gemini, in `~/.gemini/settings.json`:
 
 ```json
-{ "mcpServers": { "clee": { "command": "clee", "args": ["--mcp"] } } }
+{ "mcpServers": { "qincode": { "command": "qincode", "args": ["--mcp"] } } }
 ```
 
-All four are the shapes CleeCode now writes for itself in the drawer, checked against the running
+All four are the shapes Qincode now writes for itself in the drawer, checked against the running
 CLIs rather than taken from documentation. What no check can cover is a version that has moved on
 — which is why the drawer asks before it passes a flag, and why these four lines are here to fall
 back on if it ever stops.
@@ -390,14 +390,14 @@ back on if it ever stops.
 Save a whole set-up under a name: project root, open files, frame sizes, and the terminal windows
 with their tab names and startup commands. Reopening one brings the shells back already running
 `claude`, `octave`, `npm run dev`. Open it from the Workspace menu or straight from the shell
-with `clee -w NAME`; the name it is running under sits in the corner of the menu bar.
+with `qincode -w NAME`; the name it is running under sits in the corner of the menu bar.
 
 Each is one hand-editable TOML file under `~/.config/cleecode/workspaces/`, so they travel
 between machines. Four built-ins are always there and cannot be deleted or overwritten:
-**Default layout** puts the frames back to CleeCode's own shape; `octave` and `pylab` open the
+**Default layout** puts the frames back to Qincode's own shape; `octave` and `pylab` open the
 interpreter you already have, prompt and workspace panel arranged for that kind of work; and
 `minimal` strips the frames away entirely — no sidebar, no terminal, no menu bar, just the editor.
-A bare `clee` never reopens a named workspace — that stays a deliberate act — but it does restore
+A bare `qincode` never reopens a named workspace — that stays a deliberate act — but it does restore
 the project, its open files and the layout you left.
 
 ### The agent drawer
@@ -406,7 +406,7 @@ the project, its open files and the layout you left.
 already in. Empty, it is the launcher — claude, codex, opencode and gemini written large, arrows
 and Enter to start one, the last one you used already highlighted. An agent that is not on your
 `PATH` is listed anyway, dimmed and with the reason beside it, because the empty drawer is also
-where you find out what CleeCode knows how to run.
+where you find out what Qincode knows how to run.
 
 It has two modes, from *Settings → Agent drawer*. **Pinned**, the default, makes it a column of
 the layout: every other frame makes room, and it stays until you put it away. **Autocollapse**
@@ -431,7 +431,7 @@ back: never a shell wearing the agent's frame.
 
 There is nothing to install and nothing to configure, because this is a real pty and all four are
 terminal programs. Subscription login and API keys both work, and for the same reason: the agent
-authenticates itself, with the login or the key it finds in your environment — CleeCode never
+authenticates itself, with the login or the key it finds in your environment — Qincode never
 asks for, stores, or sees a credential of any kind.
 
 With an agent running — in the drawer, or in any terminal pane — that same `Ctrl+Shift+A` hands
@@ -445,8 +445,8 @@ once you have read what you are about to ask. The way back was already there —
 
 ### Finding your way
 
-Nothing needs to be memorised. `Ctrl+P` fuzzy-searches every action in the app and shows the key
-that would have done it; `Ctrl+O` does the same for files, and a query starting `/`, `~`, `./` or
+Nothing needs to be memorised. `Cmd+P` fuzzy-searches every action in the app and shows the key
+that would have done it; `Cmd+O` does the same for files, and a query starting `/`, `~`, `./` or
 `../` turns it into a filesystem browser.
 
 ![Command palette](screenshots/palette.png)
@@ -456,7 +456,7 @@ travels with the binary — `Ctrl+Shift+M`, English or Italian, with diagrams.
 
 ![Built-in manual](screenshots/manual.png)
 
-There is also a `man clee`.
+There is also a `man qincode`.
 
 ### The frame around it
 
@@ -470,7 +470,7 @@ that prompt, so the two can never disagree), and right-click offers **Show in th
 points the tree above at that folder without moving the project root — beside **Open as project**,
 which moves it.
 Three layout presets, a resizable everything, and a settings panel that applies changes live.
-English and Italian throughout, including the manual. CleeCode paints its own background: a theme
+English and Italian throughout, including the manual. Qincode paints its own background: a theme
 is a set of colours and the surface they were chosen against, and it arrives with both. The `●`
 at the right-hand end of the menu bar hands that surface back — it becomes a `◐`, and a
 translucent terminal shows your desktop through the editor again. The next theme you choose takes
@@ -479,25 +479,25 @@ whole.
 
 ![Layout and Run menus](screenshots/menu.png)
 
-Once a day, in the background, CleeCode asks GitHub — its own release channel — whether a newer
+Once a day, in the background, Qincode asks GitHub — its own release channel — whether a newer
 version exists. Nothing of yours is sent and nothing is installed unasked: a Homebrew or Scoop
 install gets one small question naming the exact upgrade command, where Enter runs it in the
 background and any other key means not now; every other install gets one status line pointing at
 the site. Each version is mentioned once, `update_check = false` in `settings.toml` (or the
 settings panel) turns the whole thing off, and a build from source is never bothered at all.
-**CleeCode › Check for updates** is the door to a check that otherwise only ever happens on its
+**Qincode › Check for updates** is the door to a check that otherwise only ever happens on its
 own: it goes now, ignores the once-a-day and once-per-version rules — those belong to the notice,
 not to you — and always answers, whether something newer exists or nothing does.
 
 ### Octave and Python, as an IDE
 
-`clee -w octave` or `clee -w pylab` starts the interpreter you already have — in a terminal you
+`qincode -w octave` or `qincode -w pylab` starts the interpreter you already have — in a terminal you
 can type into — and puts a second window beside it showing what that session holds: every
 variable with its size, class and range, filling in by itself whenever a command finishes.
 
 ![The workspace window filling in from a cell](screenshots/workspace.png)
 
-Nothing CleeCode wants to know is typed at your prompt. Your transcript stays a record of what
+Nothing Qincode wants to know is typed at your prompt. Your transcript stays a record of what
 *you* did, and a busy interpreter is never interrupted mid-computation to answer a question about
 itself. `Ctrl+Shift+X` sends a cell to the running session, plots arrive as tabs beside the script
 that drew them, `Ctrl+Shift+I` looks inside a variable, and `Ctrl+Shift+P` sets a breakpoint —
@@ -538,7 +538,7 @@ only ever reach the panel, so nothing you type anywhere else changes meaning.
 
 ### It does not close on you
 
-CleeCode hosts long-running shells, so a crash costing you an `ssh` session or a build would be
+Qincode hosts long-running shells, so a crash costing you an `ssh` session or a build would be
 the worst thing it could do. An internal failure is contained and reported in the status line
 rather than ending the process: a broken terminal costs you that terminal, at most. Details go to
 `~/.config/cleecode/panic.log`.
@@ -565,30 +565,40 @@ rather than ending the process: a broken terminal costs you that terminal, at mo
 | `Ctrl+Shift+V` | The symbols of this file, in document order — Enter jumps to one |
 | `Ctrl+Shift+C` | Rename the symbol under the cursor: a diff-shaped preview first, one undo step per file |
 | `Ctrl+Super+↑` / `↓` | Widen / narrow the selection by the language's own structure (`Cmd` on macOS; needs a terminal that reports that key — see above) |
-| `Ctrl+L` | Toggle split editor (`Ctrl+Alt+←`/`→` moves between the panes) |
-| `Ctrl+S` / `Ctrl+Shift+S` | Save / save all (an unnamed buffer asks for a name; Save As is in the File menu) |
+| `Cmd+L` | Toggle split editor (`Ctrl+Alt+←`/`→` moves between the panes) |
+| `Cmd+S` / `Ctrl+Shift+S` | Save / save all (an unnamed buffer asks for a name; Save As is in the File menu) |
 | `Ctrl+Shift+A` | Send where you are — selection, diagnostic, or cursor line — to the prompt of an agent running in one of the terminals. Nothing is submitted: Enter is yours |
 | `Ctrl+Shift+W` | Save the current workspace (open and delete are in the View menu) |
 | `Ctrl+Shift+E` | Name the focused terminal and give it a startup command |
-| `Ctrl+E` / `Ctrl+J` | Toggle sidebar / terminal panel |
-| `Ctrl+B` | Show/hide the menu bar |
-| `Ctrl+W` / `Ctrl+D` | Close current tab (prompts if unsaved) |
+| `Ctrl+E` / `Cmd+J` | Toggle sidebar / terminal panel |
+| `Cmd+B` | Show/hide the menu bar |
+| `Ctrl+W` / `Cmd+D` | Close current tab (prompts if unsaved) |
 | `Ctrl+Q` | Quit (prompts if any file is unsaved) |
-| `Ctrl+C/X/V/A` | Copy / cut / paste / select all (in the editor) |
-| `Ctrl+Z` / `Ctrl+Y` | Undo / redo (`Ctrl+Shift+Z` also redoes) |
-| `Alt+Left` / `Alt+Right` | Move by word (`Ctrl`+arrow too, where the OS allows it) |
-| `Ctrl+Backspace` / `Ctrl+Delete` | Delete the word before / after the cursor |
-| `Ctrl+P` / `Ctrl+O` | Command palette / quick open (both fuzzy) |
+| `Cmd+C/X/V/A` | Copy / cut / paste / select all (in the editor) |
+| `Cmd+Z` / `Cmd+Y` | Undo / redo (`Cmd+Shift+Z` also redoes) |
+| `Alt+Left` / `Alt+Right` | Move by word (`Cmd`+arrow too, where the OS allows it) |
+| `Cmd+Backspace` / `Cmd+Delete` | Delete the word before / after the cursor |
+| `Cmd+P` / `Cmd+O` | Command palette / quick open (both fuzzy) |
 | `Ctrl+F` / `Ctrl+G` | Find and replace / go to line |
-| `Ctrl+U` / `Ctrl+N` | Inside Find: case sensitivity / read the query as a regex |
+| `Cmd+U` / `Cmd+N` | Inside Find: case sensitivity / read the query as a regex |
 | `Ctrl+Shift+H` | Search the project; results are a list, `Enter` opens one at its line |
-| `Tab` in that box | A second field: what the matches become. Empty, `Enter` is the search above; filled, `Enter` shows a diff of every file it would change and writes nothing until you agree — open buffers take one `Ctrl+Z` each, files with no tab are rewritten on disk (no undo, so the count is said out loud) |
+| `Tab` in that box | A second field: what the matches become. Empty, `Enter` is the search above; filled, `Enter` shows a diff of every file it would change and writes nothing until you agree — open buffers take one `Cmd+Z` each, files with no tab are rewritten on disk (no undo, so the count is said out loud) |
 | `Ctrl+Shift+D` | Git panel: status, changes, history, branches — stage, commit, switch, straight from `git` |
-| `Ctrl+K` | Toggle line comment |
+| `Cmd+K` | Toggle line comment |
 | `Alt+Up` / `Alt+Down` | Move the current line up / down |
 | `Alt+Shift+Down` | Duplicate the current line |
 | `Tab` / `Shift+Tab` | Indent / outdent |
 | `Alt`+drag | Column selection (also in the Edit menu, then `Shift`+arrows). Typing writes on every line of the block, `Backspace` deletes on every line, `Esc` drops it |
+
+The `Cmd` chords need a terminal that reports the Command key: Ghostty, kitty, WezTerm and
+iTerm2 do, Terminal.app never does. Ghostty also keeps `Cmd+C` and `Cmd+V` for its own
+clipboard, so let them through in its config:
+
+```ini
+keybind = unconsumed:super+c=copy_to_clipboard:mixed
+keybind = super+v=unbind
+keybind = super+a=unbind
+```
 
 
 In the file tree: `↑↓` move, `→` expand, `←` collapse or jump to parent, `Enter` / double-click
@@ -606,7 +616,7 @@ layouts, so on any other one they never arrived at all. `Ctrl+Shift` is the appl
 and it is safe inside a terminal for a structural reason: no terminal can encode `Ctrl+Shift` for
 the program running in a pane, so nothing there is listening for it.
 
-The same list, with more detail, is in the built-in manual (`Ctrl+Shift+M`) and in `man clee`.
+The same list, with more detail, is in the built-in manual (`Ctrl+Shift+M`) and in `man qincode`.
 
 ### Moving a chord
 
@@ -625,9 +635,9 @@ ability to move a chord that your keyboard does not have. A chord is modifiers a
 with `+`: `ctrl`, `shift` and `alt` in any case or order, and then a letter, a digit, `F1` to
 `F12`, an arrow (`left`/`right`/`up`/`down`, or `←→↑↓`), `enter`, `tab`, `esc` or `space`.
 
-**CleeCode ▸ Keybindings...** writes the whole table into `settings.toml` as comments — every
+**Qincode ▸ Keybindings...** writes the whole table into `settings.toml` as comments — every
 action, on the key it is on now — and opens the file: uncomment the line you want, change its
-chord, save. The new chords take effect on that save. A name or a chord CleeCode cannot read is a
+chord, save. The new chords take effect on that save. A name or a chord Qincode cannot read is a
 sentence on the status line and a default left where it was, never a file that fails to load; two
 actions on one chord is also reported, and the one listed first in the file wins.
 

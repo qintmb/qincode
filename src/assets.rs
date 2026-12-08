@@ -18,7 +18,7 @@ const OCTAVE: [(&str, &str); 11] = [
     ("cleecode_slice.m", include_str!("../assets/octave/cleecode_slice.m")),
     ("cleecode_boot.m", include_str!("../assets/octave/cleecode_boot.m")),
     // Not a function: Octave runs a file with this name when the directory joins the load
-    // path, which is how any Octave started in a CleeCode terminal gets the hook — not only
+    // path, which is how any Octave started in a Qincode terminal gets the hook — not only
     // the preset's, which was the whole bug.
     ("PKG_ADD", include_str!("../assets/octave/PKG_ADD")),
     ("cleecode_figs.m", include_str!("../assets/octave/cleecode_figs.m")),
@@ -112,7 +112,7 @@ mod tests {
             .collect()
     }
 
-    /// The check that matters is that they are *in* the binary at all: a released CleeCode has
+    /// The check that matters is that they are *in* the binary at all: a released Qincode has
     /// no repository beside it, so a path that resolves during development and not afterwards
     /// would be a feature that works only for whoever built it.
     #[test]
@@ -153,7 +153,7 @@ mod tests {
         let boot = OCTAVE.iter().find(|(n, _)| *n == "cleecode_boot.m").unwrap().1;
         assert!(
             boot.contains("CLEECODE_OCTAVE_WS"),
-            "the boot must do nothing outside CleeCode, since PKG_ADD runs it unconditionally"
+            "the boot must do nothing outside Qincode, since PKG_ADD runs it unconditionally"
         );
         assert!(boot.contains("gnuplot"), "a headless session needs a toolkit that can print");
 
@@ -187,7 +187,7 @@ mod tests {
 
     #[test]
     fn unpacking_writes_every_file_where_an_interpreter_can_find_it() {
-        let dir = std::env::temp_dir().join(format!("cleecode_assets_{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("qincode_assets_{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let out = write_all(&dir.join("octave"), &OCTAVE);
         assert_eq!(out, dir.join("octave"));
@@ -199,14 +199,14 @@ mod tests {
     }
 
     /// Somewhere unwritable is not an error to report: the workspace view never fills in and
-    /// everything else carries on, which is the same stance the rest of CleeCode takes towards
+    /// everything else carries on, which is the same stance the rest of Qincode takes towards
     /// a language server that is not installed.
     #[test]
     fn nowhere_to_write_is_an_empty_path_rather_than_a_failure() {
         // Under a regular *file*, which no platform will let a directory be created inside.
         // The old spelling was /proc/nonexistent — a path Windows is perfectly willing to
         // create, relative to whatever drive it is on, so the test failed there for years.
-        let blocker = std::env::temp_dir().join(format!("cleecode-blocker-{}", std::process::id()));
+        let blocker = std::env::temp_dir().join(format!("qincode-blocker-{}", std::process::id()));
         std::fs::write(&blocker, "not a directory").unwrap();
         assert_eq!(write_all(&blocker.join("octave"), &OCTAVE), PathBuf::new());
         let _ = std::fs::remove_file(&blocker);

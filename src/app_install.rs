@@ -1,4 +1,4 @@
-//! `clee --install-app`: puts a CleeCode launcher in /Applications, so the editor can be
+//! `qincode --install-app`: puts a Qincode launcher in /Applications, so the editor can be
 //! started from the Dock and chosen as the application that opens a file or a folder.
 //!
 //! The bundle is built here, on the machine it will run on, rather than shipped ready-made.
@@ -9,7 +9,7 @@
 //! command and not something a normal launch does: putting an icon in somebody's
 //! Applications folder is a decision, like `--install-font` touching their fonts.
 
-/// Builds the launcher. Run via `clee --install-app`.
+/// Builds the launcher. Run via `qincode --install-app`.
 pub fn install() {
     #[cfg(target_os = "macos")]
     macos::install();
@@ -28,16 +28,16 @@ mod macos {
     /// The icon, drawn by assets/icon/make-icon.py and compiled in so that installing needs
     /// nothing but the binary itself — no source tree, no download.
     const ICON: &[u8] = include_bytes!("../assets/icon/CleeCode.icns");
-    const ICON_NAME: &str = "cleecode";
-    const APP: &str = "CleeCode.app";
-    const BUNDLE_ID: &str = "com.msavox.cleecode";
-    /// The terminal the launcher opens. CleeCode is a terminal application, so something has
+    const ICON_NAME: &str = "qincode";
+    const APP: &str = "Qincode.app";
+    const BUNDLE_ID: &str = "com.qintmb.qincode";
+    /// The terminal the launcher opens. Qincode is a terminal application, so something has
     /// to host it; Ghostty is the one the editor is built against and the one whose pictures,
     /// keyboard reporting and font handling the app expects.
     const TERMINAL: &str = "Ghostty";
 
     /// The file types the launcher offers itself for. Deliberately a list of content types
-    /// rather than the `*` an AppleScript droplet declares by default: CleeCode has no
+    /// rather than the `*` an AppleScript droplet declares by default: Qincode has no
     /// business appearing in the "Open With" menu of a disk image or a photo, and
     /// `LSHandlerRank = Alternate` (set below) means it offers itself without trying to
     /// take the default away from anything.
@@ -55,10 +55,10 @@ mod macos {
     pub fn install() {
         println!("Building {APP}...");
 
-        let clee = match launcher_target() {
+        let qincode = match launcher_target() {
             Some(p) => p,
             None => {
-                eprintln!("Could not work out where this copy of clee lives.");
+                eprintln!("Could not work out where this copy of qincode lives.");
                 return;
             }
         };
@@ -77,8 +77,8 @@ mod macos {
             return;
         }
         let script = std::env::temp_dir()
-            .join(format!("cleecode-launcher-{}.applescript", std::process::id()));
-        if let Err(e) = std::fs::write(&script, applescript(&clee)) {
+            .join(format!("qincode-launcher-{}.applescript", std::process::id()));
+        if let Err(e) = std::fs::write(&script, applescript(&qincode)) {
             eprintln!("Could not write the launcher script: {e}");
             return;
         }
@@ -109,7 +109,7 @@ mod macos {
         let _ = run(LSREGISTER, &["-f".as_ref(), app.as_os_str()]);
 
         println!("Installed: {}", app.display());
-        report(&clee);
+        report(&qincode);
     }
 
     /// Where the app goes: /Applications when the user can write there (the usual case for
@@ -117,7 +117,7 @@ mod macos {
     /// folder macOS treats the same way rather than a consolation prize.
     fn destination() -> Option<PathBuf> {
         let shared = PathBuf::from("/Applications");
-        let probe = shared.join(".cleecode-write-test");
+        let probe = shared.join(".qincode-write-test");
         if std::fs::create_dir(&probe).is_ok() {
             let _ = std::fs::remove_dir(&probe);
             return Some(shared);
@@ -137,7 +137,7 @@ mod macos {
 
     /// Removes an earlier install so this one can replace it — but only once it has checked
     /// the bundle really is ours. Deleting something else that happens to be called
-    /// CleeCode.app because a flag was typed is not a mistake worth being able to make.
+    /// Qincode.app because a flag was typed is not a mistake worth being able to make.
     fn clear_previous(app: &Path) -> bool {
         if !app.exists() {
             return true;
@@ -151,7 +151,7 @@ mod macos {
             .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string());
         if id.as_deref() != Some(BUNDLE_ID) {
             eprintln!(
-                "{} already exists and was not built by CleeCode (bundle id {}).\n\
+                "{} already exists and was not built by Qincode (bundle id {}).\n\
                  Move it out of the way first; nothing has been changed.",
                 app.display(),
                 id.as_deref().unwrap_or("unreadable")
@@ -174,7 +174,7 @@ mod macos {
     fn launcher_target() -> Option<PathBuf> {
         let exe = std::env::current_exe().ok()?;
         let real = std::fs::canonicalize(&exe).unwrap_or_else(|_| exe.clone());
-        for stable in ["/opt/homebrew/bin/clee", "/usr/local/bin/clee"] {
+        for stable in ["/opt/homebrew/bin/qincode", "/usr/local/bin/qincode"] {
             let stable = PathBuf::from(stable);
             if std::fs::canonicalize(&stable).is_ok_and(|p| p == real) {
                 return Some(stable);
@@ -189,7 +189,7 @@ mod macos {
     /// `on open` is the handler that receives it.
     ///
     /// A dropped *file* is offered to the editor already running before any window is asked
-    /// for at all: `clee --reuse` writes it into the live session's directory and exits 3 when
+    /// for at all: `qincode --reuse` writes it into the live session's directory and exits 3 when
     /// there is no session to write to, which is the launcher's cue to start a real editor. So
     /// double-clicking a file lands it in the window the user is already working in, and the
     /// only thing left to do is raise that window. A dropped *folder* is untouched by this — a
@@ -212,31 +212,31 @@ mod macos {
     /// config — so a launcher that does not say leaves it to a file it knows nothing about.
     ///
     /// This script is compiled into the bundle, so changing it here changes nothing on a Mac
-    /// that already has one: `clee --install-app` has to be run again to rebuild the launcher.
-    fn applescript(clee: &Path) -> String {
-        let clee = escape(&clee.to_string_lossy());
+    /// that already has one: `qincode --install-app` has to be run again to rebuild the launcher.
+    fn applescript(qincode: &Path) -> String {
+        let qincode = escape(&qincode.to_string_lossy());
         format!(
-            r#"-- CleeCode launcher, written by `clee --install-app`. Rebuild it with that
--- command after moving clee: the path below is compiled into it.
+            r#"-- Qincode launcher, written by `qincode --install-app`. Rebuild it with that
+-- command after moving qincode: the path below is compiled into it.
 
-property cleePath : "{clee}"
+property qincodePath : "{qincode}"
 
 on run
 	-- Clicked in the Dock with no document: come back to the project last worked on.
-	launchClee(missing value)
+	launchQincode(missing value)
 end run
 
 on open theItems
 	-- Sorted before anything is started, because the two kinds of drop want opposite things.
 	-- A folder *is* a project root, and a new project root is a new editor by definition, so
-	-- folders go on doing exactly what they always did. A file is something the CleeCode
+	-- folders go on doing exactly what they always did. A file is something the Qincode
 	-- already on screen can simply open, and starting a second window for it is the annoyance
 	-- this whole branch exists to remove.
 	set theFiles to {{}}
 	set theFolders to {{}}
 	repeat with anItem in theItems
 		set t to POSIX path of anItem
-		-- The trailing slash goes here for the reason it goes in `launchClee`: it is what
+		-- The trailing slash goes here for the reason it goes in `launchQincode`: it is what
 		-- tells a folder from a file below, and what `dirname` would otherwise misread.
 		if t ends with "/" and length of t is greater than 1 then set t to text 1 thru -2 of t
 		if isFolder(t) then
@@ -249,12 +249,12 @@ on open theItems
 	if (count of theFiles) is greater than 0 then
 		-- One command for the whole selection, and this is deliberate rather than tidy.
 		-- Finder hands a multiple selection to `on open` as a single list, and the handover
-		-- only succeeds while a CleeCode is already running. With one `--reuse` per file the
+		-- only succeeds while a Qincode is already running. With one `--reuse` per file the
 		-- first would find nobody, start an editor, and the second would be asked before that
 		-- editor had created its session directory — so it would find nobody either, and five
 		-- selected files would become five windows racing each other. Asked once, the answer
 		-- covers the lot: they all go to the editor that is there, or they all start one.
-		set handover to quoted form of cleePath & " --reuse"
+		set handover to quoted form of qincodePath & " --reuse"
 		repeat with aFile in theFiles
 			set handover to handover & " " & quoted form of (contents of aFile)
 		end repeat
@@ -267,48 +267,48 @@ on open theItems
 			-- to control another application — and it still works if that was refused.
 			do shell script "open -a " & quoted form of "{TERMINAL}"
 		on error
-			-- No CleeCode running to take them. `do shell script` turns any non-zero status
-			-- into an error, which is the whole of the protocol: `clee --reuse` exits 3 when
+			-- No Qincode running to take them. `do shell script` turns any non-zero status
+			-- into an error, which is the whole of the protocol: `qincode --reuse` exits 3 when
 			-- it found no editor, and this is where that answer is acted on — by doing what
 			-- the launcher did before any of this existed.
 			repeat with aFile in theFiles
-				launchClee(contents of aFile)
+				launchQincode(contents of aFile)
 			end repeat
 		end try
 	end if
 
 	repeat with aFolder in theFolders
-		launchClee(contents of aFolder)
+		launchQincode(contents of aFolder)
 	end repeat
 end open
 
 on isFolder(t)
-	-- The same question `launchClee` asks of the shell, and asked the same way. Finder could
+	-- The same question `launchQincode` asks of the shell, and asked the same way. Finder could
 	-- answer it too, but only as one more application this applet would have to be allowed to
 	-- talk to before a double click did anything.
 	return (do shell script "t=" & quoted form of t & "; if [ -d \"$t\" ]; then echo yes; else echo no; fi") is "yes"
 end isFolder
 
-on launchClee(target)
+on launchQincode(target)
 	if target is missing value then
 		set projectRoot to POSIX path of (path to home folder)
-		set cleeCommand to quoted form of cleePath & " --resume"
+		set qincodeCommand to quoted form of qincodePath & " --resume"
 	else
 		set t to target
 		-- POSIX path of a folder comes with a trailing slash; dirname would then hand back
 		-- the folder above it, and the project root would be one level out.
 		if t ends with "/" and length of t is greater than 1 then set t to text 1 thru -2 of t
 		-- A folder becomes the project root; a file opens with its own folder as the root,
-		-- which is what typing `clee thatfile` in that directory would have done.
+		-- which is what typing `qincode thatfile` in that directory would have done.
 		set projectRoot to do shell script "t=" & quoted form of t & "; if [ -d \"$t\" ]; then printf %s \"$t\"; else dirname \"$t\"; fi"
-		set cleeCommand to quoted form of cleePath & " " & quoted form of t
+		set qincodeCommand to quoted form of qincodePath & " " & quoted form of t
 	end if
 
 	if ghosttyIsRunning() then
 		try
 			tell application "{TERMINAL}"
 				set surface to new surface configuration
-				set command of surface to cleeCommand
+				set command of surface to qincodeCommand
 				set initial working directory of surface to projectRoot
 				-- Close the window when the editor quits. Said out loud even though it is
 				-- also the default of the record {TERMINAL} just handed back, because a
@@ -325,8 +325,8 @@ on launchClee(target)
 			-- Automation refused, or a Ghostty too old to be scripted. Carry on below.
 		end try
 	end if
-	openNewInstance(projectRoot, cleeCommand)
-end launchClee
+	openNewInstance(projectRoot, qincodeCommand)
+end launchQincode
 
 on ghosttyIsRunning()
 	-- Asked of the process table rather than of System Events, which would need a
@@ -334,16 +334,16 @@ on ghosttyIsRunning()
 	return (do shell script "pgrep -x ghostty > /dev/null 2>&1 && echo yes || echo no") is "yes"
 end ghosttyIsRunning
 
-on openNewInstance(projectRoot, cleeCommand)
+on openNewInstance(projectRoot, qincodeCommand)
 	try
 		-- `--wait-after-command=false` before the `-e`, which swallows everything after it.
 		-- On the command line it is a real override: it beats whatever the user's config
 		-- file says, so this window closes with the editor either way.
-		do shell script "open -na {TERMINAL} --args --wait-after-command=false --working-directory=" & quoted form of projectRoot & " -e /bin/sh -c " & quoted form of ("exec " & cleeCommand)
+		do shell script "open -na {TERMINAL} --args --wait-after-command=false --working-directory=" & quoted form of projectRoot & " -e /bin/sh -c " & quoted form of ("exec " & qincodeCommand)
 	-- Not named `message`: that is the name of a `display alert` parameter, and AppleScript
 	-- reads it as one wherever it appears, so the alert below would not compile.
 	on error why
-		display alert "CleeCode" message "Could not start {TERMINAL}." & return & return & why as critical
+		display alert "Qincode" message "Could not start {TERMINAL}." & return & return & why as critical
 	end try
 end openNewInstance
 "#
@@ -370,20 +370,20 @@ end openNewInstance
         let version = env!("CARGO_PKG_VERSION");
         let set: [(&str, &str, &str); 9] = [
             ("-replace", "CFBundleIdentifier", BUNDLE_ID),
-            ("-replace", "CFBundleName", "CleeCode"),
-            ("-replace", "CFBundleDisplayName", "CleeCode"),
+            ("-replace", "CFBundleName", "Qincode"),
+            ("-replace", "CFBundleDisplayName", "Qincode"),
             ("-replace", "CFBundleIconFile", ICON_NAME),
             ("-replace", "CFBundleShortVersionString", version),
             ("-replace", "CFBundleVersion", version),
             ("-replace", "LSApplicationCategoryType", "public.app-category.developer-tools"),
-            ("-replace", "NSHumanReadableCopyright", "MIT — github.com/msavox/cleecode"),
-            // The sentence macOS shows when it asks whether CleeCode may control Ghostty.
+            ("-replace", "NSHumanReadableCopyright", "MIT — github.com/qintmb/qincode"),
+            // The sentence macOS shows when it asks whether Qincode may control Ghostty.
             // The applet template's own wording ("This script needs to control other
             // applications to run.") explains nothing to somebody staring at a dialog.
             (
                 "-replace",
                 "NSAppleEventsUsageDescription",
-                "CleeCode opens the editor in a new window of the Ghostty you already have running.",
+                "Qincode opens the editor in a new window of the Ghostty you already have running.",
             ),
         ];
         for (op, key, value) in set {
@@ -429,8 +429,8 @@ end openNewInstance
     }
 
     /// What to do with it, and the one thing that could still be missing.
-    fn report(clee: &Path) {
-        println!("It runs: {}", clee.display());
+    fn report(qincode: &Path) {
+        println!("It runs: {}", qincode.display());
         if !["/Applications", "~/Applications"].iter().any(|d| {
             Path::new(&d.replace('~', &dirs::home_dir().unwrap_or_default().to_string_lossy()))
                 .join(format!("{TERMINAL}.app"))
@@ -442,7 +442,7 @@ end openNewInstance
         println!(
             "\nTo keep it in the Dock, open it once and choose Options > Keep in Dock.\n\
              To make it the application that opens a kind of file: select one in Finder,\n\
-             press Cmd+I, pick CleeCode under \"Open with\", then \"Change All...\".\n\
+             press Cmd+I, pick Qincode under \"Open with\", then \"Change All...\".\n\
              \n\
              Uninstall by dragging {APP} to the Bin."
         );
@@ -491,7 +491,7 @@ end openNewInstance
         /// a quote has to come out as a quote rather than as the end of the string.
         #[test]
         fn quotes_and_backslashes_survive_the_paste() {
-            assert_eq!(escape(r#"/Users/a"b\c/clee"#), r#"/Users/a\"b\\c/clee"#);
+            assert_eq!(escape(r#"/Users/a"b\c/qincode"#), r#"/Users/a\"b\\c/qincode"#);
         }
 
         /// The script is only ever compiled at install time, so a typo in it would sit there
@@ -510,10 +510,10 @@ end openNewInstance
                 return;
             }
             let dir = std::env::temp_dir()
-                .join(format!("cleecode-applescript-test-{}", std::process::id()));
+                .join(format!("qincode-applescript-test-{}", std::process::id()));
             let _ = std::fs::create_dir_all(&dir);
             let src = dir.join("launcher.applescript");
-            std::fs::write(&src, applescript(Path::new("/opt/homebrew/bin/clee"))).unwrap();
+            std::fs::write(&src, applescript(Path::new("/opt/homebrew/bin/qincode"))).unwrap();
             let out = dir.join("Test.app");
             let compiled =
                 run("/usr/bin/osacompile", &["-o".as_ref(), out.as_os_str(), src.as_os_str()]);
@@ -525,23 +525,24 @@ end openNewInstance
         /// click on the icon with no file arrives at `on run` and resumes.
         #[test]
         fn the_launcher_handles_both_ways_of_starting_it() {
-            let script = applescript(Path::new("/opt/homebrew/bin/clee"));
+            let script = applescript(Path::new("/opt/homebrew/bin/qincode"));
             assert!(script.contains("on open theItems"));
             assert!(script.contains("on run"));
             assert!(script.contains("--resume"));
-            assert!(script.contains("/opt/homebrew/bin/clee"));
+            assert!(script.contains("/opt/homebrew/bin/qincode"));
         }
 
-        /// A double-clicked file is offered to the CleeCode already running before either way
+        /// A double-clicked file is offered to the Qincode already running before either way
         /// of asking for a window is reached, and the window that took it is raised with `open`
         /// rather than by telling the terminal to activate — which would be automation, and so
         /// a permission dialog standing between a person and the file they double-clicked.
         #[test]
         fn a_dropped_file_is_offered_to_the_running_editor_before_a_window_is_asked_for() {
-            let script = applescript(Path::new("/opt/homebrew/bin/clee"));
+            let script = applescript(Path::new("/opt/homebrew/bin/qincode"));
             // The command itself and not merely the flag, which the script's own comments talk
             // about as well.
-            let reuse = script.find(r#"cleePath & " --reuse""#).expect("the handover is attempted");
+            let reuse =
+                script.find(r#"qincodePath & " --reuse""#).expect("the handover is attempted");
             let scripted = script.find("new window with configuration").expect("the asked window");
             let spawned = script.find("open -na").expect("the fallback window");
             assert!(reuse < scripted && reuse < spawned, "the handover comes first or not at all");
@@ -556,33 +557,33 @@ end openNewInstance
             assert_eq!(built, 1, "one command for the whole selection");
             assert!(script.contains(r#"set handover to handover & " " & quoted form of"#));
             // What each of the two answers leads to. The raise belongs to the delivery that
-            // worked; `launchClee` is what the error branch falls back to.
+            // worked; `launchQincode` is what the error branch falls back to.
             let after = &script[reuse..];
             let raised = after.find("open -a ").expect("the window is brought forward");
             let failed = after.find("on error").expect("and a refusal has somewhere to go");
             assert!(raised < failed, "the raise is the success branch, not the fallback");
-            assert!(after[failed..].contains("launchClee"), "nobody home means a new editor");
+            assert!(after[failed..].contains("launchQincode"), "nobody home means a new editor");
         }
 
         /// A folder names a project root, and a project root is a new editor whatever is already
         /// running — so folders never go through the handover, and are still started one apiece.
         #[test]
         fn a_dropped_folder_still_starts_an_editor_of_its_own() {
-            let script = applescript(Path::new("/opt/homebrew/bin/clee"));
+            let script = applescript(Path::new("/opt/homebrew/bin/qincode"));
             let sorted = script.find("set end of theFolders to t").expect("folders are told apart");
             let reuse = script.find("--reuse").expect("the handover");
             assert!(sorted < reuse, "the sorting happens before anything is handed anywhere");
             assert!(script.contains("repeat with aFolder in theFolders"));
-            assert!(script.contains("launchClee(contents of aFolder)"));
+            assert!(script.contains("launchQincode(contents of aFolder)"));
         }
 
         /// Both ways of asking for a window have to say the window closes with the editor.
         /// Left to the terminal's own configuration this is right on most machines and wrong
-        /// on some, and being wrong looks like a bug in CleeCode: the editor quits and its
+        /// on some, and being wrong looks like a bug in Qincode: the editor quits and its
         /// window stays behind holding a line of Ghostty's text.
         #[test]
         fn the_window_is_told_to_close_when_the_editor_quits() {
-            let script = applescript(Path::new("/opt/homebrew/bin/clee"));
+            let script = applescript(Path::new("/opt/homebrew/bin/qincode"));
             assert!(script.contains("set wait after command of surface to false"));
             // The command line built for the other branch, read as one line so that the flag
             // is checked where it is passed rather than where it is talked about in a comment.

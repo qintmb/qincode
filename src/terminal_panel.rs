@@ -23,7 +23,7 @@ const STARTUP_MAX: Duration = Duration::from_secs(12);
 /// would suggest otherwise.
 static SCROLLBACK_LEN: AtomicUsize = AtomicUsize::new(DEFAULT_SCROLLBACK);
 
-/// A number for each pane CleeCode starts, so their workspace snapshots do not overwrite one
+/// A number for each pane Qincode starts, so their workspace snapshots do not overwrite one
 /// another. Only ever compared and never interpreted, so wrapping would be harmless and reaching
 /// the wrap is not possible in a session.
 fn next_pane_id() -> u64 {
@@ -100,7 +100,7 @@ pub fn lock_poisoned<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
 
 pub struct TerminalPanel {
     master: Box<dyn MasterPty + Send>,
-    /// The way in to the shell. Everything CleeCode sends — keystrokes, pastes, mouse reports,
+    /// The way in to the shell. Everything Qincode sends — keystrokes, pastes, mouse reports,
     /// the startup command, and the reader thread's answers to terminal queries — is handed to
     /// this queue and written by a thread of this pane's own. Nobody else ever touches the pty's
     /// write end, which is what keeps a shell that has stopped reading from taking the editor
@@ -138,7 +138,7 @@ pub struct TerminalPanel {
     /// Latches true once the pane has been revealed, so we never hide it again mid-session.
     revealed: bool,
     /// Text selected in this pane, for copying out of the terminal. The app grabs the mouse,
-    /// so the host terminal's own selection is unavailable while cleecode runs.
+    /// so the host terminal's own selection is unavailable while qincode runs.
     pub selection: Option<TermSelection>,
     /// A user-given name for this tab, shown in the tab strip (or the window title when it is the
     /// only tab) in place of the default "Terminal N".
@@ -948,7 +948,7 @@ fn drive_path(path: String) -> String {
     path
 }
 
-/// Whether a host named in an OSC 7 is the machine CleeCode is running on.
+/// Whether a host named in an OSC 7 is the machine Qincode is running on.
 ///
 /// The short name and the fully-qualified one are both this machine, and which of the two a
 /// shell writes is not ours to decide: macOS reports itself as `name.local` while the shell
@@ -1045,9 +1045,9 @@ impl TerminalPanel {
     /// The same, plus names exported on this one shell and no other.
     ///
     /// The drawer is the only caller that passes any, and the narrowness is the point: two of the
-    /// four agents are handed CleeCode's MCP server through an environment variable that names
+    /// four agents are handed Qincode's MCP server through an environment variable that names
     /// one of *their own* configuration files, and doing that to every shell would mean an
-    /// `opencode` somebody typed in an ordinary pane silently reading a config CleeCode wrote
+    /// `opencode` somebody typed in an ordinary pane silently reading a config Qincode wrote
     /// instead of their own. `CLEE_SESSION` below is set everywhere precisely because it is the
     /// opposite kind of name — ours, unknown to anything that did not come looking for it.
     pub fn with_startup_env(
@@ -1063,14 +1063,14 @@ impl TerminalPanel {
 
         let mut cmd = CommandBuilder::new(default_shell());
         cmd.cwd(cwd);
-        // Marks the shell as running inside CleeCode, so a user's rc can skip heavy startup
+        // Marks the shell as running inside Qincode, so a user's rc can skip heavy startup
         // work (e.g. `fastfetch`) here — `if not set -q CLEECODE; fastfetch; end` in fish.
         cmd.env("CLEECODE", "1");
-        // Where this editor publishes what it knows, for `clee --mcp` to read.
+        // Where this editor publishes what it knows, for `qincode --mcp` to read.
         //
         // Exported here and nowhere else on purpose. An agent run in a pane inherits it, and the
         // MCP server the agent spawns inherits it in turn — so the server is joined to *this*
-        // CleeCode by descent rather than by searching for one, which is the only way to get it
+        // Qincode by descent rather than by searching for one, which is the only way to get it
         // right when two are open at once. Set on every shell for the same reason as the
         // interpreter variables below: guessing at spawn time what somebody is about to type
         // costs more than an unread name in the environment.
@@ -1079,13 +1079,13 @@ impl TerminalPanel {
         }
         // What the program in this pane is actually talking to.
         //
-        // Inherited, `TERM` names the terminal CleeCode is *displayed in* — and the pane is not
+        // Inherited, `TERM` names the terminal Qincode is *displayed in* — and the pane is not
         // that terminal, it is the vt100 parser below. The two disagree about what is possible:
         // a pane advertised as `xterm-kitty` invites a graphics protocol this parser has never
         // heard of, and one advertised as `xterm-ghostty` names a terminfo entry that only
         // exists where Ghostty was installed.
         //
-        // That second half broke a real session on 2026-08-22. CleeCode was running on an Ubuntu
+        // That second half broke a real session on 2026-08-22. Qincode was running on an Ubuntu
         // box over ssh from Ghostty, ssh carried `TERM=xterm-ghostty` across, and Ubuntu had no
         // such entry — so `clear` cleared nothing, and neither did the form feed this sends to
         // scrub a shell's startup banner, because both go through the same terminfo capability.
@@ -1103,7 +1103,7 @@ impl TerminalPanel {
         // Overriding `TERM` was only half the job. A great many programs never ask the terminal
         // anything: they read the environment, find `TERM_PROGRAM=ghostty` or `KITTY_WINDOW_ID`,
         // and take that as proof of a graphics protocol. Those names are inherited from the
-        // terminal CleeCode is displayed in, and inside a pane every one of them is a lie —
+        // terminal Qincode is displayed in, and inside a pane every one of them is a lie —
         // which is the whole of why `mpv --vo=kitty` in a pane could be heard and not seen, and
         // why `chafa` left to itself chose kitty and printed a megabyte into a blank pane.
         //
@@ -1344,7 +1344,7 @@ impl TerminalPanel {
     /// Onto an empty line, always: whatever the line editor was holding is cleared first. That
     /// is not a precaution, it is the fix for a bug this file already carries a note about —
     /// a command written onto a line that was not empty arrives glued to what was there, and
-    /// `clear` plus `claude` once became `clearclaude`. Anything CleeCode types at a prompt goes
+    /// `clear` plus `claude` once became `clearclaude`. Anything Qincode types at a prompt goes
     /// through here for that reason.
     pub fn type_line(&mut self, command: &str) {
         let bytes = typed_line(command);
@@ -1720,7 +1720,7 @@ impl TerminalPanel {
     /// When the tty cannot say — it is being torn down, or the shell already left — the shell's
     /// own pid stands in, which is its group's id since portable-pty gives each pane a session
     /// of its own. Group ids of 0 and 1 are refused on the way past: 0 means "this process's
-    /// group", and signalling that would hang up CleeCode itself.
+    /// group", and signalling that would hang up Qincode itself.
     #[cfg(unix)]
     fn hangup_foreground_group(&self) {
         let group = self
@@ -1874,7 +1874,7 @@ impl TerminalPanel {
     ///
     /// The wheel already reached these programs; buttons did not, so htop's function-key bar,
     /// lazygit's panels and a mouse-mode vim's cursor could all be *seen* but not clicked, and
-    /// the click silently became the start of a CleeCode text selection instead. Which is still
+    /// the click silently became the start of a Qincode text selection instead. Which is still
     /// what it is with Shift held — that is the caller's half of this, and it is the escape hatch
     /// every terminal emulator provides, because a program that has grabbed the mouse otherwise
     /// leaves no way at all to copy text off its screen.
@@ -2228,7 +2228,7 @@ impl TerminalPanel {
 /// ratio can almost never land on the cell grid. The grid rounds a picture's height up to whole
 /// cells, so a four-by-three clip asked for fifty-eight columns by twenty-two rows comes back
 /// 580x435 for a 580x440 hole, and those five rows of nothing measured as the larger half of
-/// the entire drawing stage: a fifth of what CleeCode spends while a film plays.
+/// the entire drawing stage: a fifth of what Qincode spends while a film plays.
 ///
 /// Done here it is an allocation and one copy, because the missing part is whole rows at the
 /// bottom of a buffer that is already contiguous — a border would not be this cheap, and this
@@ -2296,7 +2296,7 @@ pub fn key_to_bytes(key: crossterm::event::KeyEvent) -> Vec<u8> {
 
     // Command is not a modifier a terminal program has ever been able to receive, so a chord
     // holding it has nothing to be encoded *as* — and the one thing it must not become is the
-    // letter underneath it. That is what used to happen: Cmd+C, which reaches CleeCode because
+    // letter underneath it. That is what used to happen: Cmd+C, which reaches Qincode because
     // the kitty keyboard protocol reports it and which the keymap only claims in its
     // `Ctrl+Super` form, fell through everything below and was sent to the pane as a plain `c`.
     // It appeared as a stray letter in whatever was running there — most visibly in an agent's
@@ -2314,7 +2314,7 @@ pub fn key_to_bytes(key: crossterm::event::KeyEvent) -> Vec<u8> {
 
     let ctrl = key.modifiers.contains(KeyModifiers::CONTROL);
     // Meta is sent the way terminals have always sent it: ESC, then the key. Without this an
-    // Alt chord that CleeCode does not claim reached the shell as a bare letter, so Alt+D in
+    // Alt chord that Qincode does not claim reached the shell as a bare letter, so Alt+D in
     // readline (delete-word) typed a "d" instead.
     let alt = key.modifiers.contains(KeyModifiers::ALT);
     let meta = |mut bytes: Vec<u8>| {
@@ -2367,7 +2367,7 @@ pub fn key_to_bytes(key: crossterm::event::KeyEvent) -> Vec<u8> {
 
 /// What xterm sends for F1-F12, and therefore what every terminfo entry expects.
 ///
-/// These were missing entirely, and the reason is worth writing down so it is not undone: CleeCode
+/// These were missing entirely, and the reason is worth writing down so it is not undone: Qincode
 /// binds nothing of its own to a function key, because an Italian keyboard makes them awkward to
 /// reach. That is a rule about *our* shortcuts, and it had quietly become a rule about the pty as
 /// well — so the program in the pane never heard F1-F12 either, which is htop's entire bottom bar,
@@ -2599,7 +2599,7 @@ mod tests {
 
         // A 2x1 RGB frame, in a segment named the way mpv names one: created with a leading
         // slash and transmitted without it.
-        let name = format!("/clee-film-{}", std::process::id());
+        let name = format!("/qincode-film-{}", std::process::id());
         let created = std::ffi::CString::new(name.clone()).unwrap();
         let frame = [0xffu8, 0, 0, 0, 0xff, 0];
         let make = || {
@@ -2767,7 +2767,7 @@ mod tests {
         if col == 4 { String::new() } else { format!("{row}{col}") }
     }
 
-    /// The regression behind "CleeCode just closed on me, with a session running in a pane":
+    /// The regression behind "Qincode just closed on me, with a session running in a pane":
     /// a terminal opened at zero height panicked inside vt100 and killed the process, shells
     /// and all. The floor is asserted against the real parser, not just the arithmetic, so the
     /// test still fails if vt100 ever gets stricter about what it will accept.
@@ -2862,7 +2862,7 @@ mod tests {
             Path::new("/"),
             // `exec` keeps the pid the panel will wait on; single quotes read the same to fish
             // and to sh, so the line survives whatever $SHELL the tests run under.
-            Some("exec sh -c 'trap \"\" HUP; echo clee-hup-ignored; sleep 300'"),
+            Some("exec sh -c 'trap \"\" HUP; echo qincode-hup-ignored; sleep 300'"),
         )
         .expect("a shell must be spawnable");
         let pid = panel.child_pid().expect("a spawned shell has a pid");
@@ -2874,13 +2874,13 @@ mod tests {
         while Instant::now() < deadline {
             panel.flush_pending();
             screen = lock_poisoned(&panel.parser).screen().contents();
-            if screen.lines().any(|l| l.trim() == "clee-hup-ignored") {
+            if screen.lines().any(|l| l.trim() == "qincode-hup-ignored") {
                 break;
             }
             std::thread::sleep(Duration::from_millis(50));
         }
         assert!(
-            screen.lines().any(|l| l.trim() == "clee-hup-ignored"),
+            screen.lines().any(|l| l.trim() == "qincode-hup-ignored"),
             "the trap never ran; the shell's screen was:\n{screen}"
         );
 
@@ -2943,7 +2943,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn a_startup_command_is_typed_onto_a_line_of_its_own() {
-        let marker = "clee-startup-ok";
+        let marker = "qincode-startup-ok";
         let mut panel =
             TerminalPanel::with_startup(24, 80, Path::new("/"), Some(&format!("echo {marker}")))
                 .expect("a shell must be spawnable to test one");
@@ -3128,7 +3128,7 @@ mod tests {
 
     /// The regression, against a real parser: a click had nowhere to go. The wheel already
     /// reached a program that asked for the mouse; the buttons were dropped on the floor and
-    /// quietly became the start of a CleeCode text selection instead.
+    /// quietly became the start of a Qincode text selection instead.
     #[cfg(unix)]
     #[test]
     fn a_program_that_asked_for_the_mouse_gets_the_buttons() {
@@ -3276,7 +3276,7 @@ mod tests {
         assert_eq!(press(KeyCode::Char(' '), KeyModifiers::CONTROL), vec![0x00]);
         assert_eq!(press(KeyCode::Char(' '), KeyModifiers::NONE), vec![b' ']);
 
-        // The function keys, which the pty never saw because CleeCode binds none of its own —
+        // The function keys, which the pty never saw because Qincode binds none of its own —
         // a rule about our shortcuts that had become a rule about the shell's input. F1-F4 are
         // the VT100 keypad sequences; the rest are numbered, and the numbering skips 22.
         assert_eq!(press(KeyCode::F(1), KeyModifiers::NONE), b"\x1bOP".to_vec());

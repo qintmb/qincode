@@ -183,18 +183,18 @@ pub fn readable_on(colour: Color) -> Color {
     }
 }
 
-/// The themes that ship with CleeCode.
+/// The themes that ship with Qincode.
 ///
-/// `CleeCode` is what the editor has always looked like, given a name so it can be one choice
+/// `Qincode` is what the editor has always looked like, given a name so it can be one choice
 /// among several rather than the absence of a choice.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Theme {
     #[default]
-    #[serde(rename = "cleecode")]
-    CleeCode,
-    #[serde(rename = "cleecode-light")]
-    CleeCodeLight,
+    #[serde(rename = "qincode")]
+    Qincode,
+    #[serde(rename = "qincode-light")]
+    QincodeLight,
     Turbo,
     SolarizedDark,
     SolarizedLight,
@@ -204,19 +204,27 @@ pub enum Theme {
     OceanLight,
     #[serde(rename = "github")]
     GitHub,
+    AyuDark,
+    CatppuccinMocha,
+    DraculaDefault,
+    TokyoNightDefault,
 }
 
 impl Theme {
     /// Dark ones first, then light, each group in the order they were added. The picker shows
     /// them in this order and nothing sorts it, so this list *is* the menu.
-    pub const ALL: [Theme; 10] = [
-        Theme::CleeCode,
+    pub const ALL: [Theme; 14] = [
+        Theme::Qincode,
         Theme::Turbo,
         Theme::SolarizedDark,
         Theme::Eighties,
         Theme::Mocha,
         Theme::Typist,
-        Theme::CleeCodeLight,
+        Theme::AyuDark,
+        Theme::CatppuccinMocha,
+        Theme::DraculaDefault,
+        Theme::TokyoNightDefault,
+        Theme::QincodeLight,
         Theme::SolarizedLight,
         Theme::OceanLight,
         Theme::GitHub,
@@ -226,8 +234,8 @@ impl Theme {
     /// the same in every language the editor speaks.
     pub fn name(self) -> &'static str {
         match self {
-            Theme::CleeCode => "CleeCode",
-            Theme::CleeCodeLight => "CleeCode Light",
+            Theme::Qincode => "Qincode",
+            Theme::QincodeLight => "Qincode Light",
             Theme::Turbo => "Turbo",
             Theme::SolarizedDark => "Solarized Dark",
             Theme::SolarizedLight => "Solarized Light",
@@ -236,6 +244,10 @@ impl Theme {
             Theme::Typist => "Typist",
             Theme::OceanLight => "Ocean Light",
             Theme::GitHub => "GitHub",
+            Theme::AyuDark => "Ayu Dark",
+            Theme::CatppuccinMocha => "Catppuccin Mocha",
+            Theme::DraculaDefault => "Dracula Default",
+            Theme::TokyoNightDefault => "Tokyo Night Default",
         }
     }
 
@@ -251,12 +263,12 @@ impl Theme {
         self.palette().needs_its_own_background()
     }
 
-    /// The syntect theme the highlighter is built with. The four named here are compiled into the
-    /// binary already, by syntect's own defaults — choosing one costs nothing.
+    /// The syntect theme the highlighter is built with. Stock names use syntect's compiled-in
+    /// defaults; the terminal imports use themes built beside them from the same palette.
     pub fn syntax_theme(self) -> &'static str {
         match self {
-            Theme::CleeCode => "base16-ocean.dark",
-            Theme::CleeCodeLight => "base16-ocean.light",
+            Theme::Qincode => "base16-ocean.dark",
+            Theme::QincodeLight => "base16-ocean.light",
             // Blue on blue would be unreadable; the eighties palette is the warmest dark one
             // syntect ships, which is as close as a stock theme gets to the DOS look.
             Theme::Turbo => "base16-eighties.dark",
@@ -269,13 +281,17 @@ impl Theme {
             Theme::Typist => "Typist",
             Theme::OceanLight => "base16-ocean.light",
             Theme::GitHub => "InspiredGitHub",
+            Theme::AyuDark => "Ayu Dark",
+            Theme::CatppuccinMocha => "Catppuccin Mocha",
+            Theme::DraculaDefault => "Dracula Default",
+            Theme::TokyoNightDefault => "Tokyo Night Default",
         }
     }
 
     pub fn palette(self) -> Palette {
         match self {
-            Theme::CleeCode => CLEECODE,
-            Theme::CleeCodeLight => CLEECODE_LIGHT,
+            Theme::Qincode => CLEECODE,
+            Theme::QincodeLight => CLEECODE_LIGHT,
             Theme::Turbo => TURBO,
             Theme::SolarizedDark => SOLARIZED_DARK,
             Theme::SolarizedLight => SOLARIZED_LIGHT,
@@ -284,6 +300,10 @@ impl Theme {
             Theme::Typist => TYPIST,
             Theme::OceanLight => OCEAN_LIGHT,
             Theme::GitHub => GITHUB,
+            Theme::AyuDark => AYU_DARK,
+            Theme::CatppuccinMocha => CATPPUCCIN_MOCHA,
+            Theme::DraculaDefault => DRACULA_DEFAULT,
+            Theme::TokyoNightDefault => TOKYO_NIGHT_DEFAULT,
         }
     }
 }
@@ -308,7 +328,7 @@ pub enum ThemeChoice {
 const AUTO_KEY: &str = "auto";
 
 impl Default for ThemeChoice {
-    /// The dark theme, not `Auto`. Somebody who has been using CleeCode has no `theme` key in
+    /// The dark theme, not `Auto`. Somebody who has been using Qincode has no `theme` key in
     /// their settings file, and a default of `Auto` would repaint their editor on the strength
     /// of a terminal colour they never mentioned. A new default is a new setting's business.
     fn default() -> Self {
@@ -326,12 +346,12 @@ impl ThemeChoice {
         match self {
             ThemeChoice::Fixed(theme) => theme,
             // A terminal that says nothing is assumed dark. It is what terminals mostly are, it
-            // is what CleeCode has always drawn for, and light text on an unknown background is
+            // is what Qincode has always drawn for, and light text on an unknown background is
             // the failure that costs least: dark text on a dark terminal is unreadable, light
             // text on a light one is merely faint.
             ThemeChoice::Auto => match background {
-                Some(rgb) if luminance(rgb) > 0.5 => Theme::CleeCodeLight,
-                _ => Theme::CleeCode,
+                Some(rgb) if luminance(rgb) > 0.5 => Theme::QincodeLight,
+                _ => Theme::Qincode,
             },
         }
     }
@@ -343,7 +363,7 @@ impl ThemeChoice {
     }
 
     /// What the picker shows. Untranslated for the same reason a theme's name is: "Auto" is the
-    /// word in every language the editor speaks, and the row beside it says "CleeCode".
+    /// word in every language the editor speaks, and the row beside it says "Qincode".
     pub fn name(self) -> &'static str {
         match self {
             ThemeChoice::Auto => "Auto",
@@ -421,7 +441,7 @@ const CLEECODE: Palette = Palette {
     accelerator: None,
     bold_chrome: false,
     resize_border: Color::Rgb(255, 140, 0),
-    // The 1977 Apple rainbow, exactly. The default theme is the one CleeCode gets to have a
+    // The 1977 Apple rainbow, exactly. The default theme is the one Qincode gets to have a
     // sense of humour in, and this is the joke: a handle you pull a computer's assistant out of,
     // wearing the six stripes off the machine that put one in a home. Green through blue, the way
     // that mark runs.
@@ -867,6 +887,162 @@ const GITHUB: Palette = Palette {
     ],
 };
 
+/// Ayu Dark, imported from the Ghostty palette used by Herdr's theme picker.
+const AYU_DARK: Palette = Palette {
+    background: Color::Rgb(11, 14, 20),
+    text: Color::Rgb(191, 189, 182),
+    text_muted: Color::Rgb(141, 140, 137),
+    text_dim: Color::Rgb(123, 122, 120),
+    accent: Color::Rgb(83, 189, 250),
+    on_accent: Color::Rgb(11, 14, 20),
+    bar: Color::Rgb(30, 35, 43),
+    on_bar: Color::Rgb(191, 189, 182),
+    surface: Color::Rgb(18, 22, 29),
+    surface_dim: Color::Rgb(15, 19, 25),
+    tab_inactive: Color::Rgb(15, 19, 25),
+    success: Color::Rgb(127, 217, 98),
+    warning: Color::Rgb(249, 175, 79),
+    danger: Color::Rgb(234, 108, 115),
+    info: Color::Rgb(144, 225, 198),
+    special: Color::Rgb(205, 161, 250),
+    graph_extra: Color::Rgb(95, 230, 203),
+    input: Color::Rgb(249, 175, 79),
+    bright: Color::Rgb(255, 255, 255),
+    selection: Color::Rgb(27, 58, 91),
+    current_line: Color::Rgb(17, 29, 45),
+    changed_line: Color::Rgb(127, 217, 98),
+    changed_line_bg: Color::Rgb(21, 32, 27),
+    folder: Color::Rgb(83, 189, 250),
+    accelerator: None,
+    bold_chrome: false,
+    resize_border: Color::Rgb(249, 175, 79),
+    handle_stripes: [
+        Color::Rgb(234, 108, 115),
+        Color::Rgb(249, 175, 79),
+        Color::Rgb(127, 217, 98),
+        Color::Rgb(83, 189, 250),
+        Color::Rgb(205, 161, 250),
+        Color::Rgb(144, 225, 198),
+    ],
+};
+
+/// Catppuccin Mocha, imported from the Ghostty palette used by Herdr's theme picker.
+const CATPPUCCIN_MOCHA: Palette = Palette {
+    background: Color::Rgb(30, 30, 46),
+    text: Color::Rgb(205, 214, 244),
+    text_muted: Color::Rgb(156, 162, 189),
+    text_dim: Color::Rgb(138, 144, 169),
+    accent: Color::Rgb(137, 180, 250),
+    on_accent: Color::Rgb(30, 30, 46),
+    bar: Color::Rgb(69, 71, 90),
+    on_bar: Color::Rgb(205, 214, 244),
+    surface: Color::Rgb(45, 46, 63),
+    surface_dim: Color::Rgb(39, 39, 56),
+    tab_inactive: Color::Rgb(39, 39, 56),
+    success: Color::Rgb(166, 227, 161),
+    warning: Color::Rgb(249, 226, 175),
+    danger: Color::Rgb(243, 139, 168),
+    info: Color::Rgb(148, 226, 213),
+    special: Color::Rgb(245, 194, 231),
+    graph_extra: Color::Rgb(107, 215, 202),
+    input: Color::Rgb(249, 226, 175),
+    bright: Color::Rgb(186, 194, 222),
+    selection: Color::Rgb(53, 55, 72),
+    current_line: Color::Rgb(38, 39, 55),
+    changed_line: Color::Rgb(166, 227, 161),
+    changed_line_bg: Color::Rgb(45, 52, 59),
+    folder: Color::Rgb(137, 180, 250),
+    accelerator: None,
+    bold_chrome: false,
+    resize_border: Color::Rgb(249, 226, 175),
+    handle_stripes: [
+        Color::Rgb(243, 139, 168),
+        Color::Rgb(249, 226, 175),
+        Color::Rgb(166, 227, 161),
+        Color::Rgb(137, 180, 250),
+        Color::Rgb(245, 194, 231),
+        Color::Rgb(148, 226, 213),
+    ],
+};
+
+/// Dracula Default, imported from the Ghostty palette used by Herdr's theme picker.
+const DRACULA_DEFAULT: Palette = Palette {
+    background: Color::Rgb(40, 42, 54),
+    text: Color::Rgb(248, 248, 242),
+    text_muted: Color::Rgb(190, 190, 189),
+    text_dim: Color::Rgb(169, 170, 171),
+    accent: Color::Rgb(189, 147, 249),
+    on_accent: Color::Rgb(40, 42, 54),
+    bar: Color::Rgb(33, 34, 44),
+    on_bar: Color::Rgb(248, 248, 242),
+    surface: Color::Rgb(37, 39, 50),
+    surface_dim: Color::Rgb(38, 40, 52),
+    tab_inactive: Color::Rgb(38, 40, 52),
+    success: Color::Rgb(80, 250, 123),
+    warning: Color::Rgb(241, 250, 140),
+    danger: Color::Rgb(255, 85, 85),
+    info: Color::Rgb(139, 233, 253),
+    special: Color::Rgb(255, 121, 198),
+    graph_extra: Color::Rgb(164, 255, 255),
+    input: Color::Rgb(241, 250, 140),
+    bright: Color::Rgb(255, 255, 255),
+    selection: Color::Rgb(68, 71, 90),
+    current_line: Color::Rgb(50, 52, 67),
+    changed_line: Color::Rgb(80, 250, 123),
+    changed_line_bg: Color::Rgb(45, 69, 63),
+    folder: Color::Rgb(189, 147, 249),
+    accelerator: None,
+    bold_chrome: false,
+    resize_border: Color::Rgb(241, 250, 140),
+    handle_stripes: [
+        Color::Rgb(255, 85, 85),
+        Color::Rgb(241, 250, 140),
+        Color::Rgb(80, 250, 123),
+        Color::Rgb(189, 147, 249),
+        Color::Rgb(255, 121, 198),
+        Color::Rgb(139, 233, 253),
+    ],
+};
+
+/// Tokyo Night Default, imported from the Ghostty palette used by Herdr's theme picker.
+const TOKYO_NIGHT_DEFAULT: Palette = Palette {
+    background: Color::Rgb(26, 27, 38),
+    text: Color::Rgb(192, 202, 245),
+    text_muted: Color::Rgb(146, 153, 187),
+    text_dim: Color::Rgb(129, 136, 166),
+    accent: Color::Rgb(122, 162, 247),
+    on_accent: Color::Rgb(26, 27, 38),
+    bar: Color::Rgb(21, 22, 30),
+    on_bar: Color::Rgb(192, 202, 245),
+    surface: Color::Rgb(24, 25, 35),
+    surface_dim: Color::Rgb(25, 26, 36),
+    tab_inactive: Color::Rgb(25, 26, 36),
+    success: Color::Rgb(158, 206, 106),
+    warning: Color::Rgb(224, 175, 104),
+    danger: Color::Rgb(247, 118, 142),
+    info: Color::Rgb(125, 207, 255),
+    special: Color::Rgb(187, 154, 247),
+    graph_extra: Color::Rgb(125, 207, 255),
+    input: Color::Rgb(224, 175, 104),
+    bright: Color::Rgb(192, 202, 245),
+    selection: Color::Rgb(40, 52, 87),
+    current_line: Color::Rgb(31, 36, 55),
+    changed_line: Color::Rgb(158, 206, 106),
+    changed_line_bg: Color::Rgb(41, 47, 45),
+    folder: Color::Rgb(122, 162, 247),
+    accelerator: None,
+    bold_chrome: false,
+    resize_border: Color::Rgb(224, 175, 104),
+    handle_stripes: [
+        Color::Rgb(247, 118, 142),
+        Color::Rgb(224, 175, 104),
+        Color::Rgb(158, 206, 106),
+        Color::Rgb(122, 162, 247),
+        Color::Rgb(187, 154, 247),
+        Color::Rgb(125, 207, 255),
+    ],
+};
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -875,7 +1051,7 @@ mod tests {
     /// palette is not a refactoring but a redecoration nobody asked for.
     #[test]
     fn the_default_theme_is_the_editor_as_it_was() {
-        let p = Theme::CleeCode.palette();
+        let p = Theme::Qincode.palette();
         assert_eq!(p.accent, Color::Cyan);
         assert_eq!(p.text_dim, Color::DarkGray);
         assert_eq!(p.text_muted, Color::Gray);
@@ -889,7 +1065,7 @@ mod tests {
     #[test]
     fn only_the_default_leaves_its_text_to_the_terminal() {
         for theme in Theme::ALL {
-            if theme == Theme::CleeCode {
+            if theme == Theme::Qincode {
                 continue;
             }
             assert_ne!(
@@ -944,7 +1120,7 @@ mod tests {
     #[test]
     fn the_default_theme_wears_the_rainbow() {
         assert_eq!(
-            Theme::CleeCode.palette().handle_stripes,
+            Theme::Qincode.palette().handle_stripes,
             [
                 Color::Rgb(0x61, 0xBB, 0x46),
                 Color::Rgb(0xFD, 0xB8, 0x27),
@@ -961,7 +1137,7 @@ mod tests {
     /// enough that black text on it would be the same failure the other way round.
     #[test]
     fn readable_on_picks_black_for_yellow_and_white_for_purple() {
-        let stripes = Theme::CleeCode.palette().handle_stripes;
+        let stripes = Theme::Qincode.palette().handle_stripes;
         assert_eq!(readable_on(stripes[1]), Color::Black, "the yellow stripe wants black text");
         assert_eq!(readable_on(stripes[4]), Color::White, "the purple stripe wants white text");
     }
@@ -987,17 +1163,21 @@ mod tests {
     /// problem: a dark terminal is what its user already chose.
     #[test]
     fn the_light_themes_paint_and_the_dark_ones_are_left_to_the_user() {
-        for theme in [Theme::CleeCodeLight, Theme::SolarizedLight, Theme::OceanLight, Theme::GitHub]
+        for theme in [Theme::QincodeLight, Theme::SolarizedLight, Theme::OceanLight, Theme::GitHub]
         {
             assert!(theme.paints_its_own_background(), "{} must paint", theme.name());
         }
         for theme in [
-            Theme::CleeCode,
+            Theme::Qincode,
             Theme::Turbo,
             Theme::SolarizedDark,
             Theme::Eighties,
             Theme::Mocha,
             Theme::Typist,
+            Theme::AyuDark,
+            Theme::CatppuccinMocha,
+            Theme::DraculaDefault,
+            Theme::TokyoNightDefault,
         ] {
             assert!(
                 !theme.paints_its_own_background(),
@@ -1019,6 +1199,77 @@ mod tests {
         }
     }
 
+    #[test]
+    fn the_four_terminal_themes_keep_their_source_identity() {
+        let expected = [
+            (Theme::AyuDark, "Ayu Dark", (11, 14, 20), (191, 189, 182), (83, 189, 250)),
+            (
+                Theme::CatppuccinMocha,
+                "Catppuccin Mocha",
+                (30, 30, 46),
+                (205, 214, 244),
+                (137, 180, 250),
+            ),
+            (
+                Theme::DraculaDefault,
+                "Dracula Default",
+                (40, 42, 54),
+                (248, 248, 242),
+                (189, 147, 249),
+            ),
+            (
+                Theme::TokyoNightDefault,
+                "Tokyo Night Default",
+                (26, 27, 38),
+                (192, 202, 245),
+                (122, 162, 247),
+            ),
+        ];
+
+        for (theme, name, background, foreground, accent) in expected {
+            let palette = theme.palette();
+            assert_eq!(theme.name(), name);
+            assert_eq!(palette.background, Color::Rgb(background.0, background.1, background.2));
+            assert_eq!(palette.text, Color::Rgb(foreground.0, foreground.1, foreground.2));
+            assert_eq!(palette.accent, Color::Rgb(accent.0, accent.1, accent.2));
+        }
+    }
+
+    #[test]
+    fn the_imported_dark_themes_keep_text_readable() {
+        fn channel(value: u8) -> f64 {
+            let value = value as f64 / 255.0;
+            if value <= 0.04045 { value / 12.92 } else { ((value + 0.055) / 1.055).powf(2.4) }
+        }
+        fn relative_luminance(colour: Color) -> f64 {
+            let Color::Rgb(r, g, b) = colour else { panic!("theme colours must be RGB") };
+            0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
+        }
+        fn contrast(a: Color, b: Color) -> f64 {
+            let (a, b) = (relative_luminance(a), relative_luminance(b));
+            let (light, dark) = if a > b { (a, b) } else { (b, a) };
+            (light + 0.05) / (dark + 0.05)
+        }
+
+        for theme in [
+            Theme::AyuDark,
+            Theme::CatppuccinMocha,
+            Theme::DraculaDefault,
+            Theme::TokyoNightDefault,
+        ] {
+            let palette = theme.palette();
+            assert!(contrast(palette.text, palette.background) >= 4.5, "{}", theme.name());
+            assert!(contrast(palette.text_muted, palette.surface_dim) >= 4.5, "{}", theme.name());
+            assert!(contrast(palette.text_dim, palette.background) >= 4.5, "{}", theme.name());
+            assert!(contrast(palette.on_accent, palette.accent) >= 4.5, "{}", theme.name());
+            assert!(contrast(palette.on_bar, palette.bar) >= 4.5, "{}", theme.name());
+            assert!(contrast(palette.text, palette.selection) >= 4.5, "{}", theme.name());
+            assert!(contrast(palette.success, palette.background) >= 4.5, "{}", theme.name());
+            assert!(contrast(palette.warning, palette.background) >= 4.5, "{}", theme.name());
+            assert!(contrast(palette.danger, palette.background) >= 4.5, "{}", theme.name());
+        }
+    }
+
     /// The key each theme is written into `settings.toml` under. Spelled out rather than left to
     /// whatever the derive produces, because these are in users' config files: renaming a variant
     /// must not silently reset somebody's theme to the default, and the only way to notice is to
@@ -1026,16 +1277,20 @@ mod tests {
     #[test]
     fn the_settings_keys_are_what_they_have_always_been() {
         let expected = [
-            (Theme::CleeCode, "cleecode"),
+            (Theme::Qincode, "qincode"),
             (Theme::Turbo, "turbo"),
             (Theme::SolarizedDark, "solarized-dark"),
             (Theme::Eighties, "eighties"),
             (Theme::Mocha, "mocha"),
             (Theme::Typist, "typist"),
-            (Theme::CleeCodeLight, "cleecode-light"),
+            (Theme::QincodeLight, "qincode-light"),
             (Theme::SolarizedLight, "solarized-light"),
             (Theme::OceanLight, "ocean-light"),
             (Theme::GitHub, "github"),
+            (Theme::AyuDark, "ayu-dark"),
+            (Theme::CatppuccinMocha, "catppuccin-mocha"),
+            (Theme::DraculaDefault, "dracula-default"),
+            (Theme::TokyoNightDefault, "tokyo-night-default"),
         ];
         for (theme, key) in expected {
             let written = toml::to_string(&Wrapper { theme }).unwrap();
@@ -1097,22 +1352,22 @@ mod tests {
     /// a terminal colour they never mentioned.
     #[test]
     fn the_default_choice_is_the_dark_theme_and_not_auto() {
-        assert_eq!(ThemeChoice::default(), ThemeChoice::Fixed(Theme::CleeCode));
-        assert_eq!(ThemeChoice::default().resolve(Some((255, 255, 255))), Theme::CleeCode);
+        assert_eq!(ThemeChoice::default(), ThemeChoice::Fixed(Theme::Qincode));
+        assert_eq!(ThemeChoice::default().resolve(Some((255, 255, 255))), Theme::Qincode);
     }
 
     /// What `auto` decides, and what it does when there is nothing to decide from.
     #[test]
     fn auto_follows_the_terminal_and_falls_back_to_dark() {
         let light = |rgb| ThemeChoice::Auto.resolve(Some(rgb));
-        assert_eq!(light((255, 255, 255)), Theme::CleeCodeLight, "white paper");
-        assert_eq!(light((253, 246, 227)), Theme::CleeCodeLight, "solarized light's own surface");
-        assert_eq!(light((0, 0, 0)), Theme::CleeCode, "black");
-        assert_eq!(light((24, 24, 24)), Theme::CleeCode, "the default theme's own surface");
-        assert_eq!(light((0, 43, 54)), Theme::CleeCode, "solarized dark's own surface");
-        // A terminal that was never asked, or that said nothing: dark, which is what CleeCode
+        assert_eq!(light((255, 255, 255)), Theme::QincodeLight, "white paper");
+        assert_eq!(light((253, 246, 227)), Theme::QincodeLight, "solarized light's own surface");
+        assert_eq!(light((0, 0, 0)), Theme::Qincode, "black");
+        assert_eq!(light((24, 24, 24)), Theme::Qincode, "the default theme's own surface");
+        assert_eq!(light((0, 43, 54)), Theme::Qincode, "solarized dark's own surface");
+        // A terminal that was never asked, or that said nothing: dark, which is what Qincode
         // has always drawn for.
-        assert_eq!(ThemeChoice::Auto.resolve(None), Theme::CleeCode);
+        assert_eq!(ThemeChoice::Auto.resolve(None), Theme::Qincode);
     }
 
     /// Green weighs more than blue, and the answer stays inside the range the threshold is

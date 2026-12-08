@@ -1,16 +1,16 @@
 # Homebrew tap
 
-`clee.rb` is the formula. Homebrew serves formulae from a repository named
-`homebrew-<tap>`, so it has to live in its own repo — `homebrew-clee` — not in this one.
+`qincode.rb` is the formula. Homebrew serves formulae from a repository named
+`homebrew-<tap>`, so it has to live in its own repo — `homebrew-qincode` — not in this one.
 The copy here is the source of truth to copy from when cutting a release.
 
 ## One-time: create the tap
 
 ```bash
-gh repo create msavox/homebrew-clee --public --description "Homebrew tap for CleeCode (clee)"
-git clone https://github.com/msavox/homebrew-clee.git
-mkdir -p homebrew-clee/Formula
-cp packaging/homebrew/clee.rb homebrew-clee/Formula/clee.rb
+gh repo create qintmb/homebrew-qincode --public --description "Homebrew tap for Qincode (qincode)"
+git clone https://github.com/qintmb/homebrew-qincode.git
+mkdir -p homebrew-qincode/Formula
+cp packaging/homebrew/qincode.rb homebrew-qincode/Formula/qincode.rb
 ```
 
 Then fill in `url` and `sha256` (see below), commit and push.
@@ -20,26 +20,26 @@ Then fill in `url` and `sha256` (see below), commit and push.
 1. Tag and push: `git tag v0.2.0 && git push origin v0.2.0`. The Release workflow builds
    the macOS binaries, attaches them to the GitHub release, and prints the formula's `url`
    and `sha256` in its run summary (job "Homebrew source checksum").
-2. Copy those two lines into `Formula/clee.rb` in the tap, then commit and push.
+2. Copy those two lines into `Formula/qincode.rb` in the tap, then commit and push.
 
 To compute the checksum by hand instead:
 
 ```bash
-curl -fsSL https://github.com/msavox/cleecode/archive/refs/tags/v0.2.0.tar.gz | shasum -a 256
+curl -fsSL https://github.com/qintmb/qincode/archive/refs/tags/v0.2.0.tar.gz | shasum -a 256
 ```
 
 ## Verifying the formula before publishing
 
 ```bash
-brew install --build-from-source ./Formula/clee.rb
-brew test clee
-brew audit --strict --formula ./Formula/clee.rb
+brew install --build-from-source ./Formula/qincode.rb
+brew test qincode
+brew audit --strict --formula ./Formula/qincode.rb
 ```
 
 ## Installing, once the tap exists
 
 ```bash
-brew install msavox/clee/clee
+brew install qintmb/qincode/qincode
 ```
 
 ## Notes

@@ -1,14 +1,14 @@
-//! `clee --mcp`: CleeCode as a Model Context Protocol server, so one implementation serves
+//! `qincode --mcp`: Qincode as a Model Context Protocol server, so one implementation serves
 //! Claude Code, codex, opencode and gemini instead of four integrations.
 //!
-//! The awkward part is not the protocol, it is the topology. `clee --mcp` is a *child* of the
+//! The awkward part is not the protocol, it is the topology. `qincode --mcp` is a *child* of the
 //! agent — the agent spawns it as a stdio server — while everything worth exposing (which files
 //! are open, where the cursor is, what the language server said) lives in the editor process.
 //! The two have to meet somewhere, and that somewhere is the filesystem:
 //!
 //! - the editor makes a session directory named after its pid and hands it to every shell it
-//!   spawns as `CLEE_SESSION`. An agent started in a pane inherits it, so its `clee --mcp`
-//!   inherits it too — nothing to discover, and no ambiguity when two CleeCodes are running;
+//!   spawns as `CLEE_SESSION`. An agent started in a pane inherits it, so its `qincode --mcp`
+//!   inherits it too — nothing to discover, and no ambiguity when two Qincodes are running;
 //! - the editor publishes `state.json` into that directory, atomically and throttled;
 //! - the server drops `requests/req-<n>.json` files there, which the editor picks up in its
 //!   poll loop, acts on, and deletes.
@@ -18,7 +18,7 @@
 //! Windows out, which the rest of the program takes care not to do.
 //!
 //! The session directory carries one more thing, and it is the half of this that means a user
-//! never has to configure anything: the registration each agent reads to know that `clee --mcp`
+//! never has to configure anything: the registration each agent reads to know that `qincode --mcp`
 //! exists. See the divider "Registering the server with the agent the drawer starts" below.
 //!
 //! Reading has no blast radius, so it is exposed generously and every read-only tool answers out
@@ -101,7 +101,7 @@ const KNOWN_PROTOCOLS: &[&str] = &["2024-11-05", "2025-03-26", "2025-06-18"];
 /// What every tool says when it cannot find the editor. Written as a sentence rather than a code
 /// because the reader is a language model relaying it to a person.
 const NO_SESSION: &str =
-    "not inside a CleeCode session — start this agent inside a CleeCode terminal";
+    "not inside a Qincode session — start this agent inside a Qincode terminal";
 
 /// What `edit_buffer` says when the question is still on the user's screen after two minutes.
 ///
@@ -130,7 +130,7 @@ pub fn edit_declined() -> String {
 /// `agent_edits = "deny"`. Not a decision made about this edit, and worth saying so: nothing the
 /// agent could rephrase would get a different answer.
 pub fn edit_refused_by_setting() -> String {
-    "the user has turned agent edits off in CleeCode (agent_edits = \"deny\") — edit the file on \
+    "the user has turned agent edits off in Qincode (agent_edits = \"deny\") — edit the file on \
      disk instead, and if it is dirty, leave it alone and tell them what you would have changed"
         .to_string()
 }
@@ -366,7 +366,7 @@ struct Envelope<'a> {
 /// the pty drivers run exactly that way, and the Git panel driver caught the session dir being
 /// staged along with the user's files.
 pub fn sessions_root() -> Option<PathBuf> {
-    Some(std::env::temp_dir().join("cleecode-sessions"))
+    Some(std::env::temp_dir().join("qincode-sessions"))
 }
 
 /// This process's session directory.
@@ -377,13 +377,13 @@ pub fn session_dir() -> Option<PathBuf> {
     sessions_root().map(|dir| dir.join(std::process::id().to_string()))
 }
 
-// ---- Handing files to a CleeCode that is already running ------------------------------------
+// ---- Handing files to a Qincode that is already running ------------------------------------
 
 // The same directories read from the outside, by something that is neither the editor nor an
-// agent: `clee --reuse FILE...`, which gives a file to the CleeCode already on screen and exits.
+// agent: `qincode --reuse FILE...`, which gives a file to the Qincode already on screen and exits.
 // It exists for the double click. A macOS launcher has no way to say "the window I already have",
 // so it runs this first and starts a real editor only when it comes back empty-handed — otherwise
-// opening a file from Finder means a second CleeCode beside the one the user was working in.
+// opening a file from Finder means a second Qincode beside the one the user was working in.
 //
 // Nothing new travels: it is the same [`Request::Open`] the MCP server writes, so the editor's
 // poll loop cannot tell — and does not need to tell — who left it there.
@@ -392,10 +392,10 @@ pub fn session_dir() -> Option<PathBuf> {
 // this runs on a double click, in front of somebody waiting for a window, and removing another
 // process's leftovers is the editor's own housekeeping, not something a fast path should stop for.
 
-/// The directory of the live CleeCode touched most recently, or `None` when none is running.
+/// The directory of the live Qincode touched most recently, or `None` when none is running.
 ///
 /// Two things make a session, and a directory has to pass both. Its name is the pid of a process
-/// that is still alive — a CleeCode killed with `SIGKILL` never runs its `Drop` and leaves the
+/// that is still alive — a Qincode killed with `SIGKILL` never runs its `Drop` and leaves the
 /// directory behind, which is what `sweep_orphans` exists to clear — and it holds a `state.json`,
 /// because an editor that has published nothing yet is not one that can be asked for anything.
 ///
@@ -439,11 +439,11 @@ fn freshest_live_session_in(root: &Path) -> Option<PathBuf> {
     freshest.map(|(_, dir)| dir)
 }
 
-/// Asks the CleeCode already running to open these files. `false` when nobody took them.
+/// Asks the Qincode already running to open these files. `false` when nobody took them.
 ///
 /// One answer for both ways this comes to nothing — no editor running, and an editor whose
 /// directory refused the request — because the caller does the same thing either way: start a
-/// CleeCode of its own. A second window is a far better ending for a double click than a launcher
+/// Qincode of its own. A second window is a far better ending for a double click than a launcher
 /// that appears to do nothing at all.
 pub fn hand_to_running(paths: &[PathBuf]) -> bool {
     let Some(dir) = freshest_live_session() else { return false };
@@ -483,7 +483,7 @@ pub struct Session {
 }
 
 impl Session {
-    /// Opens a session directory for this process, sweeping away the ones left by CleeCodes that
+    /// Opens a session directory for this process, sweeping away the ones left by Qincodes that
     /// are no longer running.
     ///
     /// `None` when there is no config directory to put it in — a machine with no home. Nothing
@@ -615,7 +615,7 @@ impl Drop for Session {
 
 /// Removes the session directories of processes that are no longer alive.
 ///
-/// A CleeCode killed with `SIGKILL` never runs its `Drop`, and without this the directory would
+/// A Qincode killed with `SIGKILL` never runs its `Drop`, and without this the directory would
 /// sit there for good. The process table is read through `sysinfo`, the way the rest of the
 /// program reads it, so this works the same on macOS, Linux and Windows.
 fn sweep_orphans(root: &Path) {
@@ -640,7 +640,7 @@ fn sweep_orphans(root: &Path) {
 // ---- Registering the server with the agent the drawer starts --------------------------------
 
 // Everything from here to the next divider exists so that an agent started from the drawer has
-// `clee --mcp` already registered, with nothing for the user to configure first.
+// `qincode --mcp` already registered, with nothing for the user to configure first.
 //
 // The four CLIs disagree about almost everything here, so this is four mechanisms rather than
 // one — each verified against the installed binary rather than taken from documentation:
@@ -657,26 +657,26 @@ fn sweep_orphans(root: &Path) {
 //
 // **Nothing here ever writes into the user's own configuration.** `~/.claude.json`, `~/.codex/`,
 // `~/.config/opencode/` and `~/.gemini/` belong to the user, and an editor that edited them would
-// be leaving something behind that outlives it — and that a person who uninstalled CleeCode would
+// be leaving something behind that outlives it — and that a person who uninstalled Qincode would
 // have to find and undo. The files this writes live in the session directory, which is
 // per-editor-instance, removed on the way out and swept when a process was killed before it could
 // remove its own.
 //
 // And it is the drawer only. An agent typed by hand into an ordinary pane is somebody running a
-// program, not CleeCode starting one, and it keeps working exactly as it did: the manual
+// program, not Qincode starting one, and it keeps working exactly as it did: the manual
 // registration is still documented, and `CLEE_SESSION` still reaches it by descent.
 
 /// What the server is called in every one of the four configurations. One name, because it is
 /// the name a model says out loud when it uses a tool from it.
-const SERVER_NAME: &str = "clee";
+const SERVER_NAME: &str = "qincode";
 
 /// The argument that turns this binary into the server. The other half of `main`'s `--mcp`.
 const SERVER_FLAG: &str = "--mcp";
 
 /// Which binary the registrations name.
 ///
-/// [`std::env::current_exe`] and not the word `clee`, because the server has to be *this*
-/// CleeCode: a development build run from `target/release` is not on anybody's PATH, and a `clee`
+/// [`std::env::current_exe`] and not the word `qincode`, because the server has to be *this*
+/// Qincode: a development build run from `target/release` is not on anybody's PATH, and a `qincode`
 /// that is on the PATH is a different program with a different session directory. The name is the
 /// fallback for the platforms where the current executable cannot be asked for — it is what the
 /// user would have typed by hand anyway.
@@ -781,7 +781,7 @@ pub struct Launch {
 /// `exec` in front for the reason `App::launch_drawer_agent` gives: the shell *becomes* the
 /// agent, so the pane ends when the agent does. Which also sets the price of getting the rest of
 /// this line wrong — an unknown flag means the agent prints its usage and exits, `exec` has
-/// already thrown the shell away, and the pane vanishes as though CleeCode were broken. That is
+/// already thrown the shell away, and the pane vanishes as though Qincode were broken. That is
 /// what `registered` is for; see [`accepts_registration`] for who answers it.
 ///
 /// A free function taking the answer rather than asking for it, so both halves of that decision
@@ -804,8 +804,8 @@ pub fn drawer_line(agent: crate::session::Agent, server: &str, registered: bool)
             format!("exec {command} --mcp-config \"${name}\"")
         }
         // codex has no file mechanism, so the two values go on the line literally. The path is
-        // quoted for the shell rather than pasted bare: a CleeCode installed under
-        // `/Applications/Clee Code.app` would otherwise hand codex half a path and a stray word.
+        // quoted for the shell rather than pasted bare: a Qincode installed under
+        // `/Applications/Qincode.app` would otherwise hand codex half a path and a stray word.
         Agent::Codex => format!(
             "exec {command} -c mcp_servers.{SERVER_NAME}.command={} \
              -c mcp_servers.{SERVER_NAME}.args='[\"{SERVER_FLAG}\"]'",
@@ -854,7 +854,7 @@ pub fn drawer_launch(agent: crate::session::Agent, allowed: bool) -> Launch {
 /// [`crate::drawer::installed`], and the difference is what each answer depends on. That one goes
 /// stale because the launcher *offers to install* the missing agent, so a `false` is routinely
 /// followed by the user making it true; this one changes only when the agent's own binary is
-/// replaced, which nothing in CleeCode does or offers to do. And it is not free to ask: every
+/// replaced, which nothing in Qincode does or offers to do. And it is not free to ask: every
 /// probe is a process spawned and waited for on the UI thread, and a node-based CLI takes a
 /// noticeable fraction of a second to print its usage. Asked once per agent, lazily, so starting
 /// claude never pays for the other three.
@@ -914,7 +914,7 @@ fn help_mentions(agent: crate::session::Agent, flag: &str) -> bool {
     let Ok(help) = std::process::Command::new(program)
         .arg("--help")
         // A program that reads its stdin while printing usage would otherwise sit there holding
-        // the editor's own, which is the terminal CleeCode is drawn in.
+        // the editor's own, which is the terminal Qincode is drawn in.
         .stdin(std::process::Stdio::null())
         .output()
     else {
@@ -1110,7 +1110,7 @@ fn initialize(params: &Value) -> Value {
     json!({
         "protocolVersion": version,
         "capabilities": { "tools": {} },
-        "serverInfo": { "name": "clee", "version": env!("CARGO_PKG_VERSION") },
+        "serverInfo": { "name": "qincode", "version": env!("CARGO_PKG_VERSION") },
     })
 }
 
@@ -1122,7 +1122,7 @@ fn tools() -> Value {
     json!([
         {
             "name": "open_files",
-            "description": "The files open in the CleeCode editor, in tab order, which one is \
+            "description": "The files open in the Qincode editor, in tab order, which one is \
                             active, and which ones are dirty. Use this to see what the user is \
                             working on before guessing at paths. A file listed as dirty has \
                             unsaved edits in the editor: the buffer on the user's screen and the \
@@ -1132,14 +1132,14 @@ fn tools() -> Value {
         },
         {
             "name": "selection",
-            "description": "The active file in CleeCode, the cursor's line and column (1-based), \
+            "description": "The active file in Qincode, the cursor's line and column (1-based), \
                             and the selected text if there is a selection. This is what the user \
                             means by \"here\" or \"this\".",
             "inputSchema": nothing,
         },
         {
             "name": "diagnostics",
-            "description": "The language server diagnostics CleeCode currently holds: path, \
+            "description": "The language server diagnostics Qincode currently holds: path, \
                             line, severity and message. Optionally restricted to one file.",
             "inputSchema": {
                 "type": "object",
@@ -1154,10 +1154,10 @@ fn tools() -> Value {
         },
         {
             "name": "open_file",
-            "description": "Ask CleeCode to show a file, optionally at a line. It opens beside \
+            "description": "Ask Qincode to show a file, optionally at a line. It opens beside \
                             what the user is doing and does not take the keyboard focus. \
                             Returns as soon as the request is filed, not when the file appears. \
-                            With both line and end_line, CleeCode highlights that range so the \
+                            With both line and end_line, Qincode highlights that range so the \
                             user can see what you are talking about; the highlight clears the \
                             next time they touch that pane.",
             "inputSchema": {
@@ -1184,7 +1184,7 @@ fn tools() -> Value {
         },
         {
             "name": "preview",
-            "description": "Ask CleeCode to render a file in its preview pane beside the user's \
+            "description": "Ask Qincode to render a file in its preview pane beside the user's \
                             work: markdown as a formatted document, images and PDFs as pictures. \
                             Use it to show the user something you produced. Returns when the \
                             request is filed.",
@@ -1201,7 +1201,7 @@ fn tools() -> Value {
         },
         {
             "name": "say",
-            "description": "Put one line in CleeCode's status bar, marked as coming from the \
+            "description": "Put one line in Qincode's status bar, marked as coming from the \
                             agent. Use it to tell the user what you are doing while they watch \
                             the editor. The status bar is one line: only the first line of the \
                             text is shown, and it is cut at 120 characters.",
@@ -1218,7 +1218,7 @@ fn tools() -> Value {
         },
         {
             "name": "terminals",
-            "description": "The user's shells in CleeCode: the name of each tab, an id of the \
+            "description": "The user's shells in Qincode: the name of each tab, an id of the \
                             form window.tab, where its shell is if it has said, whether it is \
                             sitting at a prompt, and which one the user is in. Read this before \
                             run_command so you send a line to the shell you meant. Your own \
@@ -1227,12 +1227,12 @@ fn tools() -> Value {
         },
         {
             "name": "run_command",
-            "description": "Type a command into one of the USER'S shells in CleeCode and run \
+            "description": "Type a command into one of the USER'S shells in Qincode and run \
                             it. This is for things the user should see happening in their own \
                             window — starting a dev server, running a watch, tailing a log. It \
                             is not how you run your own commands: you have a shell of your own \
                             for those, and output from this one does not come back to you. \
-                            Waits for CleeCode to say whether the line was typed. A shell that \
+                            Waits for Qincode to say whether the line was typed. A shell that \
                             is busy is refused rather than typed into, so a command cannot end \
                             up as input to whatever is already running there.",
             "inputSchema": {
@@ -1260,7 +1260,7 @@ fn tools() -> Value {
         },
         {
             "name": "open_terminal",
-            "description": "Open a new terminal tab in CleeCode, with a name on the tab. Use it \
+            "description": "Open a new terminal tab in Qincode, with a name on the tab. Use it \
                             to give a long-running job a window of its own that the user can \
                             find later by its name — \"server\", \"tests\", \"logs\" — rather than \
                             burying it in whichever shell happened to be in front. Returns the \
@@ -1287,11 +1287,11 @@ fn tools() -> Value {
         },
         {
             "name": "edit_buffer",
-            "description": "Change text in a buffer that has UNSAVED edits in CleeCode — the \
+            "description": "Change text in a buffer that has UNSAVED edits in Qincode — the \
                             files open_files lists as dirty. The user is asked for their consent \
                             and this call waits for the answer, up to two minutes. old_string \
                             must occur exactly once in the buffer. For files that are not dirty, \
-                            edit the file on disk as you normally would: CleeCode reloads clean \
+                            edit the file on disk as you normally would: Qincode reloads clean \
                             buffers by itself. The edit is applied to the buffer and not saved — \
                             saving stays the user's.",
             "inputSchema": {
@@ -1392,7 +1392,7 @@ fn run(
                 "path": path,
                 "line": line,
                 "end_line": end_line,
-                "note": "CleeCode shows it in the user's own layout without taking the keyboard.",
+                "note": "Qincode shows it in the user's own layout without taking the keyboard.",
             }))
         }
         "preview" => {
@@ -1402,7 +1402,7 @@ fn run(
             render(&json!({
                 "status": "requested",
                 "path": path,
-                "note": "CleeCode renders it in the user's own layout without taking the keyboard.",
+                "note": "Qincode renders it in the user's own layout without taking the keyboard.",
             }))
         }
         "say" => {
@@ -1555,11 +1555,11 @@ pub fn no_such_terminal(wanted: Option<&str>, listed: &[Terminal]) -> String {
     let names =
         listed.iter().map(|t| format!("{} ({})", t.name, t.id)).collect::<Vec<_>>().join(", ");
     match (wanted, names.is_empty()) {
-        (_, true) => "CleeCode has no terminal open. Use open_terminal to make one.".to_string(),
+        (_, true) => "Qincode has no terminal open. Use open_terminal to make one.".to_string(),
         (Some(wanted), _) => {
-            format!("No terminal called \"{wanted}\". CleeCode has: {names}.")
+            format!("No terminal called \"{wanted}\". Qincode has: {names}.")
         }
-        (None, _) => format!("CleeCode has no terminal in focus. Name one of: {names}."),
+        (None, _) => format!("Qincode has no terminal in focus. Name one of: {names}."),
     }
 }
 
@@ -1607,7 +1607,7 @@ fn session_with_editor(session: Option<&Path>) -> Result<PathBuf, String> {
 fn read_state(session: Option<&Path>) -> Result<State, String> {
     let dir = session.ok_or_else(|| NO_SESSION.to_string())?;
     let text = std::fs::read_to_string(dir.join(STATE_FILE)).map_err(|_| NO_SESSION.to_string())?;
-    serde_json::from_str(&text).map_err(|e| format!("CleeCode's state file could not be read: {e}"))
+    serde_json::from_str(&text).map_err(|e| format!("Qincode's state file could not be read: {e}"))
 }
 
 // ---- Building a state --------------------------------------------------------------------
@@ -1698,7 +1698,7 @@ mod tests {
     /// A session directory with a state file in it, in a scratch place of its own.
     fn a_session(state: &State) -> PathBuf {
         let dir = std::env::temp_dir().join(format!(
-            "clee-mcp-test-{}-{:?}",
+            "qincode-mcp-test-{}-{:?}",
             std::process::id(),
             std::thread::current().id()
         ));
@@ -1774,7 +1774,7 @@ mod tests {
         );
         assert_eq!(replies.len(), 1);
         assert_eq!(replies[0]["result"]["protocolVersion"], "2024-11-05");
-        assert_eq!(replies[0]["result"]["serverInfo"]["name"], "clee");
+        assert_eq!(replies[0]["result"]["serverInfo"]["name"], "qincode");
         assert!(replies[0]["result"]["capabilities"]["tools"].is_object());
     }
 
@@ -2131,7 +2131,7 @@ mod tests {
     ///
     /// Not a hypothetical: a request file left in a session directory outlives nothing, but the
     /// two ends of this bridge are separate processes and can be separate builds — an agent
-    /// holding an older `clee --mcp` open while the editor is upgraded is one `cargo install`
+    /// holding an older `qincode --mcp` open while the editor is upgraded is one `cargo install`
     /// away. `end_line` is absent there, and absent has to mean "no range" rather than "will not
     /// parse", which is the difference between a file opening and a request being deleted unread.
     #[test]
@@ -2363,7 +2363,7 @@ mod tests {
         );
         assert_eq!(replies.len(), 3);
         assert_eq!(replies[0]["result"]["isError"], true);
-        assert!(tool_text(&replies[0]).contains("not inside a CleeCode session"));
+        assert!(tool_text(&replies[0]).contains("not inside a Qincode session"));
         assert_eq!(replies[1]["result"]["isError"], true);
         assert!(replies[2]["result"].is_object(), "the server keeps answering");
     }
@@ -2372,7 +2372,7 @@ mod tests {
     /// session at all: the editor is not there to be asked.
     #[test]
     fn a_session_directory_without_a_state_file_is_no_session() {
-        let dir = std::env::temp_dir().join(format!("clee-mcp-empty-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("qincode-mcp-empty-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("a scratch directory must be creatable");
         let replies = talk(
@@ -2380,7 +2380,7 @@ mod tests {
             Some(&dir),
         );
         assert_eq!(replies[0]["result"]["isError"], true);
-        assert!(tool_text(&replies[0]).contains("not inside a CleeCode session"));
+        assert!(tool_text(&replies[0]).contains("not inside a Qincode session"));
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -2446,7 +2446,7 @@ mod tests {
     /// an idle editor from rewriting it four times a second for an afternoon.
     #[test]
     fn an_unchanged_state_is_not_written_again() {
-        let dir = std::env::temp_dir().join(format!("clee-mcp-publish-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("qincode-mcp-publish-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join(REQUESTS_DIR)).expect("a scratch directory must exist");
         let past = Instant::now() - STATE_INTERVAL;
@@ -2481,7 +2481,7 @@ mod tests {
     /// "not yet" most of the time.
     #[test]
     fn the_state_throttle_holds_between_writes() {
-        let dir = std::env::temp_dir().join(format!("clee-mcp-throttle-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("qincode-mcp-throttle-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("a scratch directory must exist");
         let past = Instant::now() - STATE_INTERVAL;
@@ -2512,33 +2512,34 @@ mod tests {
 
     /// Each of the three file-reading agents gets the shape its own configuration is written in,
     /// naming this binary and the flag that turns it into a server. A shape that has drifted is
-    /// an agent that starts with no `clee` tool and no complaint from anybody.
+    /// an agent that starts with no `qincode` tool and no complaint from anybody.
     #[test]
     fn the_registration_is_written_in_each_agents_own_shape() {
         use crate::session::Agent;
-        let claude = registration(Agent::Claude, "/opt/clee").expect("claude reads a file");
-        assert_eq!(claude["mcpServers"]["clee"]["command"], "/opt/clee");
-        assert_eq!(claude["mcpServers"]["clee"]["args"], json!(["--mcp"]));
+        let claude = registration(Agent::Claude, "/opt/qincode").expect("claude reads a file");
+        assert_eq!(claude["mcpServers"]["qincode"]["command"], "/opt/qincode");
+        assert_eq!(claude["mcpServers"]["qincode"]["args"], json!(["--mcp"]));
         // gemini's settings file says it the same way, which is MCP's own documented shape.
-        assert_eq!(registration(Agent::Gemini, "/opt/clee"), Some(claude));
+        assert_eq!(registration(Agent::Gemini, "/opt/qincode"), Some(claude));
 
-        let opencode = registration(Agent::OpenCode, "/opt/clee").expect("opencode reads a file");
-        assert_eq!(opencode["mcp"]["clee"]["type"], "local");
-        assert_eq!(opencode["mcp"]["clee"]["command"], json!(["/opt/clee", "--mcp"]));
+        let opencode =
+            registration(Agent::OpenCode, "/opt/qincode").expect("opencode reads a file");
+        assert_eq!(opencode["mcp"]["qincode"]["type"], "local");
+        assert_eq!(opencode["mcp"]["qincode"]["command"], json!(["/opt/qincode", "--mcp"]));
         assert_eq!(
-            opencode["mcp"]["clee"]["enabled"], true,
+            opencode["mcp"]["qincode"]["enabled"], true,
             "opencode reads a server it is not told to enable as one it should not start"
         );
 
         assert_eq!(
-            registration(Agent::Codex, "/opt/clee"),
+            registration(Agent::Codex, "/opt/qincode"),
             None,
             "codex is registered on its command line and reads no file of ours"
         );
     }
 
-    /// The server named is *this* executable and not the word `clee`: a development build is not
-    /// on anybody's PATH, and a `clee` that is would be a different editor with a different
+    /// The server named is *this* executable and not the word `qincode`: a development build is not
+    /// on anybody's PATH, and a `qincode` that is would be a different editor with a different
     /// session directory.
     #[test]
     fn the_registration_names_the_binary_that_is_running() {
@@ -2555,7 +2556,7 @@ mod tests {
     #[test]
     fn a_session_carries_a_registration_for_every_agent_that_reads_one() {
         use crate::session::Agent;
-        let dir = std::env::temp_dir().join(format!("clee-mcp-register-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("qincode-mcp-register-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("a scratch directory must be creatable");
         write_registrations(&dir);
@@ -2580,7 +2581,7 @@ mod tests {
     #[test]
     fn the_launch_line_says_the_registration_only_when_it_is_known_to_be_understood() {
         use crate::session::Agent;
-        let server = "/opt/homebrew/bin/clee";
+        let server = "/opt/homebrew/bin/qincode";
 
         assert_eq!(
             drawer_line(Agent::Claude, server, true),
@@ -2589,8 +2590,8 @@ mod tests {
         );
         assert_eq!(
             drawer_line(Agent::Codex, server, true),
-            "exec codex -c mcp_servers.clee.command=/opt/homebrew/bin/clee \
-             -c mcp_servers.clee.args='[\"--mcp\"]'"
+            "exec codex -c mcp_servers.qincode.command=/opt/homebrew/bin/qincode \
+             -c mcp_servers.qincode.args='[\"--mcp\"]'"
         );
         // These two are registered entirely through the environment, so their line never changes
         // — which is also why neither of them can be broken by a version that has moved on.
@@ -2607,12 +2608,13 @@ mod tests {
         }
     }
 
-    /// A CleeCode installed somewhere with a space in it hands codex a quoted path rather than
+    /// A Qincode installed somewhere with a space in it hands codex a quoted path rather than
     /// half of one followed by a word codex would read as another override.
     #[test]
     fn a_server_path_with_a_space_in_it_survives_the_codex_line() {
-        let line = drawer_line(crate::session::Agent::Codex, "/Applications/Clee Code/clee", true);
-        assert!(line.contains("command='/Applications/Clee Code/clee'"), "{line}");
+        let line =
+            drawer_line(crate::session::Agent::Codex, "/Applications/Qin Code.app/qincode", true);
+        assert!(line.contains("command='/Applications/Qin Code.app/qincode'"), "{line}");
     }
 
     /// Turning the setting off puts every agent back on the line and the environment it had
@@ -2718,15 +2720,16 @@ mod tests {
         assert_eq!(tidy_diagnostics(many).len(), MAX_DIAGNOSTICS);
     }
 
-    // ---- Handing files to a CleeCode already running -----------------------------------------
+    // ---- Handing files to a Qincode already running -----------------------------------------
 
     /// A sessions root belonging to this test alone.
     ///
-    /// Never the real one: that is shared and global, it holds the directory of every CleeCode
+    /// Never the real one: that is shared and global, it holds the directory of every Qincode
     /// the developer has open, and these tests run in parallel beside each other. Named for the
     /// process and the case, so two of them can never meet.
     fn a_sessions_root(case: &str) -> PathBuf {
-        let root = std::env::temp_dir().join(format!("clee-reuse-{case}-{}", std::process::id()));
+        let root =
+            std::env::temp_dir().join(format!("qincode-reuse-{case}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(&root).expect("a scratch root must be creatable");
         root
@@ -2776,7 +2779,7 @@ mod tests {
     /// session on every platform without a test having to kill something to make one.
     const DEAD_PID: u32 = u32::MAX;
 
-    /// A CleeCode killed with `SIGKILL` leaves its directory behind, state file and all. Handing a
+    /// A Qincode killed with `SIGKILL` leaves its directory behind, state file and all. Handing a
     /// file to it would be handing it to nobody: the launcher has to be told to start an editor.
     #[test]
     fn a_session_left_by_a_dead_process_is_not_handed_anything() {
@@ -2786,7 +2789,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&root);
     }
 
-    /// The process is alive but has published no state, which is the shape of a CleeCode still
+    /// The process is alive but has published no state, which is the shape of a Qincode still
     /// starting up. There is nothing there yet that would notice a request.
     #[test]
     fn a_live_session_that_has_published_nothing_is_not_handed_anything() {

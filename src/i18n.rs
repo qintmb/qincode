@@ -28,7 +28,7 @@ impl Default for Lang {
 
 #[derive(Clone, Copy)]
 pub enum Key {
-    MenuCleeCode,
+    MenuQincode,
     MenuFile,
     MenuEdit,
     MenuFormat,
@@ -56,7 +56,7 @@ pub enum Key {
     /// name it after.
     DrawerTitle,
     /// Said beside an agent that is not on this machine. Honest and short: the name stays in
-    /// the list, because the empty drawer is also where you learn what CleeCode can run.
+    /// the list, because the empty drawer is also where you learn what Qincode can run.
     DrawerNotInstalled,
     /// The two keys the launcher answers to, on its bottom row.
     DrawerHint,
@@ -331,8 +331,8 @@ pub enum Key {
 pub fn t(lang: Lang, key: Key) -> &'static str {
     use Key::*;
     match (lang, key) {
-        (Lang::En, MenuCleeCode) => "CleeCode",
-        (Lang::It, MenuCleeCode) => "CleeCode",
+        (Lang::En, MenuQincode) => "Qincode",
+        (Lang::It, MenuQincode) => "Qincode",
 
         (Lang::En, MenuFile) => "File",
         (Lang::It, MenuFile) => "File",
@@ -468,8 +468,8 @@ pub fn t(lang: Lang, key: Key) -> &'static str {
         (Lang::En, ItemCloseTerminal) => "Close terminal",
         (Lang::It, ItemCloseTerminal) => "Chiudi terminale",
 
-        (Lang::En, ItemAbout) => "About CleeCode",
-        (Lang::It, ItemAbout) => "Informazioni su CleeCode",
+        (Lang::En, ItemAbout) => "About Qincode",
+        (Lang::It, ItemAbout) => "Informazioni su Qincode",
 
         (Lang::En, ItemCopy) => "Copy",
         (Lang::It, ItemCopy) => "Copia",
@@ -645,8 +645,8 @@ pub fn t(lang: Lang, key: Key) -> &'static str {
         // Named for where the file goes rather than for the machinery: "with the default
         // application" is how a settings dialog would say it, and this is a right-click on a
         // PDF.
-        (Lang::En, ItemOpenOutside) => "Open outside CleeCode",
-        (Lang::It, ItemOpenOutside) => "Apri fuori da CleeCode",
+        (Lang::En, ItemOpenOutside) => "Open outside Qincode",
+        (Lang::It, ItemOpenOutside) => "Apri fuori da Qincode",
 
         (Lang::En, ItemPlotsInTabs) => "Plots: tabs or windows",
         (Lang::It, ItemPlotsInTabs) => "Grafici: schede o finestre",
@@ -694,8 +694,8 @@ pub fn t(lang: Lang, key: Key) -> &'static str {
         (Lang::En, AboutAuthor) => "Created by Matteo Savoia",
         (Lang::It, AboutAuthor) => "Creato da Matteo Savoia",
 
-        (Lang::En, AboutRepo) => "github.com/msavox/cleecode",
-        (Lang::It, AboutRepo) => "github.com/msavox/cleecode",
+        (Lang::En, AboutRepo) => "github.com/qintmb/qincode",
+        (Lang::It, AboutRepo) => "github.com/qintmb/qincode",
 
         (Lang::En, AboutCloseHint) => "Press Esc or click anywhere to close",
         (Lang::It, AboutCloseHint) => "Premi Esc o clicca per chiudere",
@@ -740,7 +740,7 @@ pub fn t(lang: Lang, key: Key) -> &'static str {
 
         // The row names the buffers it is about, because that is the whole of why it exists: a
         // file with no unsaved work in it is one an agent edits on disk without asking anybody,
-        // and CleeCode reloads it. This is only ever about text that is on screen and nowhere
+        // and Qincode reloads it. This is only ever about text that is on screen and nowhere
         // else. Each value is a sentence in the first person, because the reader is deciding
         // what happens to their own work rather than setting a mode.
         (Lang::En, SettingAgentEdits) => "Agents editing unsaved buffers",
@@ -766,8 +766,8 @@ pub fn t(lang: Lang, key: Key) -> &'static str {
 
         (Lang::En, SettingPlotsNoDisplay) => "tabs — no display here",
         (Lang::It, SettingPlotsNoDisplay) => "schede — qui non c'è un display",
-        (Lang::En, SettingPlotsTabs) => "tabs, inside CleeCode",
-        (Lang::It, SettingPlotsTabs) => "schede, dentro CleeCode",
+        (Lang::En, SettingPlotsTabs) => "tabs, inside Qincode",
+        (Lang::It, SettingPlotsTabs) => "schede, dentro Qincode",
         (Lang::En, SettingPlotsWindows) => "the interpreter's own windows",
         (Lang::It, SettingPlotsWindows) => "finestre dell'interprete",
 
@@ -975,8 +975,8 @@ pub fn t(lang: Lang, key: Key) -> &'static str {
         (Lang::En, ItemSupportKofi) => "☕\u{FE0E} Buy me a coffee",
         (Lang::It, ItemSupportKofi) => "☕\u{FE0E} Offrimi un caffè",
 
-        (Lang::En, ManualTitle) => "CleeCode manual",
-        (Lang::It, ManualTitle) => "Manuale CleeCode",
+        (Lang::En, ManualTitle) => "Qincode manual",
+        (Lang::It, ManualTitle) => "Manuale Qincode",
 
         (Lang::En, ManualHint) => {
             "↑↓ section · Space/⇧Space page · digit jumps · Home/End · Esc closes"
@@ -1030,7 +1030,7 @@ pub fn t(lang: Lang, key: Key) -> &'static str {
         (Lang::En, PickerWorkspaceDelete) => "Delete workspace (Enter deletes)",
         (Lang::It, PickerWorkspaceDelete) => "Elimina workspace (Invio elimina)",
 
-        // Honest about all three things at once: this is work CleeCode never saved, restoring it
+        // Honest about all three things at once: this is work Qincode never saved, restoring it
         // does not save it either, and nothing is lost by pressing Esc. A title that only said
         // "recovered files" would leave somebody guessing at every one of those.
         (Lang::En, PickerRecovery) => {
@@ -1221,10 +1221,8 @@ pub fn msg_unsaved_choices(lang: Lang) -> &'static str {
 
 pub fn msg_find_hint(lang: Lang) -> &'static str {
     match lang {
-        Lang::En => "Enter/↑↓ next/prev · Tab field · Ctrl+R replace · Ctrl+A all · Esc close",
-        Lang::It => {
-            "Invio/↑↓ succ/prec · Tab campo · Ctrl+R sostituisci · Ctrl+A tutti · Esc chiudi"
-        }
+        Lang::En => "Enter/↑↓ next/prev · Tab field · Cmd+R replace · Cmd+A all · Esc close",
+        Lang::It => "Invio/↑↓ succ/prec · Tab campo · Cmd+R sostituisci · Cmd+A tutti · Esc chiudi",
     }
 }
 
@@ -1235,9 +1233,9 @@ pub fn msg_find_flags(lang: Lang, case_sensitive: bool, regex: bool) -> String {
     let mark = |on: bool| if on { "on" } else { "off" };
     let segno = |on: bool| if on { "sì" } else { "no" };
     match lang {
-        Lang::En => format!("Ctrl+U case {} · Ctrl+N regex {}", mark(case_sensitive), mark(regex)),
+        Lang::En => format!("Cmd+U case {} · Cmd+N regex {}", mark(case_sensitive), mark(regex)),
         Lang::It => {
-            format!("Ctrl+U maiuscole {} · Ctrl+N regex {}", segno(case_sensitive), segno(regex))
+            format!("Cmd+U maiuscole {} · Cmd+N regex {}", segno(case_sensitive), segno(regex))
         }
     }
 }
@@ -1628,8 +1626,8 @@ pub fn msg_git_no_changes(lang: Lang, file: Option<&str>) -> String {
 /// said "no file open" would be a dead end, and the tab you closed used to be the way back.
 pub fn msg_no_file_open(lang: Lang) -> &'static [&'static str] {
     match lang {
-        Lang::En => &["No file open", "", "Ctrl+O to open one  ·  Ctrl+P for a command"],
-        Lang::It => &["Nessun file aperto", "", "Ctrl+O per aprirne uno  ·  Ctrl+P per un comando"],
+        Lang::En => &["No file open", "", "Cmd+O to open one  ·  Cmd+P for a command"],
+        Lang::It => &["Nessun file aperto", "", "Cmd+O per aprirne uno  ·  Cmd+P per un comando"],
     }
 }
 
@@ -1668,7 +1666,7 @@ pub fn msg_search_none(lang: Lang, query: &str, files: usize) -> String {
 // ---- Replacing across the project ------------------------------------------------------------
 //
 // The same box as the search above, with a second field, and therefore the same family of
-// refusals as the rename: this is the only thing in CleeCode that writes files nobody has open.
+// refusals as the rename: this is the only thing in Qincode that writes files nobody has open.
 // Every sentence below says what was *not* done as well as why, because a sweep that stopped
 // halfway and said nothing would leave a project nobody can reason about.
 
@@ -1754,7 +1752,7 @@ pub fn msg_replace_preview_title(
 /// What happened, counted the way it will have to be taken back.
 ///
 /// The two halves are named separately because they are not the same promise. The buffers took
-/// one step of undo each and one Ctrl+Z puts any of them back. The files on disk have no undo at
+/// one step of undo each and one Cmd+Z puts any of them back. The files on disk have no undo at
 /// all — the preview was the consent, and saying "N rewritten on disk" out loud is the whole of
 /// the honesty available afterwards.
 pub fn msg_replace_applied(lang: Lang, edits: usize, buffers: usize, disk: usize) -> String {
@@ -1823,7 +1821,7 @@ pub fn msg_new_entry_prompt(lang: Lang, is_dir: bool) -> &'static str {
     }
 }
 
-/// How many matches Ctrl+A would change, said beside the preview of the first one. Silent at one
+/// How many matches Cmd+A would change, said beside the preview of the first one. Silent at one
 /// match, where the preview already shows the whole of what would happen.
 pub fn msg_replace_all_count(lang: Lang, count: usize) -> String {
     if count <= 1 {
@@ -1897,15 +1895,15 @@ pub fn msg_recovery_age(lang: Lang, seconds: u64) -> String {
 
 /// Said once a copy is back in a buffer. The second half is the whole point and is not decoration:
 /// nothing has been written to the file, so the work is exactly as unsaved as it was before the
-/// session ended, and Ctrl+Z is still holding what is on disk.
+/// session ended, and Cmd+Z is still holding what is on disk.
 pub fn msg_recovery_restored(lang: Lang, name: &str) -> String {
     match lang {
         Lang::En => {
-            format!("{name} restored, unsaved — Ctrl+S to keep it, Ctrl+Z for the file on disk")
+            format!("{name} restored, unsaved — Cmd+S to keep it, Cmd+Z for the file on disk")
         }
         Lang::It => {
             format!(
-                "{name} ripristinato, non salvato — Ctrl+S per tenerlo, Ctrl+Z per il file su disco"
+                "{name} ripristinato, non salvato — Cmd+S per tenerlo, Cmd+Z per il file su disco"
             )
         }
     }
@@ -2055,7 +2053,7 @@ pub fn msg_keys_no_config_dir(lang: Lang) -> String {
     }
 }
 
-/// The comment written above the `[keys]` table CleeCode seeds into settings.toml. Lines, not
+/// The comment written above the `[keys]` table Qincode seeds into settings.toml. Lines, not
 /// one string, because each has to come back out with a `#` in front of it and a hard-wrapped
 /// paragraph is the only way a comment block stays inside eighty columns in both languages.
 pub fn keys_section_header(lang: Lang) -> &'static [&'static str] {
@@ -2063,7 +2061,7 @@ pub fn keys_section_header(lang: Lang) -> &'static [&'static str] {
         Lang::En => &[
             "",
             "# Keyboard chords. Uncomment a line and change its chord to move that action; every",
-            "# action left commented out keeps the key CleeCode ships with. Modifiers are ctrl,",
+            "# action left commented out keeps the key Qincode ships with. Modifiers are ctrl,",
             "# shift and alt, joined to the key with +, and the key may be a letter, a digit,",
             "# F1 to F12, an arrow (left/right/up/down), enter, tab, esc or space.",
             "#",
@@ -2073,7 +2071,7 @@ pub fn keys_section_header(lang: Lang) -> &'static [&'static str] {
         Lang::It => &[
             "",
             "# Corde da tastiera. Togli il commento a una riga e cambiale la corda per spostare",
-            "# quell'azione; ogni azione lasciata commentata tiene il tasto con cui CleeCode",
+            "# quell'azione; ogni azione lasciata commentata tiene il tasto con cui Qincode",
             "# arriva. I modificatori sono ctrl, shift e alt, uniti al tasto con +, e il tasto",
             "# può essere una lettera, una cifra, da F1 a F12, una freccia (left/right/up/down),",
             "# enter, tab, esc o space.",
@@ -2512,7 +2510,7 @@ pub fn msg_drawer_tab_ended(lang: Lang, agent: &str) -> String {
     }
 }
 
-/// Said when `clee -w NAME` is typed with one of the four retired agent names — `claude` and its
+/// Said when `qincode -w NAME` is typed with one of the four retired agent names — `claude` and its
 /// three siblings, which opened a preset before 0.16 and open nothing now. A hard cut, not a
 /// phase-out: there was no deprecation release for these to have lived through, so the first and
 /// only word about it is this one, at the moment someone reaches for the command that used to
@@ -2539,7 +2537,7 @@ pub fn msg_drawer_start_error(lang: Lang, agent: &str, error: &str) -> String {
 // none of them is longer than a line — the status bar has exactly one.
 
 /// One line from the agent itself. Marked as coming from it and not from the editor, because
-/// everything else in this bar is CleeCode speaking and the difference matters: what follows is
+/// everything else in this bar is Qincode speaking and the difference matters: what follows is
 /// text a language model wrote.
 pub fn msg_agent_says(lang: Lang, text: &str) -> String {
     match lang {
@@ -2572,7 +2570,7 @@ pub fn msg_agent_previewed(lang: Lang, path: &str) -> String {
 /// none" are not the same question, and it prints its three keys for the reason [`yes_key`] gives:
 /// a prompt whose letters are not in its text is a prompt that looks broken while working exactly
 /// as written. `A` is the one that is neither yes nor no — it says yes to everything the agent
-/// asks for the rest of this session, and stops when CleeCode does.
+/// asks for the rest of this session, and stops when Qincode does.
 pub fn msg_agent_edit_confirm(lang: Lang, path: &str, added: usize, removed: usize) -> String {
     let yes = yes_key(lang).to_ascii_uppercase();
     match lang {
@@ -2592,8 +2590,8 @@ pub fn msg_agent_edit_confirm(lang: Lang, path: &str, added: usize, removed: usi
 /// and nothing but them saving will settle it.
 pub fn msg_agent_edited(lang: Lang, path: &str, line: usize) -> String {
     match lang {
-        Lang::En => format!("agent edited {path}:{line} — not saved, Ctrl+Z undoes it"),
-        Lang::It => format!("l'agente ha modificato {path}:{line} — non salvato, Ctrl+Z annulla"),
+        Lang::En => format!("agent edited {path}:{line} — not saved, Cmd+Z undoes it"),
+        Lang::It => format!("l'agente ha modificato {path}:{line} — non salvato, Cmd+Z annulla"),
     }
 }
 
@@ -2958,8 +2956,8 @@ pub fn msg_format_already(lang: Lang) -> &'static str {
 /// What was done, in the server's own count of edits, and the promise that it is one step.
 pub fn msg_format_applied(lang: Lang, edits: usize) -> String {
     match lang {
-        Lang::En => format!("Formatted: {edits} change(s), one Ctrl+Z takes them all back"),
-        Lang::It => format!("Formattato: {edits} modifiche, un Ctrl+Z le rimette tutte a posto"),
+        Lang::En => format!("Formatted: {edits} change(s), one Cmd+Z takes them all back"),
+        Lang::It => format!("Formattato: {edits} modifiche, un Cmd+Z le rimette tutte a posto"),
     }
 }
 
@@ -3058,8 +3056,8 @@ pub fn msg_code_action_no_changes(lang: Lang) -> &'static str {
 /// What was done, named the way the server named it, and the promise that it is one step.
 pub fn msg_code_action_applied(lang: Lang, title: &str, edits: usize) -> String {
     match lang {
-        Lang::En => format!("{title}: {edits} change(s), one Ctrl+Z takes them all back"),
-        Lang::It => format!("{title}: {edits} modifiche, un Ctrl+Z le rimette tutte a posto"),
+        Lang::En => format!("{title}: {edits} change(s), one Cmd+Z takes them all back"),
+        Lang::It => format!("{title}: {edits} modifiche, un Cmd+Z le rimette tutte a posto"),
     }
 }
 
@@ -3384,8 +3382,8 @@ pub fn msg_update_checking(lang: Lang) -> &'static str {
 /// was asked a question and owes an answer.
 pub fn msg_update_up_to_date(lang: Lang, version: &str) -> String {
     match lang {
-        Lang::En => format!("CleeCode {version} is the latest release"),
-        Lang::It => format!("CleeCode {version} è l'ultima versione"),
+        Lang::En => format!("Qincode {version} is the latest release"),
+        Lang::It => format!("Qincode {version} è l'ultima versione"),
     }
 }
 
@@ -3545,10 +3543,10 @@ pub fn msg_rename_failed(lang: Lang, name: &str, err: &str) -> String {
 /// right; without one, the site is the answer.
 pub fn msg_update_available(lang: Lang, version: &str, command: Option<&str>) -> String {
     match (lang, command) {
-        (Lang::En, Some(cmd)) => format!("CleeCode {version} is out — {cmd}"),
-        (Lang::It, Some(cmd)) => format!("È uscita CleeCode {version} — {cmd}"),
-        (Lang::En, None) => format!("CleeCode {version} is out — cleecode.marunja.com"),
-        (Lang::It, None) => format!("È uscita CleeCode {version} — cleecode.marunja.com"),
+        (Lang::En, Some(cmd)) => format!("Qincode {version} is out — {cmd}"),
+        (Lang::It, Some(cmd)) => format!("È uscita Qincode {version} — {cmd}"),
+        (Lang::En, None) => format!("Qincode {version} is out — github.com/qintmb/qincode"),
+        (Lang::It, None) => format!("È uscita Qincode {version} — github.com/qintmb/qincode"),
     }
 }
 
@@ -3556,10 +3554,10 @@ pub fn msg_update_available(lang: Lang, version: &str, command: Option<&str>) ->
 pub fn msg_update_question(lang: Lang, version: &str, command: &str) -> String {
     match lang {
         Lang::En => {
-            format!("CleeCode {version} is out. Update in the background with `{command}`?")
+            format!("Qincode {version} is out. Update in the background with `{command}`?")
         }
         Lang::It => {
-            format!("È uscita CleeCode {version}. Aggiornare in background con `{command}`?")
+            format!("È uscita Qincode {version}. Aggiornare in background con `{command}`?")
         }
     }
 }
@@ -3646,10 +3644,10 @@ pub fn msg_font_done(lang: Lang, ghostty_updated: bool) -> &'static str {
 pub fn msg_font_failed(lang: Lang, error: &str) -> String {
     match lang {
         Lang::En => {
-            format!("Font install failed ({error}) — try `clee --install-font` from a shell")
+            format!("Font install failed ({error}) — try `qincode --install-font` from a shell")
         }
         Lang::It => format!(
-            "Installazione del font fallita ({error}) — prova `clee --install-font` da una shell"
+            "Installazione del font fallita ({error}) — prova `qincode --install-font` da una shell"
         ),
     }
 }
@@ -3657,8 +3655,8 @@ pub fn msg_font_failed(lang: Lang, error: &str) -> String {
 /// A declined offer names the road back, once: the question never returns on its own.
 pub fn msg_font_declined(lang: Lang) -> &'static str {
     match lang {
-        Lang::En => "All right — `clee --install-font` whenever you want it",
-        Lang::It => "Va bene — `clee --install-font` quando lo vorrai",
+        Lang::En => "All right — `qincode --install-font` whenever you want it",
+        Lang::It => "Va bene — `qincode --install-font` quando lo vorrai",
     }
 }
 
@@ -3724,7 +3722,7 @@ pub fn msg_delete_cancelled(lang: Lang) -> String {
 /// Shown when something panicked and was contained rather than allowed to close the editor.
 /// It names the log deliberately: the status line is one transient line, and a bug worth
 /// reporting deserves somewhere to read the details back from.
-/// `clee -w` was given a name that is not on disk. Deliberately not a fallback to something
+/// `qincode -w` was given a name that is not on disk. Deliberately not a fallback to something
 /// else: opening a different workspace than the one asked for is worse than opening none.
 /// Someone tried to save over the built-in workspace. It is not a file, and the point of it is
 /// to be the one layout that is always there to go back to — so it says no, with the reason.
@@ -3894,8 +3892,8 @@ pub fn msg_workspace_readonly(lang: Lang, name: &str) -> String {
 
 pub fn msg_workspace_unknown(lang: Lang, name: &str) -> String {
     match lang {
-        Lang::En => format!("No workspace called \"{name}\" — `clee -w` lists the saved ones"),
-        Lang::It => format!("Nessun workspace \"{name}\" — `clee -w` elenca quelli salvati"),
+        Lang::En => format!("No workspace called \"{name}\" — `qincode -w` lists the saved ones"),
+        Lang::It => format!("Nessun workspace \"{name}\" — `qincode -w` elenca quelli salvati"),
     }
 }
 
@@ -4050,11 +4048,11 @@ pub fn msg_markdown_preview(lang: Lang, as_document: bool, by_choice: bool) -> S
 pub fn msg_drop_not_here(lang: Lang, over_ssh: bool) -> String {
     match (lang, over_ssh) {
         (Lang::En, true) => {
-            "Those files are on the machine you connected from; CleeCode is running here, and cannot reach them"
+            "Those files are on the machine you connected from; Qincode is running here, and cannot reach them"
                 .to_string()
         }
         (Lang::It, true) => {
-            "Quei file sono sulla macchina da cui ti sei collegato; CleeCode gira qui e non può raggiungerli"
+            "Quei file sono sulla macchina da cui ti sei collegato; Qincode gira qui e non può raggiungerli"
                 .to_string()
         }
         (Lang::En, false) => "Nothing to copy: those paths do not exist on this machine".to_string(),
@@ -4237,10 +4235,10 @@ pub fn msg_save_as_exists(lang: Lang, path: &str) -> String {
 pub fn msg_saved_all_unnamed(lang: Lang, saved: usize, unnamed: usize) -> String {
     match lang {
         Lang::En => {
-            format!("Saved {saved} file(s); {unnamed} still need a name (Ctrl+S to name one)")
+            format!("Saved {saved} file(s); {unnamed} still need a name (Cmd+S to name one)")
         }
         Lang::It => {
-            format!("Salvati {saved} file; {unnamed} senza nome (Ctrl+S per dargliene uno)")
+            format!("Salvati {saved} file; {unnamed} senza nome (Cmd+S per dargliene uno)")
         }
     }
 }
@@ -4327,7 +4325,7 @@ pub fn msg_workspace_saved(lang: Lang, name: &str, terminals: usize) -> String {
     }
 }
 
-/// Said when a workspace of the user's own has the same name as one CleeCode ships. Theirs is
+/// Said when a workspace of the user's own has the same name as one Qincode ships. Theirs is
 /// what opened — a saved workspace cannot be had again and a built-in can — and the sentence
 /// exists so that fact is on screen rather than being a preset that mysteriously does nothing.
 pub fn msg_workspace_shadows(lang: Lang, built_in: &str) -> String {
@@ -4464,7 +4462,7 @@ mod tests {
                 msg_debugger_no_session(lang),
                 msg_debugger_not_stopped(lang),
                 msg_debugger_already_running(lang),
-                msg_debugger_no_debuggee(lang, "target/debug/clee"),
+                msg_debugger_no_debuggee(lang, "target/debug/qincode"),
             ];
             for (i, one) in said.iter().enumerate() {
                 assert!(!one.is_empty(), "{lang:?}: a refusal that says nothing");
@@ -4473,7 +4471,7 @@ mod tests {
                 }
             }
             assert!(
-                said[3].contains("target/debug/clee"),
+                said[3].contains("target/debug/qincode"),
                 "{lang:?}: the guess that failed has to be named, or nobody can correct it"
             );
         }

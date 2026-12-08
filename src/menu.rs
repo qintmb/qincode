@@ -403,9 +403,9 @@ fn group(label_key: Key, action: MenuAction, shortcut: Option<&'static str>) -> 
 pub fn menu_defs() -> Vec<MenuDef> {
     vec![
         MenuDef {
-            title_key: Key::MenuCleeCode,
+            title_key: Key::MenuQincode,
             items: vec![
-                item(Key::ItemCommandPalette, MenuAction::CommandPalette, Some("Ctrl+P")),
+                item(Key::ItemCommandPalette, MenuAction::CommandPalette, Some("Cmd+P")),
                 item(Key::ItemOpenSettings, MenuAction::OpenSettings, Some("Ctrl+Shift+O")),
                 // Beside the settings panel because it is the other half of the same file, and
                 // without a chord of its own on purpose: this is the entry you use once, to
@@ -422,13 +422,13 @@ pub fn menu_defs() -> Vec<MenuDef> {
         MenuDef {
             title_key: Key::MenuFile,
             items: vec![
-                item(Key::ItemOpenFilePicker, MenuAction::OpenFilePicker, Some("Ctrl+O")),
+                item(Key::ItemOpenFilePicker, MenuAction::OpenFilePicker, Some("Cmd+O")),
                 item(Key::ItemNewFile, MenuAction::NewFile, Some("n")),
                 item(Key::ItemNewFolder, MenuAction::NewFolder, Some("N")),
                 // Act on the file tree's selection, hence the tree-scoped key hints.
                 item(Key::ItemRename, MenuAction::Rename, Some("e")),
                 item(Key::ItemDelete, MenuAction::Delete, Some("Del")),
-                group(Key::ItemSave, MenuAction::Save, Some("Ctrl+S")),
+                group(Key::ItemSave, MenuAction::Save, Some("Cmd+S")),
                 item(Key::ItemSaveAs, MenuAction::SaveAs, None),
                 item(Key::ItemSaveAll, MenuAction::SaveAll, Some("Ctrl+Shift+S")),
                 group(Key::ItemCloseFile, MenuAction::CloseFile, Some("Ctrl+W")),
@@ -439,12 +439,12 @@ pub fn menu_defs() -> Vec<MenuDef> {
         MenuDef {
             title_key: Key::MenuEdit,
             items: vec![
-                item(Key::ItemUndo, MenuAction::Undo, Some("Ctrl+Z")),
-                item(Key::ItemRedo, MenuAction::Redo, Some("Ctrl+Y")),
-                group(Key::ItemCopy, MenuAction::Copy, Some("Ctrl+C")),
-                item(Key::ItemCut, MenuAction::Cut, Some("Ctrl+X")),
-                item(Key::ItemPaste, MenuAction::Paste, Some("Ctrl+V")),
-                item(Key::ItemSelectAll, MenuAction::SelectAll, Some("Ctrl+A")),
+                item(Key::ItemUndo, MenuAction::Undo, Some("Cmd+Z")),
+                item(Key::ItemRedo, MenuAction::Redo, Some("Cmd+Y")),
+                group(Key::ItemCopy, MenuAction::Copy, Some("Cmd+C")),
+                item(Key::ItemCut, MenuAction::Cut, Some("Cmd+X")),
+                item(Key::ItemPaste, MenuAction::Paste, Some("Cmd+V")),
+                item(Key::ItemSelectAll, MenuAction::SelectAll, Some("Cmd+A")),
                 // Beside Select all, because from where the reader is sitting these are the three
                 // ways of selecting something without dragging — and the language server behind
                 // two of them is an implementation detail, not a place to file them under.
@@ -485,7 +485,7 @@ pub fn menu_defs() -> Vec<MenuDef> {
                 // The second one that writes, and beside the first because that is the pair: one
                 // asks the server about a name and one asks it about the file, and both come
                 // back as edits. It has no preview where the rename does — a format is the one
-                // buffer you are looking at, and one Ctrl+Z is the whole of taking it back.
+                // buffer you are looking at, and one Cmd+Z is the whole of taking it back.
                 //
                 // Not in the Format menu, whose name promises it. That menu is Markdown styling —
                 // bold, a heading, a fence — which is text this editor writes on its own account
@@ -511,7 +511,7 @@ pub fn menu_defs() -> Vec<MenuDef> {
                 // nobody reaches for mid-keystroke — it is looked at after a build, not while
                 // typing a name.
                 item(Key::ItemShowDiagnostics, MenuAction::ShowDiagnostics, None),
-                group(Key::ItemToggleComment, MenuAction::ToggleComment, Some("Ctrl+K")),
+                group(Key::ItemToggleComment, MenuAction::ToggleComment, Some("Cmd+K")),
                 item(Key::ItemDuplicateLine, MenuAction::DuplicateLine, Some("Alt+Shift+↓")),
                 item(Key::ItemMoveLineUp, MenuAction::MoveLineUp, Some("Alt+↑")),
                 item(Key::ItemMoveLineDown, MenuAction::MoveLineDown, Some("Alt+↓")),
@@ -560,7 +560,7 @@ pub fn menu_defs() -> Vec<MenuDef> {
                 // Under the row that shows the column it lives in, because that is the order the
                 // question is asked in: the sidebar first, and then what is in it.
                 item(Key::ItemToggleShellPane, MenuAction::ToggleShellPane, None),
-                item(Key::ItemToggleTerminal, MenuAction::ToggleTerminal, Some("Ctrl+J")),
+                item(Key::ItemToggleTerminal, MenuAction::ToggleTerminal, Some("Cmd+J")),
                 // No chord of its own, and not for want of looking: every Ctrl+Shift letter is
                 // spoken for. `Ctrl+Shift+A` summons the drawer when there is no agent anywhere
                 // to talk to, which covers opening it; putting it away is a decision, and a
@@ -573,10 +573,10 @@ pub fn menu_defs() -> Vec<MenuDef> {
                 // already in the drawer — this row is how it is found, and the only way to it
                 // when the keyboard is somewhere else.
                 item(Key::ItemNewAgentTab, MenuAction::NewAgentTab, None),
-                item(Key::ItemToggleMenuBar, MenuAction::ToggleMenuBar, Some("Ctrl+B")),
+                item(Key::ItemToggleMenuBar, MenuAction::ToggleMenuBar, Some("Cmd+B")),
                 // Reachable from the palette on purpose: Ctrl+Shift+B is the only key that
                 // opens the menus, and a terminal without disambiguated key reporting sends
-                // it as plain Ctrl+B — which hides the bar instead. Without this entry the
+                // it as plain Cmd+B — which hides the bar instead. Without this entry the
                 // menus would be mouse-only there.
                 item(Key::ItemOpenMenuBar, MenuAction::OpenMenuBar, Some("Ctrl+Shift+B")),
                 group(Key::ItemToggleHiddenFiles, MenuAction::ToggleHiddenFiles, Some("H")),
@@ -614,7 +614,7 @@ pub fn menu_defs() -> Vec<MenuDef> {
                 item(Key::ItemLayoutTriple, MenuAction::LayoutTriple, None),
                 group(Key::ItemToggleTerminalSide, MenuAction::ToggleTerminalSide, None),
                 item(Key::ItemToggleResizeMode, MenuAction::ToggleResizeMode, Some("Ctrl+Shift+U")),
-                item(Key::ItemToggleSplitView, MenuAction::ToggleSplitView, Some("Ctrl+L")),
+                item(Key::ItemToggleSplitView, MenuAction::ToggleSplitView, Some("Cmd+L")),
             ],
         },
         MenuDef {
@@ -627,7 +627,7 @@ pub fn menu_defs() -> Vec<MenuDef> {
                 // you are handing it to something that will act on it. The chord was the only way
                 // to it, and a feature reachable only by a chord you were told about once is a
                 // feature most people never learn they have — the palette is built from these
-                // entries, so this row is also the row Ctrl+P finds.
+                // entries, so this row is also the row Cmd+P finds.
                 item(Key::ItemSendToAgent, MenuAction::SendToAgent, Some("Ctrl+Shift+A")),
                 // Both belong to a running session rather than to a file, which is why they sit
                 // below the separator: they were reachable only from the keyboard before, and a
@@ -639,7 +639,7 @@ pub fn menu_defs() -> Vec<MenuDef> {
                 ),
                 item(Key::ItemInspectVariable, MenuAction::InspectVariable, Some("Ctrl+Shift+I")),
                 // Where the next session's plots go. Here rather than in View because it is not
-                // about how CleeCode looks: it changes what the interpreter is told to do.
+                // about how Qincode looks: it changes what the interpreter is told to do.
                 item(Key::ItemPlotsInTabs, MenuAction::TogglePlotsInTabs, None),
                 group(Key::ItemRunTarget, MenuAction::RunTarget, None),
             ],
@@ -869,7 +869,7 @@ fn context_items(target: ContextTarget, versioned: bool) -> Vec<MenuItemDef> {
     match target {
         ContextTarget::Sidebar => {
             let mut items = vec![
-                // First, and not among the git rows below: a PDF or a .md that CleeCode can only
+                // First, and not among the git rows below: a PDF or a .md that Qincode can only
                 // show is exactly what you right-click to send somewhere that can do more with
                 // it, and that is a different kind of errand from staging.
                 item(Key::ItemOpenOutside, MenuAction::OpenOutside, None),
@@ -924,11 +924,11 @@ fn context_items(target: ContextTarget, versioned: bool) -> Vec<MenuItemDef> {
             item(Key::ItemToggleShellPane, MenuAction::ToggleShellPane, None),
         ],
         ContextTarget::Editor => vec![
-            item(Key::ItemCut, MenuAction::Cut, Some("Ctrl+X")),
-            item(Key::ItemCopy, MenuAction::Copy, Some("Ctrl+C")),
-            item(Key::ItemPaste, MenuAction::Paste, Some("Ctrl+V")),
-            item(Key::ItemSelectAll, MenuAction::SelectAll, Some("Ctrl+A")),
-            group(Key::ItemToggleComment, MenuAction::ToggleComment, Some("Ctrl+K")),
+            item(Key::ItemCut, MenuAction::Cut, Some("Cmd+X")),
+            item(Key::ItemCopy, MenuAction::Copy, Some("Cmd+C")),
+            item(Key::ItemPaste, MenuAction::Paste, Some("Cmd+V")),
+            item(Key::ItemSelectAll, MenuAction::SelectAll, Some("Cmd+A")),
+            group(Key::ItemToggleComment, MenuAction::ToggleComment, Some("Cmd+K")),
             group(Key::ItemFind, MenuAction::Find, Some("Ctrl+F")),
             item(Key::ItemGotoLine, MenuAction::GotoLine, Some("Ctrl+G")),
             // The one language-server row that belongs on a right-click, because it is the one
@@ -938,8 +938,8 @@ fn context_items(target: ContextTarget, versioned: bool) -> Vec<MenuItemDef> {
             group(Key::ItemCodeActions, MenuAction::CodeActions, None),
         ],
         ContextTarget::Terminal => vec![
-            item(Key::ItemCopy, MenuAction::Copy, Some("Ctrl+C")),
-            item(Key::ItemPaste, MenuAction::Paste, Some("Ctrl+V")),
+            item(Key::ItemCopy, MenuAction::Copy, Some("Cmd+C")),
+            item(Key::ItemPaste, MenuAction::Paste, Some("Cmd+V")),
             group(Key::ItemNewTerminal, MenuAction::NewTerminal, Some("Ctrl+Shift+N")),
             item(Key::ItemNewTerminalTab, MenuAction::NewTerminalTab, Some("Ctrl+Shift+T")),
             item(Key::ItemRenameTerminal, MenuAction::RenameTerminal, Some("Ctrl+Shift+E")),
@@ -954,8 +954,8 @@ fn context_items(target: ContextTarget, versioned: bool) -> Vec<MenuItemDef> {
         // its agent and keeps that name. The chord hints are honest: with focus in the drawer,
         // Ctrl+Shift+T really does raise the agent picker rather than a shell tab.
         ContextTarget::Drawer => vec![
-            item(Key::ItemCopy, MenuAction::Copy, Some("Ctrl+C")),
-            item(Key::ItemPaste, MenuAction::Paste, Some("Ctrl+V")),
+            item(Key::ItemCopy, MenuAction::Copy, Some("Cmd+C")),
+            item(Key::ItemPaste, MenuAction::Paste, Some("Cmd+V")),
             group(Key::ItemNewAgentTab, MenuAction::NewAgentTab, Some("Ctrl+Shift+T")),
             // The panel's own close action behind an agent's wording: a row that said
             // "terminal" in this column would name the machinery, not the thing being closed.

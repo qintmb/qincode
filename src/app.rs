@@ -123,7 +123,7 @@ fn run_rows(
     let mut rows = Vec::new();
     // The session comes first, and only for a language that can hold one. It is the top of the
     // list because when there *is* a prompt open it is nearly always the answer: the point of
-    // `clee -w pylab` is that the session is where the work is, and a Run that started a fresh
+    // `qincode -w pylab` is that the session is where the work is, and a Run that started a fresh
     // interpreter every time threw away everything the last one held.
     if session.possible {
         rows.push(RunRow {
@@ -576,7 +576,7 @@ const AUTOSAVE_INTERVAL: std::time::Duration = std::time::Duration::from_secs(5)
 const RUN_SETTLE: std::time::Duration = std::time::Duration::from_millis(500);
 
 /// How long a finished run waits for its session to say anything at all before it is closed with
-/// whatever it has. What it protects against is an interpreter with no CleeCode hook in it, which
+/// whatever it has. What it protects against is an interpreter with no Qincode hook in it, which
 /// writes no snapshot ever: without a limit that run would be watched until the editor is closed.
 /// Longer than the second or two a hook takes to print its figures, since expiring here is
 /// forgetting them.
@@ -805,7 +805,7 @@ pub struct App {
     /// The word-completion popup, when it is up. The one overlay in this list that does not take
     /// the keyboard: it claims five keys and lets every other one through to the editor.
     pub completion: Option<crate::complete::Popup>,
-    /// The terminal's width when CleeCode started. Stands in for the window width before the
+    /// The terminal's width when Qincode started. Stands in for the window width before the
     /// first frame has been drawn, which is when a workspace named on the command line is
     /// applied — and a preset that shaped itself for a zero-width window would be no preset.
     startup_cols: u16,
@@ -1082,7 +1082,7 @@ pub struct App {
     /// action it had just taken, with nothing on screen to say so. The answer carries the number
     /// it was asked under and anything but the latest is dropped.
     git_asked: u64,
-    /// The bridge to `clee --mcp`: the session directory this editor publishes into, and reads
+    /// The bridge to `qincode --mcp`: the session directory this editor publishes into, and reads
     /// requests back out of. `None` on a machine with nowhere to put it, which costs the MCP
     /// server and nothing else.
     mcp: Option<crate::mcp::Session>,
@@ -1235,7 +1235,7 @@ impl GitPanel {
     }
 
     /// The absolute path of the row the cursor is on. Absolute because git's own paths here are
-    /// relative to the top of the working tree, and the panel is running wherever CleeCode was
+    /// relative to the top of the working tree, and the panel is running wherever Qincode was
     /// opened — which is not always the same place.
     pub fn selected_path(&self) -> Option<PathBuf> {
         let change = self.selected_change()?;
@@ -1901,7 +1901,7 @@ fn empty_state_focus(show_sidebar: bool, show_terminal: bool) -> Focus {
 /// The [`App::replace_all`] pattern, and for the same reason. A rename is one action and so is a
 /// format, so each has to be one step to undo — replacing every site on its own would put a whole
 /// copy of the file on the undo stack per site, and taking back a forty-site rename would mean
-/// forty Ctrl+Z, a reformatted file rather more than that. So the run from the first edit to the
+/// forty Cmd+Z, a reformatted file rather more than that. So the run from the first edit to the
 /// last is rebuilt here, replacements where the edits were and the text between them carried over
 /// verbatim, and written back in a single edit.
 ///
@@ -1975,7 +1975,7 @@ enum FormatRefusal {
 /// the end of a line clamp to the end of that line rather than reaching into the next one.
 ///
 /// Every `Err` refuses the whole format. Half a laid-out file is worse than an unlaid one: it is
-/// a file nobody wrote, in a buffer whose next Ctrl+Z takes back something the reader never saw
+/// a file nobody wrote, in a buffer whose next Cmd+Z takes back something the reader never saw
 /// arrive.
 fn format_spans(
     rope: &ropey::Rope,
@@ -3587,7 +3587,7 @@ fn debuggee_for(root: &Path, remembered: Option<&Path>) -> PathBuf {
         // the line tables every breakpoint here is expressed in.
         //
         // And the platform's executable suffix on the end of the name, which is `.exe` on Windows
-        // and the empty string everywhere else. Cargo writes `clee.exe` into `target\debug`, so
+        // and the empty string everywhere else. Cargo writes `qincode.exe` into `target\debug`, so
         // the bare package name there points at a file that does not exist — and `debug_start`
         // checks exactly that before it launches anything. Without the suffix, *Debug ▸ Start* on
         // Windows answers every correctly built Rust project with the sentence reserved for a
@@ -3772,8 +3772,8 @@ fn resolve_save_as_path(
 /// selecting up to the border instead of being dropped.
 /// Whether `key` carries a character the user meant to *type*, as opposed to a chord.
 ///
-/// crossterm reports Ctrl+A as `Char('a')` with CONTROL set, so a box that matches on the code
-/// alone puts an `a` in the field every time a chord is pressed over it — Ctrl+V being the one
+/// crossterm reports Cmd+A as `Char('a')` with SUPER set, so a box that matches on the code
+/// alone puts an `a` in the field every time a chord is pressed over it — Cmd+V being the one
 /// that hurts, because the letter lands where the paste was supposed to and nothing says so.
 /// Alt and the Command key are refused on the same grounds: none of these boxes gives an Alt
 /// chord a meaning, so any of them arriving here is a shortcut aimed at something else.
@@ -3885,6 +3885,52 @@ fn cell_at(inner: Rect, col: u16, row: u16) -> Option<(u16, u16)> {
     }
     let clamp = |v: u16, min: u16, len: u16| v.clamp(min, min + len - 1) - min;
     Some((clamp(row, inner.y, inner.height), clamp(col, inner.x, inner.width)))
+}
+
+/// The editor's plain chords, and the one key they all share.
+///
+/// They are on the Command key, the way a Mac reader expects them, and on nothing else: a chord
+/// that also answered to `Ctrl` would be two ways into one action, and the one that is not the
+/// one the reader reaches for is the one they will press inside a terminal, where it belongs to
+/// the program running there.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum PlainChord {
+    Save,
+    Close,
+    Copy,
+    Cut,
+    Paste,
+    SelectAll,
+    Undo,
+    Redo,
+    Comment,
+}
+
+/// Which plain chord a key press is, if any.
+///
+/// The whole of the layer is here, in one place, because "Cmd+C copies and Ctrl+C does not" is a
+/// promise about every chord at once rather than about one arm of a match — and a promise like
+/// that is worth a test.
+fn plain_chord(key: KeyEvent) -> Option<PlainChord> {
+    if !key.modifiers.contains(KeyModifiers::SUPER) {
+        return None;
+    }
+    let shift = key.modifiers.contains(KeyModifiers::SHIFT);
+    match key.code {
+        KeyCode::Char('s') => Some(PlainChord::Save),
+        KeyCode::Char('d') => Some(PlainChord::Close),
+        KeyCode::Char('c') => Some(PlainChord::Copy),
+        KeyCode::Char('x') => Some(PlainChord::Cut),
+        KeyCode::Char('v') => Some(PlainChord::Paste),
+        KeyCode::Char('a') => Some(PlainChord::SelectAll),
+        // Shift is what tells undo from redo on `z`, the way it does in every other editor.
+        KeyCode::Char('z') | KeyCode::Char('Z') if shift => Some(PlainChord::Redo),
+        KeyCode::Char('z') => Some(PlainChord::Undo),
+        KeyCode::Char('y') => Some(PlainChord::Redo),
+        // `/` is Shift+7 on an Italian layout, so the comment chord cannot be built on it alone.
+        KeyCode::Char('k') | KeyCode::Char('/') => Some(PlainChord::Comment),
+        _ => None,
+    }
 }
 
 impl App {
@@ -4242,7 +4288,7 @@ impl App {
                         i18n::msg_update_done(lang, &version)
                     } else {
                         let cmd = crate::update::upgrade_command_line(method)
-                            .unwrap_or_else(|| "cleecode.marunja.com".to_string());
+                            .unwrap_or_else(|| "github.com/qintmb/qincode".to_string());
                         i18n::msg_update_failed(lang, &cmd)
                     };
                 }
@@ -4824,7 +4870,7 @@ impl App {
             root: self.root.clone(),
             cols: if self.last_full.width > 0 { self.last_full.width } else { self.startup_cols },
             python: self.apply_venv("python3"),
-            // `current_exe` rather than the word "clee": the preset must open *this* CleeCode's
+            // `current_exe` rather than the word "qincode": the preset must open *this* Qincode's
             // viewer, not whichever one is on the PATH — which during development is usually an
             // older one installed by Homebrew.
             workspace_view: std::env::current_exe().ok().map(|exe| {
@@ -4843,7 +4889,7 @@ impl App {
     /// focused there, the left/only pane's otherwise.
     /// Both panes are clamped, not just the right one. `editor()` is indexed on every frame and
     /// every keystroke, so an index that has fallen behind the tab list is not a wrong buffer —
-    /// it is a panic in the hottest path in the program, which used to close CleeCode outright.
+    /// it is a panic in the hottest path in the program, which used to close Qincode outright.
     /// Showing the last tab is a far better answer than that.
     fn active_editor_index(&self) -> usize {
         let last = self.editors.len().saturating_sub(1);
@@ -5039,7 +5085,7 @@ impl App {
     /// Copies every changed unsaved buffer into the recovery directory, a few seconds at a time.
     ///
     /// What this is for, stated exactly, because a safety net believed to be finer than it is is
-    /// worse than none. The panic shield in `main.rs` already means a bug inside CleeCode costs a
+    /// worse than none. The panic shield in `main.rs` already means a bug inside Qincode costs a
     /// status line and not the session — the loop carries on, the buffers are untouched, and
     /// nothing here is what saves you from that. This covers the endings the shield cannot see:
     /// `SIGKILL`, a stack overflow (which aborts without unwinding, so `catch_unwind` never
@@ -5113,7 +5159,7 @@ impl App {
     ///
     /// Called once at startup by `run`, after whichever route put the tabs on screen. Nothing
     /// happens in the ordinary case — the directory is empty, or holds only copies belonging to
-    /// other projects and to CleeCodes that are still running.
+    /// other projects and to Qincodes that are still running.
     pub fn offer_recovery(&mut self) {
         if !self.settings.autosave_recovery {
             return;
@@ -5164,11 +5210,11 @@ impl App {
 
     /// Puts one copy back into a buffer, and takes the copy off disk.
     ///
-    /// The buffer is left **dirty**, and that is the point rather than an oversight. CleeCode
+    /// The buffer is left **dirty**, and that is the point rather than an oversight. Qincode
     /// never decided to stop; deciding on the user's behalf that this text is now the file would
     /// be making a second decision they did not make either. So the text is put back where they
     /// left it and the choice of what to do with it is theirs — including throwing it away, which
-    /// is why the whole replacement goes in as a *single* undo step: one Ctrl+Z and the buffer is
+    /// is why the whole replacement goes in as a *single* undo step: one Cmd+Z and the buffer is
     /// the file that is on disk, exactly.
     ///
     /// The copy is removed either way. Its content is in the buffer now, and if it is still
@@ -5580,7 +5626,7 @@ impl App {
     }
 
     fn handle_search_key(&mut self, key: KeyEvent) {
-        let ctrl = key.modifiers.contains(KeyModifiers::CONTROL);
+        let cmd = key.modifiers.contains(KeyModifiers::SUPER);
         match key.code {
             KeyCode::Esc => self.close_search_box(),
             KeyCode::Enter => self.start_project_search(),
@@ -5593,8 +5639,8 @@ impl App {
             // The same two switches as the Find box, by the same two keys: one idea, one pair
             // of keys, wherever a query is typed. They belong to the query whichever field is
             // being typed into — there is one search here, not one per field.
-            KeyCode::Char('u') if ctrl => self.search_case_sensitive = !self.search_case_sensitive,
-            KeyCode::Char('n') if ctrl => self.search_regex = !self.search_regex,
+            KeyCode::Char('u') if cmd => self.search_case_sensitive = !self.search_case_sensitive,
+            KeyCode::Char('n') if cmd => self.search_regex = !self.search_regex,
             KeyCode::Backspace => pop_grapheme(self.search_field_mut()),
             KeyCode::Char(c) if is_a_typed_character(key) => self.search_field_mut().push(c),
             _ => {}
@@ -5869,7 +5915,7 @@ impl App {
         // And the buffers, which cannot. One `replace_char_range` per file, which is one
         // checkpoint and therefore one step of undo — the same shape as Replace All and as the
         // rename, and for the same reason: a sweep is one action, so taking it back in a given
-        // file is one Ctrl+Z and not one per occurrence. A dirty buffer is fine; the edit goes
+        // file is one Cmd+Z and not one per occurrence. A dirty buffer is fine; the edit goes
         // through the rope like any other.
         for file in &sweep.files {
             if !matches!(file.target, SweepTarget::OpenBuffer { .. }) {
@@ -7063,7 +7109,7 @@ impl App {
     /// changed underneath it.
     ///
     /// A figure arrives as a picture because a live Qt window cannot be reparented into a
-    /// terminal — but a raster hand-off can, and CleeCode already draws PNGs. The interpreter is
+    /// terminal — but a raster hand-off can, and Qincode already draws PNGs. The interpreter is
     /// told not to open a window at all, so nothing appears behind the terminal.
     ///
     /// The tab is opened but **not focused**: `plot` in the middle of a script should not take
@@ -7084,7 +7130,7 @@ impl App {
         //
         // The snapshot is written when the interpreter is between commands: Octave's hook runs
         // from `add_input_event_hook`, which fires while it waits for input, and a loop never
-        // waits. `cleecode_frame` exists for exactly that case and it reprints the figures — it
+        // waits. `qincode_frame` exists for exactly that case and it reprints the figures — it
         // does not, and should not, rebuild the whole snapshot, which means walking every
         // variable in the session sixty times a second. Gated on the snapshot, an animation in
         // Octave therefore moved only when the loop happened to let the hook in, which is what
@@ -7773,7 +7819,7 @@ impl App {
                 return crate::mcp::Reply {
                     id,
                     ok: false,
-                    message: format!("CleeCode could not start a shell: {e}"),
+                    message: format!("Qincode could not start a shell: {e}"),
                 };
             }
         };
@@ -8114,7 +8160,7 @@ impl App {
     ///
     /// One [`Editor::replace_char_range`], so it is one step of undo — the same discipline the
     /// rename and the project sweep follow, and the reason a change somebody regrets agreeing to
-    /// costs them one Ctrl+Z rather than a hunt through the file. The buffer is left *modified*
+    /// costs them one Cmd+Z rather than a hunt through the file. The buffer is left *modified*
     /// and unsaved on purpose: saving is the user's, and an agent that could write to disk through
     /// this door would have made the consent question meaningless.
     fn apply_agent_edit(&mut self, edit: &PendingAgentEdit) -> crate::mcp::Reply {
@@ -8218,7 +8264,7 @@ impl App {
                     self.lsp.insert(program, client);
                 }
                 // Said once, in the status bar, and then remembered rather than retried. Not
-                // having the server installed is the normal case, and CleeCode has to be exactly
+                // having the server installed is the normal case, and Qincode has to be exactly
                 // as useful there as it was before any of this existed. Remembered *per program*,
                 // so a machine with gopls and without clangd still gets Go.
                 Err(detail) => {
@@ -9166,7 +9212,7 @@ impl App {
             }
         }
         // Enter counts as yes here, unlike the delete confirmation, and the difference is that
-        // this one can be taken back: one Ctrl+Z per buffer puts every one of these edits away
+        // this one can be taken back: one Cmd+Z per buffer puts every one of these edits away
         // again. The letter is the localized one, so the key that means yes is the key the footer
         // prints. Everything else is no — including Esc, which is how it is spelled.
         match key.code {
@@ -9192,7 +9238,7 @@ impl App {
     ///
     /// One [`Editor::replace_char_range`] per file, which is one checkpoint and therefore one step
     /// of undo — the same shape as Replace All, and for the same reason: a rename is one action,
-    /// so taking it back has to be one Ctrl+Z and not one per occurrence. The run from the first
+    /// so taking it back has to be one Cmd+Z and not one per occurrence. The run from the first
     /// edit to the last is rebuilt in memory — replacements where the edits were, the text
     /// between them carried over verbatim — and written back in a single edit.
     fn apply_rename_preview(&mut self) {
@@ -9294,7 +9340,7 @@ impl App {
     // lands. A diff of a whole file would be longer than the file, shown in a box smaller than the
     // editor behind it, and answered yes every single time. What makes it safe is not a question
     // asked beforehand but the thing the roadmap asked for: *un edit unico*, one step of undo, so
-    // a format nobody liked is one Ctrl+Z away from never having happened.
+    // a format nobody liked is one Cmd+Z away from never having happened.
 
     /// Asks the server how the current file should be laid out.
     ///
@@ -9441,7 +9487,7 @@ impl App {
     // * everything inside one open buffer goes down the format's road — converted with
     //   `format_spans`, which is the general one, because an action's spans cross lines as a
     //   matter of course (a `use` line inserted at the top, a block replaced by a guarded return)
-    //   and applied as a single edit that one Ctrl+Z takes back;
+    //   and applied as a single edit that one Cmd+Z takes back;
     // * anything wider goes down the rename's — the preview, the revision check, and every one of
     //   the rename's refusals, including the honest one for a file the server names that no tab
     //   holds. Not a second policy: the same policy, asked the same question.
@@ -10505,7 +10551,7 @@ impl App {
             Some(GitPrompt::Text { kind, typed }) => match key.code {
                 KeyCode::Esc => panel.prompt = None,
                 KeyCode::Backspace => pop_grapheme(typed),
-                // The modifiers are checked, and that is not pedantry: without it `Ctrl+V` puts a
+                // The modifiers are checked, and that is not pedantry: without it `Cmd+V` puts a
                 // `v` in the commit message, which is what a person pressing it least wants and
                 // has no way to tell has happened until the commit is made.
                 KeyCode::Char(c) if is_a_typed_character(key) => typed.push(c),
@@ -10971,7 +11017,7 @@ impl App {
     /// Any of them can stop to ask for a passphrase, a two-factor code or a host key, and a
     /// modal box has nowhere to put such a question: run from here they would hang with it on a
     /// pipe nobody can see, which is exactly the failure the original decision was avoiding.
-    /// A terminal is the thing that can ask it, and CleeCode has real ones a keypress away.
+    /// A terminal is the thing that can ask it, and Qincode has real ones a keypress away.
     ///
     /// So the panel closes and the shell takes the focus. Watching git talk to a server is
     /// watching a terminal, and doing it from behind a box that covers the window is not
@@ -11997,7 +12043,7 @@ impl App {
         }
         // Replace All is one action, so it has to be one step to undo: replacing each match on
         // its own put a whole copy of the file on the undo stack per match, and taking back a
-        // thousand-match run meant a thousand Ctrl+Z.
+        // thousand-match run meant a thousand Cmd+Z.
         //
         // So the run from the first match to the last is rebuilt in memory — replacements where
         // the matches were, the text between them carried over verbatim — and written back in a
@@ -12026,7 +12072,7 @@ impl App {
     }
 
     fn handle_find_key(&mut self, key: KeyEvent) {
-        let ctrl = key.modifiers.contains(KeyModifiers::CONTROL);
+        let cmd = key.modifiers.contains(KeyModifiers::SUPER);
         match key.code {
             KeyCode::Esc => {
                 self.find = None;
@@ -12035,22 +12081,22 @@ impl App {
                 self.find_text = None;
                 self.editor_mut().clear_selection();
             }
-            KeyCode::Char('a') if ctrl => self.replace_all(),
-            KeyCode::Char('r') if ctrl => self.replace_current(),
+            KeyCode::Char('a') if cmd => self.replace_all(),
+            KeyCode::Char('r') if cmd => self.replace_current(),
             // The two readings of the query. Both recompute straight away, so the match count
             // answers before anything else is typed — which is how you find out what they do.
             //
             // U and N because they are what is left: every other letter is spoken for somewhere
-            // (Ctrl+D closes a tab, Ctrl+T is the terminal), and h/i/m are backspace, tab and
+            // (Cmd+D closes a tab, Ctrl+T is the terminal), and h/i/m are backspace, tab and
             // return by the time a terminal has finished with them. Both are printed in the box
             // for exactly that reason — they are not going to be guessed.
-            KeyCode::Char('u') if ctrl => {
+            KeyCode::Char('u') if cmd => {
                 if let Some(f) = self.find.as_mut() {
                     f.case_sensitive = !f.case_sensitive;
                 }
                 self.recompute_find();
             }
-            KeyCode::Char('n') if ctrl => {
+            KeyCode::Char('n') if cmd => {
                 if let Some(f) = self.find.as_mut() {
                     f.regex = !f.regex;
                 }
@@ -12402,7 +12448,7 @@ impl App {
         if let Some(entry) = recover {
             // The rest of the list is taken out before the picker goes, and put back up
             // afterwards. Two sessions' worth of unsaved work is several files, and a chooser
-            // that closed on the first Enter would mean restarting CleeCode once per file — for
+            // that closed on the first Enter would mean restarting Qincode once per file — for
             // a list it had already built and was about to throw away.
             let rest: Vec<crate::recovery::Entry> = self
                 .picker
@@ -12946,7 +12992,7 @@ impl App {
     /// Open the variables panel as a window of its own, in whatever layout is up.
     ///
     /// It used to exist only inside the two built-in presets, which meant a saved workspace of
-    /// your own — the thing anybody who uses CleeCode for a while is actually in — had no panel
+    /// your own — the thing anybody who uses Qincode for a while is actually in — had no panel
     /// and no way to ask for one. The feature was reachable only by abandoning your layout.
     ///
     /// Already-open ones are focused rather than duplicated: the panel follows whichever session
@@ -13185,7 +13231,7 @@ impl App {
     }
 
     /// The current set-up as a workspace. Paths are canonicalized, as they are for the plain
-    /// session resume: a workspace is opened from wherever the next `clee` happens to start.
+    /// session resume: a workspace is opened from wherever the next `qincode` happens to start.
     pub fn capture_workspace(&self, name: String) -> crate::workspace::Workspace {
         let canonical = |p: &PathBuf| std::fs::canonicalize(p).unwrap_or_else(|_| p.clone());
         crate::workspace::Workspace {
@@ -13898,7 +13944,7 @@ impl App {
     /// Hides the drawer's column.
     ///
     /// The `Drawer` itself stays, pty and all. This is the same bargain the terminal panel makes
-    /// under `Ctrl+J`, and it is the reason putting the drawer away is a cheap thing to do: what
+    /// under `Cmd+J`, and it is the reason putting the drawer away is a cheap thing to do: what
     /// you are dismissing is a column of the screen, not a conversation.
     fn close_drawer(&mut self) {
         if let Some(drawer) = self.drawer.as_mut() {
@@ -13989,7 +14035,7 @@ impl App {
     ///
     /// **The one deliberate kill path this column has, and the only one.** Everything else about
     /// the drawer is careful never to end a conversation: the window's `■` hides the column and
-    /// leaves every pty running, `Ctrl+J`-style, and that is what makes putting the drawer away
+    /// leaves every pty running, `Cmd+J`-style, and that is what makes putting the drawer away
     /// cheap. The two controls that *do* kill are the chip's own `■` on the tab strip and this
     /// chord — `Ctrl+Shift+K`, the same key that closes a shell in the terminal panel — and they
     /// are the same code path on purpose, so there is one answer to what closing a tab means.
@@ -14033,7 +14079,7 @@ impl App {
     ///
     /// Three details carry the design. The pane is spawned exactly like every other one — a
     /// shell, with the command held until it is at a prompt — so it inherits `CLEE_SESSION` from
-    /// `with_startup` and the MCP server an agent starts in here is joined to *this* CleeCode by
+    /// `with_startup` and the MCP server an agent starts in here is joined to *this* Qincode by
     /// descent, for free. And the command is typed with `exec` in front of it, so the shell
     /// *becomes* the agent rather than waiting behind it: when the agent ends, the pane ends, and
     /// the drawer goes back to the launcher. Without it the agent would exit onto a shell prompt
@@ -14042,7 +14088,7 @@ impl App {
     /// is still said out loud by the shell rather than guessed at by us.
     ///
     /// The third is what makes the descent worth anything: the line and the pane's own
-    /// environment come from [`crate::mcp::drawer_launch`], which registers `clee --mcp` with the
+    /// environment come from [`crate::mcp::drawer_launch`], which registers `qincode --mcp` with the
     /// agent it is about to start — a flag for two of them, a name in the environment for the
     /// other two — so an agent launched here can ask what is open and where the cursor is without
     /// anybody having configured it first. `exec` is also what makes that the careful part: a
@@ -14422,7 +14468,7 @@ impl App {
     /// `run('/tmp/…/plot.m')` twice means the same file was run twice, which is what happened.
     /// The extension matters: Octave refuses to `run` anything that is not `.m`.
     fn write_scratch(&self, language: crate::session::Language, piece: &str) -> Option<PathBuf> {
-        let dir = std::env::temp_dir().join(format!("cleecode-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("qincode-{}", std::process::id()));
         std::fs::create_dir_all(&dir).ok()?;
         let stem = self
             .editor()
@@ -14458,7 +14504,7 @@ impl App {
         // Octave has worked this way since 0.9. Python deliberately did not, and the reason
         // written here was that a Python REPL open in a side terminal while you edit a web
         // application is not where `manage.py` should run. That reasoning describes a real
-        // session and misses the one CleeCode ships a preset for. In `clee -w pylab` the prompt
+        // session and misses the one Qincode ships a preset for. In `qincode -w pylab` the prompt
         // *is* where the work is happening, and Run there did the only thing worse than running
         // in the wrong place: it ran in a fresh shell that exited immediately, so the variables
         // were gone before the panel could see them and the figures were drawn by a process that
@@ -15227,7 +15273,7 @@ impl App {
             // meaning, and X was one of the letters still free. Not Shift+Enter, which is what
             // every notebook uses and what a terminal cannot deliver: the encoding has had no
             // room for the Shift since VT100, so it would work in two emulators and silently do
-            // nothing in the rest. Ctrl+X is still cut; this is Ctrl+Shift+X.
+            // nothing in the rest. Cmd+X is still cut; this is Ctrl+Shift+X.
             Action::RunSelection => self.run_selection(),
             // A for agent, and one of the few letters still free — which is luck, because it is
             // the one anybody would have guessed. Next to X in meaning as well as on the
@@ -15250,7 +15296,7 @@ impl App {
             // J and L, next to each other, for a pair that is used as one: go and come back.
             // Neither is a letter anyone would guess, and neither had a better claim — the
             // mnemonic keys are spent, and F12 is not available here for the reason no feature
-            // in CleeCode uses a function key.
+            // in Qincode uses a function key.
             Action::GoToDefinition => self.lsp_go_to_definition(),
             Action::JumpBack => self.lsp_jump_back(),
             // Y and V, the two letters this layer still had. Neither is a mnemonic — R for
@@ -15266,7 +15312,7 @@ impl App {
             Action::RenameSymbol => self.lsp_rename_symbol(),
             // Q, which is what was left, and it is not a bad place: it sits beside Ctrl+Q rather
             // than on top of it, and of the two things a slipped Shift can do here — quit, or
-            // lay the file out — one prompts about unsaved work and the other is one Ctrl+Z from
+            // lay the file out — one prompts about unsaved work and the other is one Cmd+Z from
             // undone. The mnemonic keys for this were spent long ago; the menu row prints the
             // chord, which is how J, L, Y and V are found too.
             Action::FormatDocument => self.lsp_format_document(),
@@ -15332,18 +15378,19 @@ impl App {
         }
 
         let ctrl = key.modifiers.contains(KeyModifiers::CONTROL);
+        let cmd = key.modifiers.contains(KeyModifiers::SUPER);
         let alt = key.modifiers.contains(KeyModifiers::ALT);
 
         // A focused terminal has first claim on Ctrl. These panes run vim, tmux, ssh and
         // readline, where Ctrl+E is end-of-line, Ctrl+T is transpose, Ctrl+P is the previous
         // command and Ctrl+J *is* Enter — an editor that eats them is an editor you cannot work
-        // in. So every Ctrl chord goes straight to the child, and CleeCode keeps exactly one:
+        // in. So every Ctrl chord goes straight to the child, and Qincode keeps exactly one:
         // Ctrl+Tab, its way back out of the pane. That is the bargain a terminal multiplexer
         // strikes, and Ctrl+Tab is chosen because no common terminal program binds it.
         //
         // Alt chords and the frame's own keys are unaffected: they never had a conflict to lose.
         //
-        // Two exceptions stay with CleeCode. Ctrl+Tab is its way back out of the pane. And every
+        // Two exceptions stay with Qincode. Ctrl+Tab is its way back out of the pane. And every
         // Ctrl+Shift chord is safe to keep, because no terminal can deliver one to a child in the
         // first place: the encoding terminals have used since VT100 has no room for the Shift, so
         // Ctrl+Shift+M and Ctrl+M are the same byte. Nothing running in the shell can be listening
@@ -15371,7 +15418,7 @@ impl App {
             return;
         }
 
-        // No Alt+<letter> and no Alt+<digit> anywhere in CleeCode. macOS only sends Option as
+        // No Alt+<letter> and no Alt+<digit> anywhere in Qincode. macOS only sends Option as
         // Meta on US keyboard layouts, so on any other one — Italian, German, French — those
         // chords never arrived at all, and a shortcut that silently does nothing is worse than
         // no shortcut. Alt with an *arrow* is a different matter and is still used: an Option
@@ -15404,7 +15451,7 @@ impl App {
         match key.code {
             // Ctrl+Alt, not plain Ctrl: macOS binds Ctrl with each arrow to Mission Control and
             // to switching Spaces, and the system takes them before any terminal sees them, so
-            // a plain Ctrl+arrow here would never arrive on the platform CleeCode is developed
+            // a plain Ctrl+arrow here would never arrive on the platform Qincode is developed
             // on. Adding Alt steps out of the way of all four, and costs nothing elsewhere —
             // nothing in a shell, an editor or a multiplexer binds Ctrl+Alt with an arrow.
             KeyCode::Left if ctrl && alt => {
@@ -15427,11 +15474,11 @@ impl App {
                 self.request_quit();
                 return;
             }
-            KeyCode::Char('p') if ctrl => {
+            KeyCode::Char('p') if cmd => {
                 self.open_command_palette();
                 return;
             }
-            KeyCode::Char('o') if ctrl => {
+            KeyCode::Char('o') if cmd => {
                 self.open_file_picker();
                 return;
             }
@@ -15448,7 +15495,7 @@ impl App {
                 self.new_terminal_tab();
                 return;
             }
-            KeyCode::Char('j') if ctrl => {
+            KeyCode::Char('j') if cmd => {
                 self.settings.show_terminal = !self.settings.show_terminal;
                 if !self.settings.show_terminal && self.focus == Focus::Terminal {
                     self.cycle_focus(true);
@@ -15468,12 +15515,12 @@ impl App {
             }
             // No `focus != Terminal` guard on these two: the gate above already handed every
             // Ctrl chord to a focused shell before we got here.
-            KeyCode::Char('b') if ctrl => {
+            KeyCode::Char('b') if cmd => {
                 self.settings.show_menubar = !self.settings.show_menubar;
                 return;
             }
             // Split the editor into two panes.
-            KeyCode::Char('l') if ctrl => {
+            KeyCode::Char('l') if cmd => {
                 self.toggle_split_view();
                 return;
             }
@@ -15574,7 +15621,7 @@ impl App {
                     };
                     // Marked dirty, not checkpointed: `save` reads this field to decide what to
                     // write, so the flip has to survive to the next save — but a Snapshot holds
-                    // text and cursor, not the ending, so a checkpoint here would give Ctrl+Z
+                    // text and cursor, not the ending, so a checkpoint here would give Cmd+Z
                     // nothing of this to undo and make it look like it restored the old ending
                     // when it didn't.
                     ed.dirty = true;
@@ -15824,7 +15871,7 @@ impl App {
         let Some((version, method)) = self.update_prompt.take() else { return };
         let lang = self.settings.lang;
         let cmd = crate::update::upgrade_command_line(method)
-            .unwrap_or_else(|| "cleecode.marunja.com".to_string());
+            .unwrap_or_else(|| "github.com/qintmb/qincode".to_string());
         match key.code {
             // One attempt a session: an upgrade that failed once is not improved by a second
             // run nobody watched, and the failure message already names the by-hand command.
@@ -16607,7 +16654,7 @@ impl App {
     ///
     /// On the tree's selection and not on the open tab, which is what Rename and Delete beside it
     /// in the same pop-up act on: one pop-up, one subject. The files this is for are the ones
-    /// CleeCode can only *show* — a PDF, a picture, a markdown document — and for those the tree
+    /// Qincode can only *show* — a PDF, a picture, a markdown document — and for those the tree
     /// is where you are pointing anyway.
     fn open_outside(&mut self) {
         let lang = self.settings.lang;
@@ -16992,10 +17039,25 @@ impl App {
             }
         }
         let ctrl = key.modifiers.contains(KeyModifiers::CONTROL);
+        let cmd = key.modifiers.contains(KeyModifiers::SUPER);
         let shift = key.modifiers.contains(KeyModifiers::SHIFT);
         let alt = key.modifiers.contains(KeyModifiers::ALT);
+        if let Some(chord) = plain_chord(key) {
+            match chord {
+                PlainChord::Save => self.save_active_file(),
+                PlainChord::Close => self.close_active_editor(),
+                PlainChord::Copy => self.copy_selection(),
+                PlainChord::Cut => self.cut_selection(),
+                PlainChord::Paste => self.paste_clipboard(),
+                PlainChord::SelectAll => self.select_all(),
+                PlainChord::Undo => self.editor_undo(),
+                PlainChord::Redo => self.editor_redo(),
+                PlainChord::Comment => self.toggle_comment(),
+            }
+            return;
+        }
         match key.code {
-            // Ctrl+Shift+S is indistinguishable from plain Ctrl+S in standard terminal
+            // Cmd+Shift+S is indistinguishable from plain Cmd+S in standard terminal
             // input (no Kitty keyboard protocol), so Save All uses Alt+S instead — Alt
             // combos already work reliably via the ESC-prefix menu mnemonics.
             // Split-pane focus (only meaningful when split); left unchanged on Alt+←/→.
@@ -17004,34 +17066,20 @@ impl App {
             KeyCode::Up if alt => self.editor_mut().move_line_up(),
             KeyCode::Down if alt => self.editor_mut().move_line_down(),
             // Editor-tab cycling moved off Ctrl+←/→ (now word motion) to Alt+, / Alt+.
-            KeyCode::Char('s') if ctrl => self.save_active_file(),
             KeyCode::Char('w') if ctrl => self.close_active_editor(),
-            KeyCode::Char('d') if ctrl => self.close_active_editor(),
-            KeyCode::Char('c') if ctrl => self.copy_selection(),
-            KeyCode::Char('x') if ctrl => self.cut_selection(),
-            KeyCode::Char('v') if ctrl => self.paste_clipboard(),
-            KeyCode::Char('a') if ctrl => self.select_all(),
-            KeyCode::Char('z') | KeyCode::Char('Z') if ctrl && shift => self.editor_redo(),
-            KeyCode::Char('z') if ctrl => self.editor_undo(),
-            KeyCode::Char('y') if ctrl => self.editor_redo(),
-            // Ctrl+K is the one that is documented: on an Italian layout `/` is Shift+7, so the
-            // conventional Ctrl+/ asks for a modifier the chord already uses. It still works for
-            // the layouts where `/` is a key of its own, since keeping it costs nothing.
-            KeyCode::Char('k') if ctrl => self.toggle_comment(),
-            KeyCode::Char('/') if ctrl => self.toggle_comment(),
             KeyCode::Char('f') if ctrl => self.open_find(false),
             KeyCode::Char('g') if ctrl => self.open_goto(),
-            // Word-wise motion (Ctrl+←/→, Shift extends) and deletion (Ctrl+Backspace/Delete).
-            // Word motion on Alt, not Ctrl: Ctrl+<direction> now leaves the frame. Alt+arrow is
+            // Word-wise motion (Cmd+←/→, Shift extends) and deletion (Cmd+Backspace/Delete).
+            // Word motion on Alt or Cmd: Ctrl+<direction> now leaves the frame. Alt+arrow is
             // what macOS uses for this anyway, and it survives every keyboard layout because an
             // Option arrow produces no printable character.
-            KeyCode::Left if alt || ctrl => self.move_with_selection(shift, |e| e.move_word_left()),
-            KeyCode::Right if alt || ctrl => {
+            KeyCode::Left if alt || cmd => self.move_with_selection(shift, |e| e.move_word_left()),
+            KeyCode::Right if alt || cmd => {
                 self.move_with_selection(shift, |e| e.move_word_right())
             }
-            KeyCode::Backspace if ctrl => self.editor_mut().delete_word_left(),
-            KeyCode::Delete if ctrl => self.editor_mut().delete_word_right(),
-            KeyCode::Char(c) if !ctrl => {
+            KeyCode::Backspace if cmd => self.editor_mut().delete_word_left(),
+            KeyCode::Delete if cmd => self.editor_mut().delete_word_right(),
+            KeyCode::Char(c) if !ctrl && !cmd => {
                 let auto_pairs = self.settings.auto_pairs;
                 self.editor_mut().insert_char_pairs(c, auto_pairs);
             }
@@ -17640,7 +17688,7 @@ impl App {
                 // stays — the same answer every key but Enter gives it.
                 if let Some((version, method)) = self.update_prompt.take() {
                     let cmd = crate::update::upgrade_command_line(method)
-                        .unwrap_or_else(|| "cleecode.marunja.com".to_string());
+                        .unwrap_or_else(|| "github.com/qintmb/qincode".to_string());
                     self.status_message =
                         i18n::msg_update_available(self.settings.lang, &version, Some(&cmd));
                     return;
@@ -17987,7 +18035,7 @@ impl App {
                         if within(*rect, col, row) {
                             self.focus = Focus::Terminal;
                             self.active_terminal = i;
-                            // cleecode captures the mouse, so the host terminal's own selection
+                            // qincode captures the mouse, so the host terminal's own selection
                             // can't be used while it runs.
                             let content = ui::terminal_content_rect(*rect);
                             if let Some(cell) = cell_at(content, col, row) {
@@ -18316,7 +18364,7 @@ impl App {
 
     /// Offers a button press to the program running in the pane under the pointer.
     ///
-    /// `true` means it took it, and the click is then none of CleeCode's business — no selection
+    /// `true` means it took it, and the click is then none of Qincode's business — no selection
     /// anchor, no context menu. Shift is the way out and is checked first: holding it keeps the
     /// button for our own selection, which is what every terminal emulator does and the only way
     /// to copy text off the screen of a program that has grabbed the mouse.
@@ -18400,7 +18448,7 @@ impl App {
         if !within(ui::terminal_content_rect(rect), col, row) {
             return false;
         }
-        // And nothing while the launcher is up: what is on screen then is CleeCode's own chooser,
+        // And nothing while the launcher is up: what is on screen then is Qincode's own chooser,
         // painted over the panes, and a press on a name must choose that name — not land in
         // whichever agent happens to be underneath, invisibly, because it once asked for the
         // mouse.
@@ -19131,7 +19179,7 @@ impl App {
     }
 }
 
-/// Whether a figure's picture is one CleeCode has not put on screen yet — a figure it has never
+/// Whether a figure's picture is one Qincode has not put on screen yet — a figure it has never
 /// seen, or one the session has drawn again since — recording the time either way.
 ///
 /// Split out of the poll so the rule can be tested on its own: everything else in that loop
@@ -19171,7 +19219,7 @@ mod tests {
 
     fn setup_dir(name: &str) -> PathBuf {
         let dir =
-            std::env::temp_dir().join(format!("cleecode_app_test_{}_{}", std::process::id(), name));
+            std::env::temp_dir().join(format!("qincode_app_test_{}_{}", std::process::id(), name));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
@@ -19297,7 +19345,7 @@ mod tests {
     #[test]
     fn the_git_file_list_is_split_on_nul_and_drops_what_is_never_offered() {
         let stdout = b"src/main.rs\0my notes.txt\0citt\xc3\xa0/relazione.tex\0.git/config\0\
-                       target/debug/clee\0node_modules/left-pad/index.js\0.env\0";
+                       target/debug/qincode\0node_modules/left-pad/index.js\0.env\0";
         let (names, truncated) = git_listed_names(stdout, false, 100);
         assert!(!truncated);
         let shown: Vec<String> =
@@ -19478,12 +19526,14 @@ mod tests {
 
         std::fs::write(
             dir.join("Cargo.toml"),
-            "[workspace]\nmembers = [\"crates/other\"]\n\n[package]\nname = \"clee\"\nversion = \"0.1.0\"\n",
+            "[workspace]\nmembers = [\"crates/other\"]\n\n[package]\nname = \"qincode\"\nversion = \"0.1.0\"\n",
         )
         .unwrap();
         assert_eq!(
             debuggee_for(&dir, None),
-            dir.join("target").join("debug").join(format!("clee{}", std::env::consts::EXE_SUFFIX)),
+            dir.join("target")
+                .join("debug")
+                .join(format!("qincode{}", std::env::consts::EXE_SUFFIX)),
             "the package's own name, not the first name in the file"
         );
 
@@ -19821,7 +19871,7 @@ mod tests {
     #[test]
     fn the_start_box_opens_on_exactly_the_guess() {
         let dir = setup_dir("debuggee_prefill");
-        std::fs::write(dir.join("Cargo.toml"), "[package]\nname = \"clee\"\n").unwrap();
+        std::fs::write(dir.join("Cargo.toml"), "[package]\nname = \"qincode\"\n").unwrap();
         assert_eq!(
             debuggee_prefill(&dir, None),
             debuggee_for(&dir, None).to_string_lossy(),
@@ -19829,11 +19879,12 @@ mod tests {
         );
         // Built as a path rather than written as a literal, because the tail of that string is
         // spelled differently on each platform in two ways at once: the separator is a backslash
-        // on Windows, and the name Cargo actually writes there is `clee.exe`. A literal with
+        // on Windows, and the name Cargo actually writes there is `qincode.exe`. A literal with
         // forward slashes and no suffix is a check that can only pass where it was written, and
         // the one platform it silently stops describing is the one where the suffix is the bug.
-        let tail =
-            Path::new("target").join("debug").join(format!("clee{}", std::env::consts::EXE_SUFFIX));
+        let tail = Path::new("target")
+            .join("debug")
+            .join(format!("qincode{}", std::env::consts::EXE_SUFFIX));
         assert!(debuggee_prefill(&dir, None).ends_with(tail.to_string_lossy().as_ref()));
         // An answer already given is what the box offers next time, which is what "remembered"
         // means from in here. Its own spelling is kept as it was typed — joining a relative path
@@ -19873,7 +19924,7 @@ mod tests {
         assert_eq!(workspace_after_root_change(Some("Marunja")), None);
         assert_eq!(workspace_after_root_change(None), None);
         // A built-in is not a file and belongs to no project, so it travels — all of them,
-        // not just the layout one: `clee -w octave` in one folder is the same preset in the next.
+        // not just the layout one: `qincode -w octave` in one folder is the same preset in the next.
         for built_in in crate::workspace::BUILT_INS {
             assert_eq!(
                 workspace_after_root_change(Some(built_in)),
@@ -20959,6 +21010,39 @@ mod tests {
         }
     }
 
+    /// The plain chords live on the Command key, and on nothing else.
+    ///
+    /// `Cmd+C` copies and `Ctrl+C` does not, because inside a terminal `Ctrl+C` belongs to the
+    /// program running there — a second way into the same action would be one the reader presses
+    /// in exactly the place it must not be read.
+    #[test]
+    fn the_plain_editor_chords_are_the_command_key_and_nothing_else() {
+        let cmd = |c| KeyEvent::new(KeyCode::Char(c), KeyModifiers::SUPER);
+        assert_eq!(plain_chord(cmd('c')), Some(PlainChord::Copy));
+        assert_eq!(plain_chord(cmd('x')), Some(PlainChord::Cut));
+        assert_eq!(plain_chord(cmd('v')), Some(PlainChord::Paste));
+        assert_eq!(plain_chord(cmd('a')), Some(PlainChord::SelectAll));
+        assert_eq!(plain_chord(cmd('s')), Some(PlainChord::Save));
+        assert_eq!(plain_chord(cmd('d')), Some(PlainChord::Close));
+        assert_eq!(plain_chord(cmd('z')), Some(PlainChord::Undo));
+        assert_eq!(plain_chord(cmd('y')), Some(PlainChord::Redo));
+        assert_eq!(plain_chord(cmd('k')), Some(PlainChord::Comment));
+        assert_eq!(plain_chord(cmd('/')), Some(PlainChord::Comment));
+        // Shift is what tells undo from redo on `z`.
+        let redo = KeyEvent::new(KeyCode::Char('z'), KeyModifiers::SUPER | KeyModifiers::SHIFT);
+        assert_eq!(plain_chord(redo), Some(PlainChord::Redo));
+        // `Ctrl` is not a second way in.
+        for c in ['c', 'x', 'v', 'a', 's', 'd', 'z', 'y', 'k'] {
+            assert_eq!(
+                plain_chord(KeyEvent::new(KeyCode::Char(c), KeyModifiers::CONTROL)),
+                None,
+                "Ctrl+{c} is not a chord of the editor"
+            );
+        }
+        // And a bare letter is typing, not a chord.
+        assert_eq!(plain_chord(KeyEvent::new(KeyCode::Char('c'), KeyModifiers::NONE)), None);
+    }
+
     /// A buffer holding `text`, for the two functions a rename is made of.
     fn buffer(text: &str) -> Editor {
         let mut editor = Editor::empty();
@@ -21382,7 +21466,7 @@ mod tests {
             format_spans(&editor.rope, &lines, &as_bytes, &plan.files[0].edits).unwrap();
         assert_eq!(converted.len(), 2);
         // One span from the first edit to the last, with the text between them carried over — and
-        // therefore one `replace_char_range`, which is one checkpoint and one Ctrl+Z.
+        // therefore one `replace_char_range`, which is one checkpoint and one Cmd+Z.
         let (start, end, rebuilt) = edits_as_one_span(&editor, &converted).unwrap();
         let mut applied = buffer(&editor.rope.to_string());
         applied.replace_char_range(start, end, &rebuilt);

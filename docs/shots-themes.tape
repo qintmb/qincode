@@ -5,7 +5,7 @@
 # One picture per theme, all of the same window showing the same file, because a set of theme
 # shots is a comparison and a comparison needs everything except the colours to hold still.
 #
-# CleeCode is restarted once per theme, with a config directory that names it, rather than the
+# Qincode is restarted once per theme, with a config directory that names it, rather than the
 # theme being chosen from the drop-down with arrow keys. Driving a menu from a tape means counting
 # rows, and a tape that counts rows photographs the wrong thing the day a row is inserted above
 # the one it meant — quietly, because the shot still succeeds. The directories are made by
@@ -24,21 +24,21 @@ Set Height 800
 Set Padding 12
 
 Hide
-Type "bash scripts/theme_shot_configs.sh /tmp/clee-theme-shots && clear"
+Type "bash scripts/theme_shot_configs.sh /tmp/qincode-theme-shots && clear"
 Enter
 Sleep 2s
 Show
 
-# ---- CleeCode: the default, and what every other picture is a variation on.
+# ---- Qincode: the default, and what every other picture is a variation on.
 Hide
-Type "export XDG_CONFIG_HOME=/tmp/clee-theme-shots/cleecode && clear"
+Type "export XDG_CONFIG_HOME=/tmp/qincode-theme-shots/qincode && clear"
 Enter
 Sleep 2s
 Show
-Type "./target/release/clee examples/hello.py"
+Type "./target/release/qincode examples/hello.py"
 Enter
 Sleep 9s
-Screenshot docs/screenshots/theme-cleecode.png
+Screenshot docs/screenshots/theme-qincode.png
 Hide
 Ctrl+q
 Sleep 3s
@@ -46,11 +46,11 @@ Show
 
 # ---- Turbo: the blue screen. A light bar over a dark field, and the initials in red.
 Hide
-Type "export XDG_CONFIG_HOME=/tmp/clee-theme-shots/turbo && clear"
+Type "export XDG_CONFIG_HOME=/tmp/qincode-theme-shots/turbo && clear"
 Enter
 Sleep 2s
 Show
-Type "./target/release/clee examples/hello.py"
+Type "./target/release/qincode examples/hello.py"
 Enter
 Sleep 9s
 Screenshot docs/screenshots/theme-turbo.png
@@ -61,11 +61,11 @@ Show
 
 # ---- Solarized Dark.
 Hide
-Type "export XDG_CONFIG_HOME=/tmp/clee-theme-shots/solarized-dark && clear"
+Type "export XDG_CONFIG_HOME=/tmp/qincode-theme-shots/solarized-dark && clear"
 Enter
 Sleep 2s
 Show
-Type "./target/release/clee examples/hello.py"
+Type "./target/release/qincode examples/hello.py"
 Enter
 Sleep 9s
 Screenshot docs/screenshots/theme-solarized-dark.png
@@ -76,11 +76,11 @@ Show
 
 # ---- Eighties.
 Hide
-Type "export XDG_CONFIG_HOME=/tmp/clee-theme-shots/eighties && clear"
+Type "export XDG_CONFIG_HOME=/tmp/qincode-theme-shots/eighties && clear"
 Enter
 Sleep 2s
 Show
-Type "./target/release/clee examples/hello.py"
+Type "./target/release/qincode examples/hello.py"
 Enter
 Sleep 9s
 Screenshot docs/screenshots/theme-eighties.png
@@ -91,11 +91,11 @@ Show
 
 # ---- Mocha: the warm one, browns where the others have greys.
 Hide
-Type "export XDG_CONFIG_HOME=/tmp/clee-theme-shots/mocha && clear"
+Type "export XDG_CONFIG_HOME=/tmp/qincode-theme-shots/mocha && clear"
 Enter
 Sleep 2s
 Show
-Type "./target/release/clee examples/hello.py"
+Type "./target/release/qincode examples/hello.py"
 Enter
 Sleep 9s
 Screenshot docs/screenshots/theme-mocha.png
@@ -104,16 +104,16 @@ Ctrl+q
 Sleep 3s
 Show
 
-# ---- CleeCode Light: the first of the four that paint their own surface.
+# ---- Qincode Light: the first of the four that paint their own surface.
 Hide
-Type "export XDG_CONFIG_HOME=/tmp/clee-theme-shots/cleecode-light && clear"
+Type "export XDG_CONFIG_HOME=/tmp/qincode-theme-shots/qincode-light && clear"
 Enter
 Sleep 2s
 Show
-Type "./target/release/clee examples/hello.py"
+Type "./target/release/qincode examples/hello.py"
 Enter
 Sleep 9s
-Screenshot docs/screenshots/theme-cleecode-light.png
+Screenshot docs/screenshots/theme-qincode-light.png
 Hide
 Ctrl+q
 Sleep 3s
@@ -121,11 +121,11 @@ Show
 
 # ---- Solarized Light.
 Hide
-Type "export XDG_CONFIG_HOME=/tmp/clee-theme-shots/solarized-light && clear"
+Type "export XDG_CONFIG_HOME=/tmp/qincode-theme-shots/solarized-light && clear"
 Enter
 Sleep 2s
 Show
-Type "./target/release/clee examples/hello.py"
+Type "./target/release/qincode examples/hello.py"
 Enter
 Sleep 9s
 Screenshot docs/screenshots/theme-solarized-light.png
@@ -136,11 +136,11 @@ Show
 
 # ---- Ocean Light.
 Hide
-Type "export XDG_CONFIG_HOME=/tmp/clee-theme-shots/ocean-light && clear"
+Type "export XDG_CONFIG_HOME=/tmp/qincode-theme-shots/ocean-light && clear"
 Enter
 Sleep 2s
 Show
-Type "./target/release/clee examples/hello.py"
+Type "./target/release/qincode examples/hello.py"
 Enter
 Sleep 9s
 Screenshot docs/screenshots/theme-ocean-light.png
@@ -151,11 +151,11 @@ Show
 
 # ---- GitHub, the lightest of them.
 Hide
-Type "export XDG_CONFIG_HOME=/tmp/clee-theme-shots/github && clear"
+Type "export XDG_CONFIG_HOME=/tmp/qincode-theme-shots/github && clear"
 Enter
 Sleep 2s
 Show
-Type "./target/release/clee examples/hello.py"
+Type "./target/release/qincode examples/hello.py"
 Enter
 Sleep 9s
 Screenshot docs/screenshots/theme-github.png

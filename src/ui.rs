@@ -1332,7 +1332,7 @@ fn focused_border_style(pal: Palette, is_focused: bool, resizing: bool) -> Style
     }
 }
 
-/// The name as the product writes it — CleeCode, not CLEECODE — in half-block pixels drawn on
+/// The name as the product writes it — Qincode, not CLEECODE — in half-block pixels drawn on
 /// the letterforms the site sets its wordmark in: round bowls on the C, e and o, bare stems with
 /// no feet on the l and the d, the e's bar a single pixel row. Block-capital banners exist
 /// because that idiom has no lowercase; this one does, so the splash stops being the one place
@@ -1383,7 +1383,7 @@ fn draw_splash_body(pal: Palette, lang: Lang, workspace: Option<&str>, f: &mut F
         Line::from(Span::styled("msavox 2026", Style::default().fg(pal.text_dim)))
             .alignment(ratatui::layout::Alignment::Center),
     );
-    // Started with a workspace — `clee -w name`, or a resumed one — so say which, while the
+    // Started with a workspace — `qincode -w name`, or a resumed one — so say which, while the
     // splash is the only thing on screen and the shells behind it are still starting.
     if let Some(name) = workspace {
         lines.push(Line::from(""));
@@ -1747,7 +1747,7 @@ fn draw_menu_bar(f: &mut Frame, app: &App, area: Rect) {
         }
         // The initial is underlined only while the bar is open, because that is the only time
         // pressing it does anything. Everywhere else an underlined initial means "Alt and this
-        // letter", and CleeCode has no Alt+<letter> keys — macOS does not deliver them on
+        // letter", and Qincode has no Alt+<letter> keys — macOS does not deliver them on
         // non-US layouts, so they were dropped. Advertising a key that does nothing is worse
         // than advertising none; showing it exactly when it works costs nothing, and the width
         // does not change either way, so the bar does not jump when a menu opens.
@@ -2057,7 +2057,7 @@ fn wrap_words(text: &str, width: usize) -> Vec<String> {
 fn about_text_lines(lang: Lang, width: usize) -> Vec<Line<'static>> {
     let mut lines = vec![
         Line::from(Span::styled(
-            format!("CleeCode v{}", env!("CARGO_PKG_VERSION")),
+            format!("Qincode v{}", env!("CARGO_PKG_VERSION")),
             Style::default().add_modifier(Modifier::BOLD),
         )),
         Line::from(""),
@@ -2603,7 +2603,7 @@ pub fn git_tab_at(lang: i18n::Lang, header: Rect, col: u16) -> Option<crate::app
 
 /// One variable, a screenful at a time.
 ///
-/// Read-only, and the numbers came from the session rather than from anything CleeCode worked
+/// Read-only, and the numbers came from the session rather than from anything Qincode worked
 /// out: what is on screen is what the interpreter says it holds, at the moment it was asked.
 fn draw_inspector(f: &mut Frame, app: &App, full: Rect) {
     let pal = app.palette();
@@ -3907,7 +3907,7 @@ fn draw_completion(
 ///
 /// Almost every row is a row. The exception is the workspace list, where three of the entries
 /// are not files at all: the default layout and the two session presets are built into
-/// CleeCode, cannot be saved over and cannot be deleted, and until they were coloured there was
+/// Qincode, cannot be saved over and cannot be deleted, and until they were coloured there was
 /// nothing on screen that said so — they sat in the list looking exactly like something you
 /// had made and could throw away. Cyan is the colour the chooser already uses for the parts
 /// that belong to the app rather than to you: its border, its prompt.
@@ -4040,7 +4040,7 @@ fn draw_find_modal(f: &mut Frame, app: &App, full: Rect) {
         ]),
         flags,
     ];
-    // What the current match turns into, and how many share its fate. Without this, Ctrl+A is a
+    // What the current match turns into, and how many share its fate. Without this, Cmd+A is a
     // key you press to find out what it does — and with a pattern, the difference between a
     // replacement that quotes a group back and one that writes a literal dollar is invisible
     // until after the file has been changed.
@@ -4097,7 +4097,7 @@ fn git_status_color(pal: Palette, status: crate::git_status::FileStatus) -> Colo
 /// Icon + color for a file tree row based on its name. Directories are handled by the
 /// caller (they use the expand/collapse chevron instead). Glyphs are Nerd Font Private
 /// Use Area codepoints (same set as nvim-web-devicons) — they need a Nerd Font to render
-/// as icons; CleeCode ships one and can install it via `--install-font` (see main.rs).
+/// as icons; Qincode ships one and can install it via `--install-font` (see main.rs).
 fn file_icon(name: &str) -> (&'static str, Color) {
     match name.to_lowercase().as_str() {
         ".gitignore" | ".gitattributes" | ".gitmodules" => {
@@ -5052,7 +5052,7 @@ pub fn scrollbar_area(app: &App, idx: usize, area: Rect) -> Rect {
     }
 }
 
-/// A picture in a tab: drawn by CleeCode itself, straight down the stdout ratatui already
+/// A picture in a tab: drawn by Qincode itself, straight down the stdout ratatui already
 /// writes on, so it reaches the host terminal's graphics protocol where there is one and falls
 /// back to coloured half-blocks where there is not.
 ///
@@ -6479,7 +6479,7 @@ fn art_spans(cells: &[crate::drawer::ArtCell], installed: bool) -> Vec<Span<'sta
 /// The ROADMAP's answer to "which agent does the key summon" — the empty state *is* the
 /// selector, so the question never has to be settled in a setting. Every one of the four is
 /// shown whether or not it is installed, because the empty drawer is also where you find out
-/// what CleeCode knows how to run; the ones that are not here are drawn dim and said to be
+/// what Qincode knows how to run; the ones that are not here are drawn dim and said to be
 /// missing rather than quietly left out.
 fn draw_drawer_launcher(
     f: &mut Frame,
@@ -6871,7 +6871,7 @@ mod tests {
     /// every other background, rather than last.
     #[test]
     fn an_arrival_tints_the_ground_and_yields_it_to_the_selection() {
-        let pal = crate::theme::Theme::CleeCode.palette();
+        let pal = crate::theme::Theme::Qincode.palette();
         let keyword = Style::default().fg(pal.info);
         let string = Style::default().fg(pal.success);
         let spans = vec![(keyword, "let ".to_string()), (string, "\"hello\"".to_string())];
@@ -6914,7 +6914,7 @@ mod tests {
     /// the plain reverse-video this menu wore before the setting existed.
     #[test]
     fn the_menu_carousel_wraps_every_six_items_and_classic_stays_reversed() {
-        let pal = crate::theme::Theme::CleeCode.palette();
+        let pal = crate::theme::Theme::Qincode.palette();
         let carousel =
             settings::Settings { menu_highlight: "carousel".to_string(), ..Default::default() };
         assert_eq!(
@@ -6954,7 +6954,7 @@ mod tests {
     #[test]
     fn the_built_in_workspaces_are_marked_as_the_apps_own() {
         use crate::picker::PickerKind;
-        let pal = crate::theme::Theme::CleeCode.palette();
+        let pal = crate::theme::Theme::Qincode.palette();
         let colour = |kind, name| picker_row_style(pal, kind, name, false).fg;
         let mine = colour(PickerKind::Workspaces, "my layout");
         assert_ne!(colour(PickerKind::Workspaces, "octave"), mine);
@@ -7064,7 +7064,7 @@ mod tests {
     /// colouring a letter must never move it.
     #[test]
     fn only_a_theme_with_an_accelerator_colours_the_initial() {
-        let plain = menu_row(crate::theme::Theme::CleeCode.palette(), "File", None, 20);
+        let plain = menu_row(crate::theme::Theme::Qincode.palette(), "File", None, 20);
         assert_eq!(plain.to_string(), " File ");
         assert!(
             plain.spans.iter().all(|s| s.style.fg.is_none()),
@@ -7082,7 +7082,7 @@ mod tests {
     /// read and keeps the label's weight. The row must read identically either way.
     #[test]
     fn a_shortcut_sits_back_from_its_label_and_a_value_does_not() {
-        let pal = crate::theme::Theme::CleeCode.palette();
+        let pal = crate::theme::Theme::Qincode.palette();
         let shortcut = menu_row(pal, "Save", Some(("^S".to_string(), right_style(pal, true))), 20);
         let hint = shortcut.spans.last().cloned().unwrap();
         assert_eq!(shortcut.spans[shortcut.spans.len() - 2].content, "^S");
@@ -7109,7 +7109,7 @@ mod tests {
     /// narrow to hold both, where a gap of one space is the floor.
     #[test]
     fn a_menu_row_always_keeps_a_gap_between_the_label_and_the_shortcut() {
-        let pal = crate::theme::Theme::CleeCode.palette();
+        let pal = crate::theme::Theme::Qincode.palette();
         for width in 0..40usize {
             let row = menu_row(
                 pal,
@@ -7275,7 +7275,7 @@ mod tests {
     /// drawing's rows above the tagline's own row rather than beside it or under it.
     #[test]
     fn the_splash_drawing_appears_above_the_tagline_when_there_is_room() {
-        let pal = crate::theme::Theme::CleeCode.palette();
+        let pal = crate::theme::Theme::Qincode.palette();
         let lang = Lang::En;
         let tagline = i18n::t(lang, Key::SplashTagline);
         let find_row = |buffer: &ratatui::buffer::Buffer, width: u16, height: u16| -> Option<u16> {
@@ -7441,7 +7441,7 @@ mod tests {
             row(DebugRowKind::Heading, 0, "Watches", ""),
             row(DebugRowKind::Watch { index: 0 }, 0, "total * 2", "14"),
         ];
-        let pal = crate::theme::Theme::CleeCode.palette();
+        let pal = crate::theme::Theme::Qincode.palette();
         let area = Rect::new(0, 0, 34, 10);
         let mut terminal =
             ratatui::Terminal::new(ratatui::backend::TestBackend::new(area.width, area.height))
@@ -7469,7 +7469,7 @@ mod tests {
 
     #[test]
     fn the_completion_list_draws_the_words_it_was_given() {
-        let pal = crate::theme::Theme::CleeCode.palette();
+        let pal = crate::theme::Theme::Qincode.palette();
         use crate::complete::{Candidate, Popup, Source};
         let cands = vec![
             Candidate { text: "config_path".into(), source: Source::Buffer, distance: 0, freq: 1 },
@@ -7516,7 +7516,7 @@ mod tests {
     }
 
     /// A split editor in a window dragged very narrow used to panic — `clamp(1, 0)` — and close
-    /// CleeCode. Too narrow to split now yields the single pane the callers already handle.
+    /// Qincode. Too narrow to split now yields the single pane the callers already handle.
     #[test]
     fn a_split_too_narrow_to_make_falls_back_to_one_pane() {
         for width in [0, 1] {
@@ -7588,14 +7588,14 @@ mod tests {
         use crate::theme::Theme;
         // The new default: nothing asked for, so the theme paints — where the old setting left
         // a dark theme leaning on whatever the terminal happened to be.
-        assert!(background_is_painted(false, Theme::CleeCode), "a dark theme paints by default");
+        assert!(background_is_painted(false, Theme::Qincode), "a dark theme paints by default");
         // Asked for, and a dark theme obliges.
-        assert!(!background_is_painted(true, Theme::CleeCode));
+        assert!(!background_is_painted(true, Theme::Qincode));
         // A light theme paints either way: dark text on an unpainted dark terminal is the
         // unreadable screen the themes exist to fix.
         for asked in [true, false] {
             assert!(
-                background_is_painted(asked, Theme::CleeCodeLight),
+                background_is_painted(asked, Theme::QincodeLight),
                 "a light theme paints whatever the switch says"
             );
         }
@@ -7606,7 +7606,7 @@ mod tests {
     /// for the terminal to fill.
     #[test]
     fn a_dark_theme_fills_the_frame_by_default_and_leaves_it_alone_when_asked_to() {
-        let theme = crate::theme::Theme::CleeCode;
+        let theme = crate::theme::Theme::Qincode;
         let pal = theme.palette();
         let mut buffer = ratatui::buffer::Buffer::empty(Rect::new(0, 0, 2, 1));
         buffer[(0, 0)].set_bg(Color::Reset);
@@ -7627,7 +7627,7 @@ mod tests {
     /// terminal through it gets filled in, and whatever a widget coloured is left alone.
     #[test]
     fn the_background_is_painted_only_where_nothing_else_claimed_it() {
-        let pal = crate::theme::Theme::CleeCode.palette();
+        let pal = crate::theme::Theme::Qincode.palette();
         let mut buffer = ratatui::buffer::Buffer::empty(Rect::new(0, 0, 3, 1));
         buffer[(0, 0)].set_bg(Color::Reset); // as a `Clear`ed modal leaves it
         buffer[(1, 0)].set_bg(Color::Cyan); // a selected menu title
@@ -8212,7 +8212,7 @@ mod tests {
     /// is ratatui's title layout, so nothing but a rendered frame can say the two agree.
     #[test]
     fn the_close_box_is_drawn_in_the_cell_the_mouse_is_given() {
-        let pal = crate::theme::Theme::CleeCode.palette();
+        let pal = crate::theme::Theme::Qincode.palette();
         let area = Rect { x: 2, y: 1, width: 20, height: 5 };
         let mut terminal =
             ratatui::Terminal::new(ratatui::backend::TestBackend::new(24, 6)).unwrap();
@@ -8247,7 +8247,7 @@ mod tests {
     /// against a truncated string rather than against the name's own length.
     #[test]
     fn every_chip_draws_its_box_in_the_column_it_is_closed_from() {
-        let pal = crate::theme::Theme::CleeCode.palette();
+        let pal = crate::theme::Theme::Qincode.palette();
         let strip = Rect { x: 1, y: 0, width: 30, height: 1 };
         let labels: Vec<String> = (1..=3).map(|n| format!("Term {n}")).collect();
         let mut terminal =

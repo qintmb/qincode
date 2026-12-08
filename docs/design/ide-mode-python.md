@@ -44,7 +44,7 @@ genuinely open whether the trick survived.
 > to the basic REPL, so the "both REPLs" check only ever exercised one of them.
 >
 > This does not sink the mechanism, but it did sink "no polling, no idle cost, no change
-> detection needed" as written. `assets/python/cleecode_pyws.py` called `_snapshot()` from
+> detection needed" as written. `assets/python/qincode_pyws.py` called `_snapshot()` from
 > `__str__` with no guard, and `_snapshot()` calls `_figures()`, which calls `fig.savefig()` —
 > so under the REPL a user actually gets, one open figure meant the PNG being rewritten about
 > twenty times per command.
@@ -82,7 +82,7 @@ Idle cost is exactly zero.
 ## Installing it
 
 `PYTHONSTARTUP` is the direct analogue of `~/.octaverc`, and better: it is already an
-environment variable, so CleeCode sets it per pane and nothing on the user's machine is
+environment variable, so Qincode sets it per pane and nothing on the user's machine is
 edited at all. No `.octaverc` block to write, no gating needed.
 
 ```
@@ -94,7 +94,7 @@ CLEECODE_PY_FIGS=<per-pane figure dir>
 
 All of it goes next to `cmd.env("CLEECODE", "1")` at `terminal_panel.rs:365`. `PYTHONPATH`
 is what makes the module importable regardless of which venv is active — relevant since
-CleeCode already has venv handling (`apply_venv`).
+Qincode already has venv handling (`apply_venv`).
 
 **Namespace pollution is the one trap.** `PYTHONSTARTUP` executes inside the user's
 `__main__`, so a careless startup file puts its own imports into the workspace panel. The
@@ -102,8 +102,8 @@ startup file is therefore two lines, and everything it leaves behind is
 underscore-prefixed and filtered out:
 
 ```python
-import cleecode_pyws as _cleecode_pyws
-_cleecode_pyws.install()
+import qincode_pyws as _qincode_pyws
+_qincode_pyws.install()
 ```
 
 Octave has no equivalent problem — its functions live in files on the path.
@@ -146,12 +146,12 @@ the right thing to validate the local mapping against.
 ### The part Octave cannot match: a real backend
 
 matplotlib lets a backend be an arbitrary module, chosen by env var. *Measured*: with
-`MPLBACKEND=module://cleecode_mpl` and `PYTHONPATH` set, `plt.show()` writes the PNGs and
+`MPLBACKEND=module://qincode_mpl` and `PYTHONPATH` set, `plt.show()` writes the PNGs and
 returns, no window is ever created, and **the user's code is unchanged** — no
 `matplotlib.use()` call, no import order to get right.
 
-`assets/python/cleecode_mpl.py` is a working 20-line backend. This is the clean integration
-point: `plt.show()` means "show it in CleeCode", and `draw_idle` could later give live
+`assets/python/qincode_mpl.py` is a working 20-line backend. This is the clean integration
+point: `plt.show()` means "show it in Qincode", and `draw_idle` could later give live
 updates during long computations, which the prompt hook alone cannot do because it only
 fires between statements.
 
@@ -168,7 +168,7 @@ fires between statements.
 - `MPLBACKEND` must be set before `matplotlib.pyplot` is first imported. The env var
   handles this by construction; a `matplotlib.use()` call would not.
 
-## Verdict for CleeCode
+## Verdict for Qincode
 
 Python is the easier of the two, and the design is close enough to share the Rust side:
 one snapshot reader, one plot-tab implementation with the nav round trip, and two small

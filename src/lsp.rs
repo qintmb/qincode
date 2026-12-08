@@ -4,7 +4,7 @@
 //! belongs here, `tower-lsp`, is for writing the other end — building on it would mean assembling
 //! the server side of the protocol to talk to a server.
 //!
-//! There is no async runtime. CleeCode already has one concurrency pattern and uses it three
+//! There is no async runtime. Qincode already has one concurrency pattern and uses it three
 //! times over — a thread that works, an `mpsc` channel that answers, a `poll_*` in the frame
 //! loop — and a language server on stdio is line-oriented JSON-RPC, which that pattern fits. A
 //! second model would mean every contributor having to know which one applies where.
@@ -21,7 +21,7 @@
 //! the application does with a rename is shown to the user before any of it reaches a buffer,
 //! and refused whole where it cannot be shown honestly. A format is shown to nobody first, and
 //! the difference is the scope: a rename reaches files nobody is looking at, a format rewrites
-//! the one buffer on screen and lands as a single edit that one Ctrl+Z takes back.
+//! the one buffer on screen and lands as a single edit that one Cmd+Z takes back.
 //!
 //! Code actions are the third, and they invent nothing: what a server offers to do about the
 //! diagnostic under the cursor arrives as a [`CodeAction`] whose edit is a [`RenamePlan`], read by
@@ -484,7 +484,7 @@ pub fn should_send(
     last_sent != Some(current) && since_change >= QUIET
 }
 
-/// The servers CleeCode knows the name of, by file extension.
+/// The servers Qincode knows the name of, by file extension.
 ///
 /// Names and arguments only — nothing here is installed, configured or bundled, and a machine
 /// without the program is the ordinary case rather than a fault. This is a table of *what to try
@@ -685,7 +685,7 @@ fn symbol_kind(number: Option<u64>) -> &'static str {
 /// `range` is the whole item, braces and body included, and `selectionRange` is just the name.
 /// The name is what a jump should land on, so that is preferred where both are there.
 ///
-/// CleeCode does not ask for the nested shape in the handshake, and reads it anyway. The three
+/// Qincode does not ask for the nested shape in the handshake, and reads it anyway. The three
 /// spellings of a definition answer taught that lesson: what a server sends is decided by the
 /// server, and a client that only reads what it asked for shows an empty list on the day one
 /// of them sends the other thing.
@@ -840,7 +840,7 @@ fn edits_for(uri: &str, edits: Option<&Value>) -> Option<FileEdits> {
 /// resource operation. Both are read here whatever the handshake said — the same lesson the three
 /// spellings of a definition answer taught: what a server sends is decided by the server, and a
 /// client that only reads what it asked for shows nothing on the day one of them sends the other
-/// thing. CleeCode advertises no `workspace.workspaceEdit` capability at all, which the
+/// thing. Qincode advertises no `workspace.workspaceEdit` capability at all, which the
 /// specification says means the flat `changes` shape; several servers send the other one anyway.
 ///
 /// An entry that cannot be read is dropped rather than costing the whole answer, with one
@@ -1112,7 +1112,7 @@ pub fn selection_chain(result: Option<&Value>) -> Vec<Span> {
 ///
 /// The one answer in this whole file with no column arithmetic anywhere near it, and that is worth
 /// saying out loud rather than looking like an omission: `FoldingRange` carries `startCharacter`
-/// and `endCharacter` and CleeCode reads neither, because a fold in this editor hides whole lines
+/// and `endCharacter` and Qincode reads neither, because a fold in this editor hides whole lines
 /// — see `Editor::is_hidden`. Lines are counted from zero by the protocol and by the editor alike,
 /// so the numbers cross over untouched. There is no UTF-16 to undo here because no character
 /// column is read.
@@ -1652,7 +1652,7 @@ impl Client {
     /// [`Self::position_request`] takes one of them — and they are the same triple twice when
     /// there is no selection, which is how the protocol spells "here, at the caret".
     ///
-    /// `diagnostics` is what CleeCode holds about this file, in the server's own units, and the
+    /// `diagnostics` is what Qincode holds about this file, in the server's own units, and the
     /// ones that touch the range travel with the question. That is what turns this into "fix
     /// this error" rather than "what can be done in this file at all": see
     /// [`diagnostics_in_range`].
@@ -2805,7 +2805,7 @@ mod tests {
         assert!(all_locations(None).is_empty());
     }
 
-    /// A file's names arrive flat or nested, both are in the specification, and CleeCode asks
+    /// A file's names arrive flat or nested, both are in the specification, and Qincode asks
     /// for neither — so both are read. The rows come out the same shape either way.
     #[test]
     fn a_files_names_are_read_flat_or_nested() {
@@ -2947,7 +2947,7 @@ mod tests {
         }
         // Spawned through python3 rather than by shebang, so it works from a checkout where the
         // executable bit did not survive.
-        let dir = std::env::temp_dir().join(format!("cleecode_lsp_{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("qincode_lsp_{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("main.rs");
         std::fs::write(&file, "fn main() {\n    let dummy = 1;\n    let y = nope;\n}\n").unwrap();
@@ -2997,9 +2997,9 @@ mod tests {
 
     #[test]
     fn missing_server_is_an_answer_not_a_crash() {
-        let started = Client::start_with(&["cleecode-no-such-language-server"], Path::new("."));
+        let started = Client::start_with(&["qincode-no-such-language-server"], Path::new("."));
         let Err(err) = started else { panic!("a server that does not exist must not start") };
-        assert!(err.contains("cleecode-no-such-language-server"), "{err}");
+        assert!(err.contains("qincode-no-such-language-server"), "{err}");
     }
 
     /// A `file:` URI for a path this test can write without caring what the host calls its root.

@@ -8,7 +8,7 @@
 //! [`crate::lsp::read_message`] already do it, and a second copy of that arithmetic would be a
 //! second chance to get it wrong.
 //!
-//! The concurrency is the one CleeCode uses everywhere else and nowhere else: a thread that
+//! The concurrency is the one Qincode uses everywhere else and nowhere else: a thread that
 //! reads, an `mpsc` channel that carries, and a `poll` in the frame loop that drains. No async
 //! runtime, no new crates. What is different from `lsp.rs` is where the work happens — there
 //! the reader thread turns replies into events and hands answers back through the channel to be
@@ -611,9 +611,9 @@ impl Client {
     /// promise that makes refusing that request honest — see [`Self::refuse`].
     fn initialize(&mut self) -> Result<(), String> {
         let arguments = json!({
-            "clientID": "cleecode",
-            "clientName": "CleeCode",
-            "adapterID": "cleecode",
+            "clientID": "qincode",
+            "clientName": "Qincode",
+            "adapterID": "qincode",
             "locale": "en",
             "linesStartAt1": true,
             "columnsStartAt1": true,
@@ -1055,7 +1055,7 @@ impl Client {
     fn refuse(&mut self, request: &Value) {
         let command = request.get("command").and_then(Value::as_str).unwrap_or("that").to_string();
         let request_seq = request.get("seq").and_then(Value::as_i64).unwrap_or(0);
-        let message = format!("CleeCode does not offer {command}");
+        let message = format!("Qincode does not offer {command}");
         let reply = json!({
             "type": "response",
             "request_seq": request_seq,
@@ -1381,7 +1381,7 @@ mod tests {
         assert_eq!(command_of(handshake), "initialize");
         assert_eq!(seq_of(handshake), 1, "the client numbers itself from one");
         let arguments = handshake.get("arguments").expect("the handshake carries arguments");
-        assert_eq!(arguments.get("adapterID").and_then(Value::as_str), Some("cleecode"));
+        assert_eq!(arguments.get("adapterID").and_then(Value::as_str), Some("qincode"));
         assert_eq!(arguments.get("linesStartAt1").and_then(Value::as_bool), Some(true));
         assert_eq!(arguments.get("columnsStartAt1").and_then(Value::as_bool), Some(true));
         assert_eq!(arguments.get("pathFormat").and_then(Value::as_str), Some("path"));
@@ -1493,7 +1493,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn a_source_reached_through_a_symlink_is_named_the_way_the_adapter_can_match_it() {
-        let base = std::env::temp_dir().join(format!("clee_dap_link_{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("qincode_dap_link_{}", std::process::id()));
         let real = base.join("project");
         std::fs::create_dir_all(&real).expect("a directory to be the project");
         std::fs::write(real.join("main.c"), "int main(void) { return 0; }\n").expect("a source");
@@ -1977,11 +1977,11 @@ mod tests {
     #[test]
     fn an_adapter_that_is_not_installed_is_an_answer_not_a_crash() {
         let adapter = AdapterCommand {
-            program: "cleecode-no-such-debug-adapter".to_string(),
+            program: "qincode-no-such-debug-adapter".to_string(),
             args: Vec::new(),
         };
         let started = Client::start(&adapter, Path::new("."));
         let Err(e) = started else { panic!("an adapter that does not exist must not start") };
-        assert!(e.contains("cleecode-no-such-debug-adapter"), "{e}");
+        assert!(e.contains("qincode-no-such-debug-adapter"), "{e}");
     }
 }

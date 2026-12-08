@@ -127,19 +127,19 @@ impl Language {
         }
     }
 
-    /// The comment CleeCode leaves on the end of a command it typed itself.
+    /// The comment Qincode leaves on the end of a command it typed itself.
     ///
     /// Two jobs, and both matter. In the transcript it says who did this — a line the user did
     /// not type appearing at their prompt should say so. And in the history it is what tells the
     /// panel to leave it out: a list of recent commands full of `figure(1); zoom(2);` is a list
-    /// of what CleeCode did, which nobody asked to see.
+    /// of what Qincode did, which nobody asked to see.
     ///
     /// A comment rather than a convention about shape, so a user typing `figure(2)` themselves
     /// is never mistaken for us.
     pub fn marker(self) -> &'static str {
         match self {
-            Language::Octave => "  %cleecode",
-            Language::Python => "  # cleecode",
+            Language::Octave => "  %qincode",
+            Language::Python => "  # qincode",
         }
     }
 
@@ -186,7 +186,7 @@ impl Language {
             // returns nothing, so nothing is echoed into the transcript, and it does the
             // "is matplotlib even imported" check where that check belongs.
             Language::Python => {
-                format!("_cleecode_pyws.close_figures({list}){}", self.marker())
+                format!("_qincode_pyws.close_figures({list}){}", self.marker())
             }
         }
     }
@@ -227,7 +227,7 @@ impl Language {
             Language::Octave => {
                 // `set(0, "currentfigure", n)` and not `figure(n)`, and this is not a
                 // stylistic preference: `figure(n)` on a figure that already exists *raises*
-                // it, which in Octave means setting `visible` back to "on". CleeCode's
+                // it, which in Octave means setting `visible` back to "on". Qincode's
                 // sessions run with `defaultfigurevisible` off precisely so no window ever
                 // opens — but that default only applies when a figure is created, so one
                 // `figure(n)` undoes it for good.
@@ -317,7 +317,7 @@ impl Language {
 /// A coding agent sitting at its own prompt in one of the terminals.
 ///
 /// The same shape as [`Language`], and for the same reason. Claude Code, opencode, codex and
-/// gemini are terminal programs, so CleeCode does not have to embed one — it already hosts real
+/// gemini are terminal programs, so Qincode does not have to embed one — it already hosts real
 /// ptys. What the rest of the program wants to know about them differs by a line each: which
 /// process names mean "that agent is running in here", how a file is named at its prompt, what
 /// to call it on screen. Written as four integrations that might converge later, it becomes four
@@ -434,7 +434,7 @@ impl Agent {
     /// The agent's own command name — what the drawer's tab is called, and the command the
     /// drawer runs to start it. Lower case, because it is the command you type.
     ///
-    /// It used to also name a built-in workspace: `clee -w claude` opened a tab of this name
+    /// It used to also name a built-in workspace: `qincode -w claude` opened a tab of this name
     /// running this command. Those four presets are gone — the drawer replaced them — so this is
     /// now purely the agent's own name, read only by the drawer and by `Agent::of_program`
     /// finding itself again in its own output.
@@ -465,7 +465,7 @@ impl Agent {
     /// on every frame it is drawn, and a program does not get installed while a screen is up.
     ///
     /// It decides only how the name is *drawn* — an agent that is not here is shown dim and said
-    /// to be missing, because the empty launcher is also where you find out what CleeCode knows
+    /// to be missing, because the empty launcher is also where you find out what Qincode knows
     /// how to run. It never removes a name from the list, and it is never the reason a start
     /// fails: the shell is the one that gets to say a command was not found.
     pub fn on_path(self) -> bool {
@@ -512,7 +512,7 @@ impl Agent {
     /// `holds_a_paste` is whether the program in the pane turned bracketed paste on. It decides
     /// whether anything multi-line may go at all: to a program that never asked, a newline is
     /// Enter, so pasting ten lines into it would send nine messages and the discipline this
-    /// whole feature is built on — *CleeCode never presses Enter for you* — would be broken by
+    /// whole feature is built on — *Qincode never presses Enter for you* — would be broken by
     /// the paste itself. Where it cannot be held, the reference goes alone; it says the same
     /// thing and the agent can read the file.
     pub fn context(&self, path: &str, what: &Context, holds_a_paste: bool) -> String {
@@ -555,7 +555,7 @@ pub enum Piece {
 /// One rule for both languages, which is what lets the editor's side of this be written once.
 /// The marker itself is shared — `%%` — and only the comment character in front of it differs,
 /// so `%% section` in Octave and `# %%` in Python are the same thing said twice. Both are what
-/// the surrounding worlds already write, so neither community has to learn a CleeCode
+/// the surrounding worlds already write, so neither community has to learn a Qincode
 /// convention to use the feature.
 pub fn is_cell_marker(line: &str) -> bool {
     let text = line.trim_start();
@@ -651,7 +651,7 @@ mod tests {
                 .run_file("/tmp/cell.py")
                 .starts_with("exec(open(\"/tmp/cell.py\").read())")
         );
-        // Everything CleeCode types carries its mark, so the transcript says who did it and the
+        // Everything Qincode types carries its mark, so the transcript says who did it and the
         // history panel can leave it out.
         for language in [Language::Octave, Language::Python] {
             for command in [
@@ -896,7 +896,7 @@ mod tests {
     }
 
     /// Where the pane never turned bracketed paste on, a newline in what we send *is* Enter —
-    /// so nothing multi-line is sent at all. CleeCode does not press Enter for you, and a paste
+    /// so nothing multi-line is sent at all. Qincode does not press Enter for you, and a paste
     /// that presses it nine times would be the loudest possible way of breaking that.
     #[test]
     fn nothing_multi_line_goes_to_a_prompt_that_cannot_hold_a_paste() {
@@ -978,7 +978,7 @@ mod tests {
         assert!(octave.ends_with(Language::Octave.marker()));
 
         let python = Language::Python.close_figures(&[3]);
-        assert_eq!(python, format!("_cleecode_pyws.close_figures(3){}", Language::Python.marker()));
+        assert_eq!(python, format!("_qincode_pyws.close_figures(3){}", Language::Python.marker()));
         // Through the hook's module rather than as an expression, so the prompt echoes nothing.
         assert!(!python.contains("plt.close"));
     }

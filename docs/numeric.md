@@ -1,11 +1,11 @@
 # Octave and Python, as an IDE
 
-CleeCode does not embed an interpreter. It starts the one you already have, in a terminal you can
+Qincode does not embed an interpreter. It starts the one you already have, in a terminal you can
 type into, and then watches it — so everything below is happening in a plain `octave` or `python3`
-session that you could have started yourself, and that keeps working the moment CleeCode is
+session that you could have started yourself, and that keeps working the moment Qincode is
 closed.
 
-That constraint is the reason for most of the design. In particular: **nothing CleeCode wants to
+That constraint is the reason for most of the design. In particular: **nothing Qincode wants to
 know is typed at your prompt.** Your transcript stays a record of what *you* did, and a busy
 interpreter is never interrupted mid-computation to answer a question about itself.
 
@@ -15,8 +15,8 @@ ships inside the binary. This page is the walkthrough.
 ## Starting
 
 ```bash
-clee -w octave      # an Octave prompt, already running
-clee -w pylab       # a Python one, in the active venv if there is one
+qincode -w octave      # an Octave prompt, already running
+qincode -w pylab       # a Python one, in the active venv if there is one
 ```
 
 Each opens one terminal window with two tabs — the interpreter, and a plain shell for `git` and
@@ -28,12 +28,12 @@ in whatever layout you are in, and it watches whichever session last ran somethi
 an interpreter you start yourself, in any terminal, however you started it.
 
 Nothing is installed and nothing is written to your home directory. The interpreter is handed the
-code and a path to write to through its environment; outside CleeCode, neither does anything. For
-Octave that goes through `OCTAVE_PATH` and a `PKG_ADD`, so any `octave` you type in a CleeCode
+code and a path to write to through its environment; outside Qincode, neither does anything. For
+Octave that goes through `OCTAVE_PATH` and a `PKG_ADD`, so any `octave` you type in a Qincode
 terminal reports its workspace and hands over its plots, exactly like the preset's does.
 
 On a machine with no display — a remote server over ssh — plots need **gnuplot** installed. It
-draws to a file and needs no X and no Qt; CleeCode picks it automatically when there is no
+draws to a file and needs no X and no Qt; Qincode picks it automatically when there is no
 display. With no toolkit at all, the panel says so from the first snapshot rather than letting
 `figure()` fail inside your script.
 
@@ -70,7 +70,7 @@ recognise. It fills in whenever a command finishes — including commands you ty
 prompt, since it is watching the session and not the editor.
 
 Under the table it lists the last few things you ran, when the pane is tall enough to hold them
-without cutting the table short. What CleeCode itself sent is left out: every such line ends in a
+without cutting the table short. What Qincode itself sent is left out: every such line ends in a
 marker comment, which is also how your transcript tells you a line was not yours.
 
 If the pane is too short for everything, it says how many rows it is not showing rather than
@@ -129,7 +129,7 @@ are the ones worth reading.
 Stopping does not take the keyboard, because you are about to type at the prompt.
 
 **Stepping is typed at the prompt where the session is waiting**: `dbstep` and `dbcont` in Octave,
-`n` and `c` at Python's `(Pdb)`. The status line says which. CleeCode offers no key for it, and
+`n` and `c` at Python's `(Pdb)`. The status line says which. Qincode offers no key for it, and
 that is deliberate in both languages for different reasons — driven from the editor's side Octave's
 stepping returns without an error and without moving, and Python's belongs to pdb, where a Python
 user already knows to look. A key that quietly does nothing is worse than no key.
@@ -159,7 +159,7 @@ be reached.
 
 ## When something is wrong
 
-`CLEECODE_DBG_LOG=/tmp/clee.log` makes both hooks say why they failed. Everything they do runs
+`CLEECODE_DBG_LOG=/tmp/qincode.log` makes both hooks say why they failed. Everything they do runs
 inside a `try` that must not break your REPL, which means a mistake in there has exactly one
 symptom: a panel that quietly stops changing. That variable turns the silence off.
 

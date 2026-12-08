@@ -156,7 +156,7 @@ impl Default for PaneStream {
 ///
 /// `mpv` writes its picture to stdout and its status line to stderr, and those are two buffers
 /// in front of one pty — so every so often the status line lands in the middle of a frame.
-/// Eight times in five hundred megabytes, measured in a plain pty with no CleeCode anywhere
+/// Eight times in five hundred megabytes, measured in a plain pty with no Qincode anywhere
 /// near it: this is `mpv`'s own doing and every terminal sees it.
 ///
 /// What every terminal then does is print the rest of the frame, because base64 is printable
@@ -1137,7 +1137,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn a_picture_in_a_file_is_read_from_it() {
-        let dir = std::env::temp_dir().join(format!("clee-graphics-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("qincode-graphics-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("six-bytes.rgb");
         std::fs::write(&path, [0xff, 0, 0, 0, 0xff, 0]).unwrap();
@@ -1165,7 +1165,7 @@ mod tests {
     #[test]
     fn a_delete_after_reading_is_only_obeyed_in_a_temporary_directory() {
         let dir =
-            std::env::current_dir().unwrap().join(format!("clee-keep-{}", std::process::id()));
+            std::env::current_dir().unwrap().join(format!("qincode-keep-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("six-bytes.rgb");
         std::fs::write(&path, [0xff, 0, 0, 0, 0xff, 0]).unwrap();
@@ -1185,7 +1185,7 @@ mod tests {
     #[test]
     fn a_picture_in_shared_memory_is_read_and_the_segment_unlinked() {
         for bare in [false, true] {
-            let slashed = format!("/clee-graphics-{}-{}", std::process::id(), u8::from(bare));
+            let slashed = format!("/qincode-graphics-{}-{}", std::process::id(), u8::from(bare));
             let created = std::ffi::CString::new(slashed.clone()).unwrap();
             // SAFETY: a nul-terminated name; the descriptor is closed below.
             let fd = unsafe {
@@ -1226,7 +1226,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn a_shared_memory_command_is_complete_even_though_it_says_more_follows() {
-        let name = base64::engine::general_purpose::STANDARD.encode("clee-graphics-absent");
+        let name = base64::engine::general_purpose::STANDARD.encode("qincode-graphics-absent");
         let command = format!("Ga=T,t=s,f=24,s=512,v=384,C=1,q=2,m=1;{name}");
         let mut decoder = Decoder::default();
         // Unsupported, not Nothing: the segment is not there, which is a picture that could not

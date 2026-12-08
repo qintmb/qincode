@@ -8,9 +8,9 @@ the archive beside it. The pieces here are the parts that are not derived at bui
   `@INSTALLED_SIZE@` filled in by the workflow. The Depends line is never edited by hand: it
   is read off the built binary with `ldd` and resolved to owning packages with `dpkg -S`, so
   it states what the binary links, not what somebody remembered it linking.
-- `clee.desktop` — the desktop entry, `Terminal=true` because clee *is* a terminal program.
+- `qincode.desktop` — the desktop entry, `Terminal=true` because qincode *is* a terminal program.
 
-The man page comes from `docs/clee.1` (gzipped into the package), the copyright file from the
+The man page comes from `docs/qincode.1` (gzipped into the package), the copyright file from the
 repository's `LICENSE`.
 
 What validates the package: the workflow prints `dpkg-deb --info` and `--contents` of the

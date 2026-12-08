@@ -277,11 +277,11 @@ def main():
     handshake = lonely.send("initialize", {"protocolVersion": "2025-06-18",
                                            "clientInfo": {"name": "drive_mcp", "version": "0"}})
     report.check("a bare `clee --mcp` completes the handshake",
-                 bool(handshake) and handshake.get("result", {}).get("serverInfo", {}).get("name") == "clee",
+                 bool(handshake) and handshake.get("result", {}).get("serverInfo", {}).get("name") == "qincode",
                  note=repr(handshake))
     outside, failed = lonely.tool("open_files")
     report.check("outside a session the tools say so instead of guessing",
-                 failed and "not inside a CleeCode session" in str(outside),
+                 failed and "not inside a Qincode session" in str(outside),
                  note=repr(outside))
     still_there = lonely.send("ping")
     report.check("and the server is still answering afterwards",

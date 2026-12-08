@@ -1,4 +1,4 @@
-# CleeCode + Octave: workspace panel and docked plots
+# Qincode + Octave: workspace panel and docked plots
 
 Prepared 2026-08-20 in a separate session, on Octave 11.3.0 (Homebrew, macOS arm64).
 Everything below marked *measured* was run against a real interactive Octave in a PTY,
@@ -10,7 +10,7 @@ Repo state this was written against: `master` @ `1c6a6f5` (0.6.2).
 
 ## 1. Why not the obvious approach
 
-The tempting way to read the workspace is to type `whos` into the Octave prompt CleeCode
+The tempting way to read the workspace is to type `whos` into the Octave prompt Qincode
 already knows how to write to (`app.rs:3661` does exactly this for `run(...)`). Don't: it
 pollutes the user's transcript, it fights whatever they are half-way through typing, and it
 does nothing while the interpreter is busy.
@@ -90,19 +90,19 @@ every other. A cell array is always an array, empty included. Don't "simplify" t
 
 ## 5. Installing the hook
 
-The user may start Octave by typing `octave` themselves, so CleeCode cannot pass flags.
+The user may start Octave by typing `octave` themselves, so Qincode cannot pass flags.
 Env-gated block in `~/.octaverc`, inert everywhere else:
 
 ```matlab
-## --- CleeCode: workspace panel ---
+## --- Qincode: workspace panel ---
 if (! isempty (getenv ("CLEECODE_OCTAVE_WS")))
   addpath (getenv ("CLEECODE_OCTAVE_LIB"));
-  cleecode_ws (getenv ("CLEECODE_OCTAVE_WS"));
+  qincode_ws (getenv ("CLEECODE_OCTAVE_WS"));
 endif
-## --- end CleeCode ---
+## --- end Qincode ---
 ```
 
-*Measured*: inside CleeCode's env the hook installs itself and the panel data appears with
+*Measured*: inside Qincode's env the hook installs itself and the panel data appears with
 the user having typed nothing but `octave`; in a normal terminal the block produces no
 output and no error.
 
@@ -113,7 +113,7 @@ prompts each drive their own panel.
 ## 6. Docked plots — feasible, with one honest caveat
 
 Reparenting a live Qt figure window into a TUI is not possible. What *is* possible is a
-raster hand-off, and CleeCode already has every piece:
+raster hand-off, and Qincode already has every piece:
 
 - `set(0, "defaultfigurevisible", "off")` — no OS window ever appears;
 - the **same idle hook** prints each figure to PNG (*measured*: works from inside the hook);
@@ -132,7 +132,7 @@ tab with its own nav bar, exactly like PDF / Markdown / PNG. `Preview` already c
 
 **But a plot tab should not zoom the way a PDF tab zooms**, and this is the whole point.
 PDF zoom is raster zoom: rasterise bigger, scroll around. For a figure you can instead push
-the zoom *back into Octave* as `xlim`/`ylim` (or `view` for 3-D) and re-print — CleeCode
+the zoom *back into Octave* as `xlim`/`ylim` (or `view` for 3-D) and re-print — Qincode
 already knows how to write to that prompt (`app.rs:3661`). The difference is not cosmetic:
 
 - raster zoom magnifies pixels, and the axis labels stay wrong — they still describe the
@@ -144,7 +144,7 @@ Same argument for pane resize: don't scale a fixed PNG, re-print at the pane's a
 size (`figure position` + `-r`). Octave is a rasteriser that can be asked for the exact size
 wanted — poppler, for PDFs, is used the same way.
 
-This makes the plot tab the first **bidirectional** preview in CleeCode: every other tab
+This makes the plot tab the first **bidirectional** preview in Qincode: every other tab
 only reads a file. Worth designing for deliberately rather than discovering later.
 
 Fallback, and it matters: if the Octave session that produced the figure is gone, the round
@@ -174,7 +174,7 @@ real window, the factor form does not.
 
 ### Mouse
 
-CleeCode already has the drag framework — `DragTarget` in `app.rs:668` with press/drag/release
+Qincode already has the drag framework — `DragTarget` in `app.rs:668` with press/drag/release
 state, plus scroll — so plot navigation is two new variants (`PlotPan`, `PlotZoomRect`) rather
 than new machinery. With the mouse the nav can match the GUI properly: drag to pan, wheel to
 zoom, rubber-band rectangle to zoom to a region, drag to rotate in 3-D.
@@ -213,12 +213,12 @@ print (f, "-dpng", sprintf ("-r%d", dpi), file);
 pane's true pixel size on resize.
 
 One subtlety on wheel zoom: `zoom(factor)` scales about the axes **centre**. Zooming about the
-cursor — which is what feels right — means computing the new `xlim`/`ylim` in CleeCode from the
+cursor — which is what feels right — means computing the new `xlim`/`ylim` in Qincode from the
 cursor's data coordinate and sending those instead. The sidecar has everything needed for it.
 
 Two things Octave itself does **not** have, so "exactly like the GUI" does not include them:
 `datacursormode` and `clipboard` are both absent in 11.3 (checked with `exist`). If data tips
-are wanted later they would be a CleeCode invention, not a port — feasible, since the line
+are wanted later they would be a Qincode invention, not a port — feasible, since the line
 data is one `get(h,"XData")` away, but it is new design, not parity.
 
 **Binary matters, and it is counter-intuitive.** On this Mac:
@@ -238,7 +238,7 @@ command-boundary trigger so each figure is printed once per command instead.
 
 ## 7. Proposed built-in `octave` workspace
 
-`clee -w octave` should open something that reads like the Octave IDE. The plumbing already
+`qincode -w octave` should open something that reads like the Octave IDE. The plumbing already
 exists: `workspace::default_workspace(root)` is a built-in, `is_default()` gates it, and
 `WorkspaceTab { name, startup_command }` is exactly the right shape.
 
@@ -248,19 +248,19 @@ Sketch:
 - terminal 2, tab `workspace` — a viewer tailing the snapshot JSON.
 
 The viewer-in-a-terminal is the cheap route: no new panel type, and the Workspace TOML
-already carries it, so `clee -w octave` can ship before any panel work. The trade-off is
+already carries it, so `qincode -w octave` can ship before any panel work. The trade-off is
 that a terminal cannot be docked, resized or focused like a real panel — so if the workspace
 view ends up wanting the same treatment as plots (its own tab, its own chrome), the JSON
 contract in §4 does not change. It was kept independent of the presentation on purpose.
 
 Between them, the two halves give the Octave IDE layout: prompt, workspace, and figures as
-tabs — which is what `clee -w octave` is for.
+tabs — which is what `qincode -w octave` is for.
 
 ## 8. Files
 
 ```
-  assets/octave/cleecode_ws.m        install / remove the hook
-  assets/octave/cleecode_ws_tick.m   the hook: change detection + JSON snapshot
+  assets/octave/qincode_ws.m        install / remove the hook
+  assets/octave/qincode_ws_tick.m   the hook: change detection + JSON snapshot
   assets/octave/wsinfo.m             standalone `whos` with min/max, useful on its own
   scripts/ide/octave_ws_test.py       11 commands, one at a time — the real regression test
   scripts/ide/octave_ws_e2e.py          burst behaviour and transcript cleanliness

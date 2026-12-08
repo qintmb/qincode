@@ -30,7 +30,7 @@ impl Clipboard {
     /// and forwarding goes away — untrusted `-X` expires after twenty minutes by default, and a
     /// dropped link does it sooner. When it goes, libxcb's fatal-IO handler calls `exit()`: no
     /// unwinding, no panic to catch, and none of the teardown in `main` that puts the terminal
-    /// back. What is left is a shell on top of CleeCode's last frame with mouse reporting still
+    /// back. What is left is a shell on top of Qincode's last frame with mouse reporting still
     /// on, spraying `35;colonna;riga M` at every twitch of the pointer. Reported from a real
     /// session on 2026-08-22.
     ///

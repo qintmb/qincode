@@ -1,23 +1,23 @@
 [package]
-name = "cleecode"
+name = "qincode"
 version = "0.30.2"
 edition = "2024"
 description = "A terminal IDE: editor with a file-tree sidebar, embedded terminals, syntax highlighting and a run button"
 authors = ["Matteo Savoia"]
 license = "MIT"
 readme = "README.md"
-repository = "https://github.com/msavox/cleecode"
-homepage = "https://cleecode.marunja.com"
+repository = "https://github.com/qintmb/qincode"
+homepage = "https://github.com/qintmb/qincode"
 keywords = ["editor", "terminal", "tui", "ide", "ratatui"]
 categories = ["text-editors", "command-line-utilities"]
-# Screenshots, the demo GIF and CI config aren't needed to build; docs/clee.1 is, because the
+# Screenshots, the demo GIF and CI config aren't needed to build; docs/qincode.1 is, because the
 # Homebrew formula installs the man page from the source tree. assets/ must stay too: the font is
 # include_bytes!-ed into the binary for --install-font, so excluding it breaks the build.
 exclude = ["docs/screenshots/", "docs/demo.gif", "docs/social-preview.png", ".github/"]
 
-# The crate stays "cleecode" but the built command is the shorter "clee".
+# The crate and the command are one name, "qincode".
 [[bin]]
-name = "clee"
+name = "qincode"
 path = "src/main.rs"
 
 [dependencies]
@@ -61,7 +61,7 @@ two-face = { version = "0.5.2", default-features = false, features = ["syntect-f
 vt100 = "0.16.2"
 
 # Unix-only: one call, `tcgetattr` on a pty master, to ask whether the shell in a pane has put
-# the terminal into raw mode — which is how CleeCode tells "a prompt is reading keys" from "the
+# the terminal into raw mode — which is how Qincode tells "a prompt is reading keys" from "the
 # rc is still running". portable-pty already compiles libc, so this adds no crate and no build
 # time; it only makes the dependency one this code states for itself.
 [target.'cfg(unix)'.dependencies]
@@ -78,7 +78,7 @@ winreg = "0.52.0"
 # Previews do real arithmetic — decoding a 4K photograph, resampling it to the pane — inside
 # `image`, and unoptimised that is tens of times slower: `cargo run` took seconds to show a
 # picture that the release build shows in a tenth of one, which is long enough to look like a
-# bug in CleeCode rather than in the build profile. Dependencies rarely need stepping through,
+# bug in Qincode rather than in the build profile. Dependencies rarely need stepping through,
 # so they are compiled properly; our own code stays debuggable and quick to rebuild.
 [profile.dev.package."*"]
 opt-level = 2

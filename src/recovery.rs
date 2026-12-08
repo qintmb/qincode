@@ -1,15 +1,15 @@
 //! Copies of unsaved buffers, kept where they survive the process, and the offer to put them
 //! back at the next start.
 //!
-//! CleeCode's README says *it does not close on you*, and the panic shield in `main.rs` is most
+//! Qincode's README says *it does not close on you*, and the panic shield in `main.rs` is most
 //! of that promise: a bug anywhere in a frame costs a status line, not the session. What the
 //! shield cannot catch is the process not being there any more — `kill -9`, a stack overflow (no
 //! unwinding, no `catch_unwind`), a machine losing power, a terminal emulator taking its children
 //! with it when it dies. Every one of those ends the editor between one keystroke and the next,
 //! and until this existed everything unsaved went with it.
 //!
-//! So: a copy of each dirty buffer, written every few seconds, into a directory the next CleeCode
-//! reads. This is the one piece of CleeCode's runtime state that belongs in the **config**
+//! So: a copy of each dirty buffer, written every few seconds, into a directory the next Qincode
+//! reads. This is the one piece of Qincode's runtime state that belongs in the **config**
 //! directory rather than in the temp dir. `mcp::sessions_root` chose the temp dir precisely
 //! because a session directory means nothing once the process is gone; the reasoning inverts
 //! here, because meaning something once the process is gone is the entire point. `panic.log`
@@ -34,7 +34,7 @@
 //! Named buffers are keyed by their canonical path, so the copy follows the file rather than the
 //! tab. Unnamed ones are keyed by the pid that wrote them and a per-buffer number, because there
 //! is nothing else to key them by — and they are the reason this module has an unnamed case at
-//! all. A never-saved buffer is the only work in CleeCode that dies *without a trace*: the resume
+//! all. A never-saved buffer is the only work in Qincode that dies *without a trace*: the resume
 //! written on exit keeps `last_open_files`, and `main.rs` builds that list with
 //! `filter_map(|e| e.path.clone())`, which drops every buffer that has no path. Nothing else
 //! anywhere remembered they existed.
@@ -45,12 +45,12 @@ use std::time::SystemTime;
 /// The suffix every recovery file carries, and the only thing in the directory that is read.
 ///
 /// It also keeps `settings::write_atomic`'s scratch file out of the way: that lands as
-/// `.<name>.clee<pid>.tmp` beside its target, so a half-written copy never matches.
+/// `.<name>.qincode<pid>.tmp` beside its target, so a half-written copy never matches.
 pub const SUFFIX: &str = ".clee-recovery";
 
 /// The first line of every copy. Versioned because the format is on somebody's disk and a later
-/// CleeCode has to be able to tell an older file from one it cannot read.
-const HEADER: &str = "clee-recovery 1 ";
+/// Qincode has to be able to tell an older file from one it cannot read.
+const HEADER: &str = "qincode-recovery 1 ";
 
 /// Where the copies live. `None` on a machine with no config directory, which costs recovery and
 /// nothing else — the same stance `Settings` and `workspace` take.
@@ -152,7 +152,7 @@ fn header(original: Option<&Path>, id: u64) -> String {
 
 /// What a header line says: the buffer's file, or the pid of the session that owned the unnamed
 /// buffer. `None` for anything this version cannot read, which is left on disk untouched rather
-/// than deleted — a copy a newer CleeCode wrote is that CleeCode's to deal with.
+/// than deleted — a copy a newer Qincode wrote is that Qincode's to deal with.
 fn parse_header(line: &str) -> Option<(Option<PathBuf>, Option<u32>)> {
     let rest = line.strip_prefix(HEADER)?;
     if let Some(path) = rest.strip_prefix("file ") {
@@ -165,7 +165,7 @@ fn parse_header(line: &str) -> Option<(Option<PathBuf>, Option<u32>)> {
 
 /// Writes one buffer's copy, replacing the one already there.
 ///
-/// Atomic like every other file CleeCode writes, and for a sharper reason than usual: this file
+/// Atomic like every other file Qincode writes, and for a sharper reason than usual: this file
 /// exists to be read by a process that starts after this one died, and the moment it is most
 /// likely to die is the moment it is doing work. A plain write truncates first, so a crash
 /// mid-copy would leave the recovery file holding half a buffer — a safety net that hands back
@@ -235,7 +235,7 @@ pub fn sweep_own_unnamed() {
 /// Whether the copy is older than the file it is a copy of.
 ///
 /// A file saved by something else since the copy was taken — another editor, a formatter, a
-/// branch switched underneath, or an earlier CleeCode that did get to save — makes the copy
+/// branch switched underneath, or an earlier Qincode that did get to save — makes the copy
 /// yesterday's text. Offering it would mean putting the older of two versions in front of
 /// somebody as though it were the newer one, which is the one thing a recovery offer must never
 /// do. A file that is *gone* is not stale: then the copy is all there is left of it.
@@ -246,7 +246,7 @@ fn is_stale(original: &Path, saved: SystemTime) -> bool {
     }
 }
 
-/// Everything worth offering when CleeCode starts in `root`, newest copy first.
+/// Everything worth offering when Qincode starts in `root`, newest copy first.
 ///
 /// Reading is also tidying, because there is no other moment that has the whole directory in
 /// front of it: a stale copy is removed wherever its file lives, this project or another, rather
@@ -255,9 +255,9 @@ fn is_stale(original: &Path, saved: SystemTime) -> bool {
 ///
 /// Three kinds of entry are deliberately left where they are. A live named copy for a file
 /// outside this project belongs to a session that will open that project. An unnamed copy whose
-/// pid is still alive belongs to a CleeCode that is running right now — offering it would hand
+/// pid is still alive belongs to a Qincode that is running right now — offering it would hand
 /// one window the buffer another window is still typing into. And a header this version cannot
-/// parse belongs to a newer CleeCode.
+/// parse belongs to a newer Qincode.
 ///
 /// The one exception is an unnamed copy carrying *our own* pid, which cannot be ours — we have
 /// written nothing yet. Pids come round again, so it is a dead predecessor's, and the name it
@@ -390,7 +390,7 @@ mod tests {
         assert_eq!(original, Some(awkward));
 
         // Anything this version does not understand is not a copy it may delete.
-        assert!(parse_header("clee-recovery 9 file /x").is_none());
+        assert!(parse_header("qincode-recovery 9 file /x").is_none());
         assert!(parse_header("hello").is_none());
     }
 
@@ -422,7 +422,8 @@ mod tests {
     /// handing that back as "your unsaved work" would quietly undo whatever happened in between.
     #[test]
     fn a_copy_older_than_the_file_it_copies_is_not_worth_offering() {
-        let dir = std::env::temp_dir().join(format!("clee_recovery_stale_{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("qincode_recovery_stale_{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("source.txt");

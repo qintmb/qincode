@@ -53,7 +53,7 @@ fn insert_with_priority(map: &mut HashMap<PathBuf, FileStatus>, path: PathBuf, s
 /// This is the whole of a bug that made the sidebar's git dots invisible for anyone who opened a
 /// project the ordinary way. `git status` reports paths relative to the top of the repository, so
 /// they used to be filed as `toplevel/rel` — absolute. The tree builds its paths from the root it
-/// was given, and running `clee` in a directory gives it `.`, so its rows are `./main.rs`. Every
+/// was given, and running `qincode` in a directory gives it `.`, so its rows are `./main.rs`. Every
 /// lookup missed, every row drew no dot, and nothing anywhere said why: an editor whose git marks
 /// are simply absent looks exactly like a repository with nothing changed in it.
 ///
@@ -176,12 +176,12 @@ mod tests {
     fn a_status_line_is_filed_the_way_the_tree_spells_it() {
         let base = Path::new("/home/ada/project");
 
-        // Opened as ".", which is what running `clee` in a directory does. This is the case that
+        // Opened as ".", which is what running `qincode` in a directory does. This is the case that
         // was broken: the dot was filed under the absolute path and looked up under `./main.rs`.
         let key = key_for(Path::new("."), base, Path::new("/home/ada/project/src/main.rs"));
         assert_eq!(key, Some(PathBuf::from("./src/main.rs")));
 
-        // Opened by name, which is what the tests and a `clee ~/project` do.
+        // Opened by name, which is what the tests and a `qincode ~/project` do.
         let key = key_for(base, base, Path::new("/home/ada/project/src/main.rs"));
         assert_eq!(key, Some(PathBuf::from("/home/ada/project/src/main.rs")));
 

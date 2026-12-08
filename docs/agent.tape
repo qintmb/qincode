@@ -38,7 +38,7 @@
 # 1. The folder's trust dialog. Claude Code asks, once per directory, whether you trust what is
 #    in it — and this directory was made forty seconds ago by the tape itself. It is a question
 #    about a folder, not about the edit, and answering it on camera would be a wall of text in a
-#    drawer that has nothing to do with CleeCode. So the tape starts `claude` once in the fixture
+#    drawer that has nothing to do with Qincode. So the tape starts `claude` once in the fixture
 #    while hidden, answers it, and leaves. The cost is one entry per take in the recorder's own
 #    ~/.claude.json, naming a temporary directory that no longer exists; `claude project purge
 #    <path>` removes one if the clutter bothers you.
@@ -53,7 +53,8 @@
 # ---- Getting the keyboard back out of the drawer ----------------------------------------------
 #
 # A focused agent has first claim on Ctrl, for the same reason a focused shell does — it needs
-# its own Ctrl+C — so once claude is running, Ctrl+P is claude's and the palette is out of reach.
+# its own Ctrl+C — so once claude is running, Ctrl+P is claude's. The palette itself is Cmd+P now, which
+# an agent never sees; vhs cannot send it either, so here too it is out of reach.
 # The way out is Ctrl+Alt+Left, which moves the focus one frame to the left and is the one route
 # vhs can actually send: Ctrl+Tab and every Ctrl+Shift chord are beyond it, as demo.tape explains.
 
@@ -67,7 +68,7 @@ Set Height 1000
 Set Padding 12
 Set Framerate 20
 
-# Off camera. Same throwaway config and same `clee` on PATH as demo.tape, then the fixture.
+# Off camera. Same throwaway config and same `qincode` on PATH as demo.tape, then the fixture.
 Hide
 # Recorded from inside a Claude Code session, this shell carries that session's markers, and the
 # agent started below would inherit them and print a warning about transcripts across the top of
@@ -76,7 +77,7 @@ Type `unset $(env | sed -n 's/^\(CLAUDE[A-Z_]*\)=.*/\1/p')`
 Enter
 Type "export XDG_CONFIG_HOME=$(mktemp -d) BIN=$(mktemp -d)"
 Enter
-Type "ln -sf $PWD/target/release/clee $BIN/clee && export PATH=$BIN:$PATH"
+Type "ln -sf $PWD/target/release/qincode $BIN/qincode && export PATH=$BIN:$PATH"
 Enter
 
 # The fixture: two functions and two Italian comments, which is exactly one small job to ask for.
@@ -123,9 +124,9 @@ Enter
 Sleep 1s
 Show
 
-# `clee .` with the path spelled out: no splash. Deliberate — the splash is docs/demo.tape's
+# `qincode .` with the path spelled out: no splash. Deliberate — the splash is docs/demo.tape's
 # opening shot and this tape has sixty seconds to spend on something else.
-Type "clee ."
+Type "qincode ."
 Enter
 Sleep 4s
 
@@ -152,7 +153,7 @@ Sleep 1.2s
 Up
 Sleep 2s
 
-# ---- claude, started for real, with `clee --mcp` already registered ---------------- ~14s
+# ---- claude, started for real, with `qincode --mcp` already registered ---------------- ~14s
 Enter
 Sleep 14s
 
@@ -168,7 +169,7 @@ Sleep 6s
 
 # ---- Back to the buffer, to watch the edit arrive in it ---------------------------- ~18s
 #      This is the shot the whole tape exists for: nobody saves, nobody reloads, nobody switches
-#      window. The file changes on disk under a clean buffer, CleeCode picks it up, and the lines
+#      window. The file changes on disk under a clean buffer, Qincode picks it up, and the lines
 #      that arrived are lit in the gutter and behind the text until you type over them.
 #
 #      Twelve seconds is what the model took on the take that shipped, and it is the number most

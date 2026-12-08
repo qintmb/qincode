@@ -98,7 +98,7 @@ pub fn upload_candidates(text: &str) -> Vec<PathBuf> {
 /// Whether a paste looks like a file drop whose files are somewhere else.
 ///
 /// `parse_dropped_paths` keeps only what exists on *this* machine, so dragging a file onto a
-/// CleeCode running over ssh yields nothing at all — the path is real, just not here. Silence is
+/// Qincode running over ssh yields nothing at all — the path is real, just not here. Silence is
 /// the worst answer to that, so this recognises the shape of a dropped path without requiring it
 /// to exist: absolute, one per line, and nothing that looks like prose.
 pub fn looks_like_dropped_paths(text: &str) -> bool {
@@ -440,7 +440,7 @@ mod tests {
     /// is the failure this rules out.
     #[test]
     fn only_a_paste_made_entirely_of_paths_is_a_drop() {
-        let dir = std::env::temp_dir().join(format!("clee_dnd_upload_{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("qincode_dnd_upload_{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let key = dir.join("id_ed25519");
         std::fs::write(&key, "x").unwrap();
@@ -462,7 +462,7 @@ mod tests {
     /// can say, which is why this is a fallback rather than the rule.
     #[test]
     fn an_unquoted_path_with_spaces_is_still_one_file() {
-        let dir = std::env::temp_dir().join(format!("clee_dnd_spaces_{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("qincode_dnd_spaces_{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("two words.txt");
         std::fs::write(&file, "x").unwrap();
@@ -548,7 +548,7 @@ pub fn open_with_the_desktop(path: &std::path::Path) -> Result<(), String> {
     std::process::Command::new(program)
         .args(before)
         .arg(path)
-        // Detached from CleeCode's own streams: an opener that printed to stdout would print
+        // Detached from Qincode's own streams: an opener that printed to stdout would print
         // over the editor, and one that waited on stdin would wait for ever.
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())

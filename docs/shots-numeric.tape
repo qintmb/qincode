@@ -31,7 +31,7 @@ Set Height 900
 Set Padding 12
 
 Hide
-Type "export XDG_CONFIG_HOME=$(mktemp -d) && CLEE=$PWD/target/release/clee && SHOTS=$(mktemp -d) && cp examples/celle.m examples/calcola.m $SHOTS/ && cd $SHOTS && clear"
+Type "export XDG_CONFIG_HOME=$(mktemp -d) && CLEE=$PWD/target/release/qincode && SHOTS=$(mktemp -d) && cp examples/celle.m examples/calcola.m $SHOTS/ && cd $SHOTS && clear"
 Enter
 Sleep 1s
 Show

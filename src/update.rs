@@ -1,7 +1,7 @@
 //! The update check: "a new version is out", said once, quietly, and only ever acted on when
 //! asked.
 //!
-//! CleeCode does not phone home. What runs here asks GitHub — which is already the channel
+//! Qincode does not phone home. What runs here asks GitHub — which is already the channel
 //! every release ships through — what the latest release is, and that is the whole
 //! conversation: nothing of the user's is sent, nothing is downloaded, nothing is installed
 //! *unless they say so*, every failure is silence, and one setting turns it all off. The
@@ -24,7 +24,7 @@ use std::sync::mpsc::Sender;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 /// The one thing asked of the network, and the address it is asked at.
-const LATEST_URL: &str = "https://api.github.com/repos/msavox/cleecode/releases/latest";
+const LATEST_URL: &str = "https://api.github.com/repos/msavox/qincode/releases/latest";
 
 /// How long after startup the first (and only) ask of a session waits. The shells, the LSP and
 /// the first frame all outrank news about a version that will still be new in ten seconds.
@@ -74,8 +74,8 @@ pub fn install_method(exe: &Path) -> InstallMethod {
 ///
 /// The path has to be resolved first, and that is the whole of this function. On macOS
 /// `current_exe` hands back the path the program was invoked by, symlinks and all — and
-/// Homebrew's `clee` is exactly that: `/opt/homebrew/bin/clee` pointing into
-/// `../Cellar/clee/<version>/bin/clee`. Tested unresolved it has no `Cellar` component, so
+/// Homebrew's `qincode` is exactly that: `/opt/homebrew/bin/qincode` pointing into
+/// `../Cellar/qincode/<version>/bin/qincode`. Tested unresolved it has no `Cellar` component, so
 /// every Homebrew install on macOS read as `Other` and was told a new version exists without
 /// ever being offered the one command that would fetch it. Linux never showed this because
 /// `current_exe` there reads `/proc/self/exe`, which is already resolved.
@@ -94,8 +94,8 @@ pub fn running_install_method() -> InstallMethod {
 /// source build has nothing to upgrade to.
 pub fn upgrade_command(method: InstallMethod) -> Option<&'static [&'static str]> {
     match method {
-        InstallMethod::Brew => Some(&["brew", "upgrade", "clee"]),
-        InstallMethod::Scoop => Some(&["scoop", "update", "clee"]),
+        InstallMethod::Brew => Some(&["brew", "upgrade", "qincode"]),
+        InstallMethod::Scoop => Some(&["scoop", "update", "qincode"]),
         InstallMethod::Source | InstallMethod::Other => None,
     }
 }
@@ -265,7 +265,7 @@ pub fn spawn_check(tx: Sender<UpdateEvent>, update_check_setting: bool) {
 ///
 /// `curl` as a subprocess rather than an HTTP stack in the binary — the reason is in this
 /// module's own header, and it is the same reason both callers share this one function: there is
-/// exactly one address CleeCode ever asks anything of, and one place that asks it.
+/// exactly one address Qincode ever asks anything of, and one place that asks it.
 fn latest_tag() -> Option<String> {
     let output = std::process::Command::new("curl")
         .args(["-fsSL", "--max-time", "8", LATEST_URL])
@@ -287,7 +287,7 @@ fn latest_tag() -> Option<String> {
 /// your own", and this is not on its own.
 ///
 /// What it keeps is `disabled_by_env`, checked by the caller, because that one is not a
-/// preference: it is how somebody packaging CleeCode turns the network off for good.
+/// preference: it is how somebody packaging Qincode turns the network off for good.
 ///
 /// And unlike the quiet one it always answers. A menu row that sometimes says nothing at all is
 /// indistinguishable from a menu row that is broken.
@@ -392,17 +392,21 @@ mod tests {
     #[test]
     fn the_install_method_is_read_off_the_executable_path() {
         let of = |p: &str| install_method(&PathBuf::from(p));
-        assert_eq!(of("/opt/homebrew/Cellar/clee/0.24.2/bin/clee"), InstallMethod::Brew);
+        assert_eq!(of("/opt/homebrew/Cellar/qincode/0.24.2/bin/qincode"), InstallMethod::Brew);
         assert_eq!(
-            of("/home/linuxbrew/.linuxbrew/Cellar/clee/0.24.2/bin/clee"),
+            of("/home/linuxbrew/.linuxbrew/Cellar/qincode/0.24.2/bin/qincode"),
             InstallMethod::Brew
         );
-        assert_eq!(of(r"C:\Users\x\scoop\shims\clee.exe"), InstallMethod::Scoop);
-        assert_eq!(of(r"C:\Users\x\Scoop\apps\clee\current\clee.exe"), InstallMethod::Scoop);
-        assert_eq!(of("/Users/x/GitHub/cleecode/target/release/clee"), InstallMethod::Source);
-        assert_eq!(of("/Users/x/GitHub/cleecode/target/debug/clee"), InstallMethod::Source);
-        assert_eq!(of("/usr/local/bin/clee"), InstallMethod::Other);
-        assert_eq!(of("/home/x/mytarget/clee"), InstallMethod::Other, "component, not substring");
+        assert_eq!(of(r"C:\Users\x\scoop\shims\qincode.exe"), InstallMethod::Scoop);
+        assert_eq!(of(r"C:\Users\x\Scoop\apps\qincode\current\qincode.exe"), InstallMethod::Scoop);
+        assert_eq!(of("/Users/x/GitHub/qincode/target/release/qincode"), InstallMethod::Source);
+        assert_eq!(of("/Users/x/GitHub/qincode/target/debug/qincode"), InstallMethod::Source);
+        assert_eq!(of("/usr/local/bin/qincode"), InstallMethod::Other);
+        assert_eq!(
+            of("/home/x/mytarget/qincode"),
+            InstallMethod::Other,
+            "component, not substring"
+        );
     }
 
     /// The shape Homebrew actually installs on macOS: a symlink in `bin` pointing into the
@@ -411,22 +415,22 @@ mod tests {
     #[test]
     fn a_symlink_into_the_cellar_is_still_a_homebrew_install() {
         let root = std::env::temp_dir().join(format!(
-            "clee-install-method-{}-{:?}",
+            "qincode-install-method-{}-{:?}",
             std::process::id(),
             std::thread::current().id()
         ));
-        let cellar = root.join("Cellar/clee/0.28.0/bin");
+        let cellar = root.join("Cellar/qincode/0.28.0/bin");
         let bin = root.join("bin");
         std::fs::create_dir_all(&cellar).expect("a scratch Cellar must be creatable");
         std::fs::create_dir_all(&bin).expect("a scratch bin must be creatable");
-        let real = cellar.join("clee");
+        let real = cellar.join("qincode");
         std::fs::write(
             &real,
             b"#!/bin/sh
 ",
         )
         .expect("a stand-in binary must be writable");
-        let link = bin.join("clee");
+        let link = bin.join("qincode");
         let _ = std::fs::remove_file(&link);
         #[cfg(unix)]
         std::os::unix::fs::symlink(&real, &link).expect("the symlink must be creatable");
@@ -469,8 +473,11 @@ mod tests {
     /// non-interactive command without sudo. The others get told, never acted for.
     #[test]
     fn only_brew_and_scoop_offer_to_run_the_upgrade() {
-        assert_eq!(upgrade_command(InstallMethod::Brew), Some(&["brew", "upgrade", "clee"][..]));
-        assert_eq!(upgrade_command(InstallMethod::Scoop), Some(&["scoop", "update", "clee"][..]));
+        assert_eq!(upgrade_command(InstallMethod::Brew), Some(&["brew", "upgrade", "qincode"][..]));
+        assert_eq!(
+            upgrade_command(InstallMethod::Scoop),
+            Some(&["scoop", "update", "qincode"][..])
+        );
         assert_eq!(upgrade_command(InstallMethod::Source), None);
         assert_eq!(upgrade_command(InstallMethod::Other), None);
     }

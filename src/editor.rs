@@ -281,7 +281,7 @@ impl Editor {
     /// The folder this name would be written into, when that folder is not there.
     ///
     /// `None` means the name can be saved: either the file already exists, or the directory
-    /// around it does. A bare name — `clee -e notes.txt` — counts as the directory we were
+    /// around it does. A bare name — `qincode -e notes.txt` — counts as the directory we were
     /// started in, because `Path::new("notes.txt").parent()` is the *empty* path, which is a
     /// directory nowhere and would make every file typed by name alone look homeless.
     pub fn missing_dir(path: &std::path::Path) -> Option<PathBuf> {
@@ -332,7 +332,7 @@ impl Editor {
                 }
             }
             // A name that is not on disk yet is how a file is started, not a file that failed to
-            // open: `clee -e notes.txt` means write that. It opens as an empty buffer under that
+            // open: `qincode -e notes.txt` means write that. It opens as an empty buffer under that
             // name, writable, and nothing is created until the first save — no `touch` here, so
             // opening the wrong name and quitting leaves the directory exactly as it was. The
             // buffer is deliberately not dirty: there is nothing in it to lose, and the quit
@@ -926,7 +926,7 @@ impl Editor {
     /// for writing one: a block dragged across ragged text would otherwise fill the short lines
     /// with trailing whitespace the user never typed, on every keystroke.
     ///
-    /// One checkpoint for the whole column, so a keystroke costs one snapshot and one Ctrl+Z
+    /// One checkpoint for the whole column, so a keystroke costs one snapshot and one Cmd+Z
     /// takes back all of the lines it wrote — N nested inserts would push N copies of the file.
     fn insert_char_block(&mut self, ch: char) {
         let Some((first, last, col)) = self.block_write_span() else { return };
@@ -1754,7 +1754,7 @@ impl Editor {
     /// pointing at it — which is why there is one of these rather than one per caller.
     ///
     /// A "word" here is a run of alphanumerics and underscores, which is an identifier in every
-    /// language CleeCode can start a server for. It is not the language's own idea of one — `-`
+    /// language Qincode can start a server for. It is not the language's own idea of one — `-`
     /// in Lisp, `$` in shell, `!` after a Rust macro — and it does not need to be: the server is
     /// asked about a *position*, and this only decides what the box is prefilled with.
     pub fn word_at_cursor(&self) -> Option<(usize, usize)> {
@@ -3035,7 +3035,7 @@ mod tests {
         ed.insert_char_pairs('Y', true);
         assert_eq!(ed.rope.to_string(), "abcdXYef\nGH\nijklXYmn");
 
-        // One Ctrl+Z per keystroke, not one per line.
+        // One Cmd+Z per keystroke, not one per line.
         assert!(ed.undo());
         assert_eq!(ed.rope.to_string(), "abcdXef\nGH\nijklXmn");
         assert!(ed.undo());
@@ -3544,7 +3544,7 @@ mod tests {
     /// The other half of the read-only rule above, and the reason it has to be told apart from a
     /// read error: a file that is not there yet is a file being started. It opens writable and
     /// empty, and — the part worth pinning — it is still not on disk when the buffer is open.
-    /// `clee -e` on a mistyped name must leave the directory as it found it.
+    /// `qincode -e` on a mistyped name must leave the directory as it found it.
     #[test]
     fn a_name_not_on_disk_opens_writable_and_creates_nothing_until_saved() {
         let dir = std::env::temp_dir().join(format!("clicode_new_{}", std::process::id()));
@@ -3830,7 +3830,7 @@ mod tests {
         assert_eq!(ed.selected_text().as_deref(), Some("text"));
     }
 
-    /// Each of these is one gesture, so each has to be one Ctrl+Z. Built out of several rope
+    /// Each of these is one gesture, so each has to be one Cmd+Z. Built out of several rope
     /// operations apiece, they would otherwise checkpoint once per operation and leave a user
     /// pressing undo three times to get back a word.
     #[test]

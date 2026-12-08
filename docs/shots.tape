@@ -6,7 +6,7 @@
 # key bindings moved while the pictures did not. Regenerating them is now one command, and it
 # produces the same images every time.
 #
-# They used to run CleeCode inside tmux, for a fixed pane size. That stopped working: keys sent
+# They used to run Qincode inside tmux, for a fixed pane size. That stopped working: keys sent
 # through tmux no longer reached the application, so every shot timed out waiting for a state
 # that never arrived. vhs sets the size by itself, so tmux was buying nothing and costing the
 # whole pipeline — it is gone, and the keys are pressed here rather than by a companion script.
@@ -32,7 +32,7 @@ Enter
 Sleep 1s
 Show
 
-Type "./target/release/clee ."
+Type "./target/release/qincode ."
 Enter
 Sleep 4s
 
@@ -105,7 +105,7 @@ Sleep 1s
 Type "manual"
 Sleep 1.5s
 Enter
-Wait+Screen@30s /CleeCode manual/
+Wait+Screen@30s /Qincode manual/
 Sleep 2s
 Screenshot docs/screenshots/manual.png
 Escape

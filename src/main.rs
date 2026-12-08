@@ -58,7 +58,7 @@ use std::time::{Duration, Instant};
 static LAST_PANIC: Mutex<Option<String>> = Mutex::new(None);
 
 /// Runs one step of the loop without letting it take the process down. A panic anywhere in
-/// here — a terminal's parser, a layout arithmetic slip, a widget — used to close CleeCode
+/// here — a terminal's parser, a layout arithmetic slip, a widget — used to close Qincode
 /// outright, killing every shell running inside it: an editing session and a long-running
 /// `claude` in a pane, gone, with no way to get them back. Whatever went wrong, the blast
 /// radius has to stay smaller than the whole application.
@@ -106,11 +106,11 @@ fn install_panic_hook() {
                     .append(true)
                     .open(dir.join("panic.log"))
                 {
-                    let _ = writeln!(f, "clee {}: {}", env!("CARGO_PKG_VERSION"), text);
+                    let _ = writeln!(f, "qincode {}: {}", env!("CARGO_PKG_VERSION"), text);
                     if n + 1 == PANIC_LOG_LIMIT {
                         let _ = writeln!(
                             f,
-                            "clee {}: (further panics this session not logged)",
+                            "qincode {}: (further panics this session not logged)",
                             env!("CARGO_PKG_VERSION")
                         );
                     }
@@ -127,16 +127,16 @@ fn install_panic_hook() {
 /// hand-rolled (rather than pulling in an argument parser) because the whole surface is one
 /// optional path plus two flags.
 const USAGE: &str = "\
-clee — CleeCode, a terminal IDE: an editor, a file tree and real terminals in one window.
+qincode — Qincode, a terminal IDE: an editor, a file tree and real terminals in one window.
 
 USAGE:
-    clee [FILE|DIRECTORY]   a directory becomes the project root, wherever it sits on the
+    qincode [FILE|DIRECTORY]   a directory becomes the project root, wherever it sits on the
                             line; a file opens in the current one. With no argument, the
                             project is the directory you are standing in, and the files
                             you had open there come back with it.
-    clee -w NAME            open a saved workspace, in the folder it was saved in
-    clee -w NAME .          the same set-up, in the folder you are standing in
-    clee -e FILE            open just that file, with everything else hidden
+    qincode -w NAME            open a saved workspace, in the folder it was saved in
+    qincode -w NAME .          the same set-up, in the folder you are standing in
+    qincode -e FILE            open just that file, with everything else hidden
 
 OPTIONS:
     -e, --edit FILE       Editor only: no sidebar, no terminals, no menu bar. Your saved
@@ -150,31 +150,33 @@ OPTIONS:
                           either position — opens that set-up there instead, keeping the
                           frames and the shells and leaving the saved root behind.
     --install-font        Install the bundled Nerd Font, so the file tree icons render.
-    --install-app         macOS: put a CleeCode launcher in /Applications, so it can live
+    --install-app         macOS: put a Qincode launcher in /Applications, so it can live
                           in the Dock and be the app that opens a file or a folder.
     --mcp                 Run as an MCP server on stdin/stdout, so an agent started in a
-                          CleeCode terminal can ask what is open, where the cursor is and
+                          Qincode terminal can ask what is open, where the cursor is and
                           what the language server said. Not typed by hand: it goes in the
-                          agent's own config — `claude mcp add clee -- clee --mcp`.
-    --reuse FILE...       Hand the files to a CleeCode already running and exit, without
+                          agent's own config — `claude mcp add qincode -- qincode --mcp`.
+    --reuse FILE...       Hand the files to a Qincode already running and exit, without
                           drawing anything; exits 3 when none is. What the macOS launcher
                           tries first, so a double-clicked file opens in the window you
                           are already working in.
     --resume              Start in the project last worked in, wherever this was run from.
-                          What the Dock launcher uses; a bare `clee` still uses the
+                          What the Dock launcher uses; a bare `qincode` still uses the
                           directory you are standing in.
     -h, --help            Print this help.
     -V, --version         Print the version.
 
 KEYS TO START WITH:
-    Ctrl+P                every action in the app, fuzzy-searched — nothing to memorise
+    Cmd+P                 every action in the app, fuzzy-searched — nothing to memorise
     Ctrl+Shift+M          the built-in manual, in English or Italian
     Ctrl+Alt+arrows       go to the frame in that direction
     Ctrl+Shift+B          open the menu bar
 
+    The Cmd chords need a terminal that reports the Command key — Ghostty, kitty,
+    WezTerm and iTerm2 do; Terminal.app does not.
     A focused terminal keeps every other Ctrl chord for the shell running in it.
 
-More in the manual (Ctrl+Shift+M) and in man clee.
+More in the manual (Ctrl+Shift+M) and in man qincode.
 ";
 
 /// One frame, drawn while the terminal holds its screen still.
@@ -261,7 +263,7 @@ fn main() -> Result<()> {
         return Ok(());
     }
     if args.iter().any(|a| a == "-V" || a == "--version") {
-        println!("clee {} (cleecode)", env!("CARGO_PKG_VERSION"));
+        println!("qincode {} (qincode)", env!("CARGO_PKG_VERSION"));
         return Ok(());
     }
     if args.iter().any(|a| a == "--install-font") {
@@ -272,9 +274,9 @@ fn main() -> Result<()> {
         app_install::install();
         return Ok(());
     }
-    // The workspace viewer, which CleeCode's own presets start in a terminal window. Not
-    // documented as something to type: it is the other end of `clee -w octave`, and it needs a
-    // directory only CleeCode knows. Handled here, before the editor is built, because it is a
+    // The workspace viewer, which Qincode's own presets start in a terminal window. Not
+    // documented as something to type: it is the other end of `qincode -w octave`, and it needs a
+    // directory only Qincode knows. Handled here, before the editor is built, because it is a
     // different program that happens to live in the same binary — no alternate screen, no raw
     // mode, no editor.
     if let Some(i) = args.iter().position(|a| a == "--watch-workspace") {
@@ -287,11 +289,11 @@ fn main() -> Result<()> {
         if let Err(e) = wsview::watch(&dir)
             && e.kind() != std::io::ErrorKind::BrokenPipe
         {
-            eprintln!("clee --watch-workspace: {e}");
+            eprintln!("qincode --watch-workspace: {e}");
         }
         return Ok(());
     }
-    // CleeCode as an MCP server, spoken to on stdin and stdout by an agent that spawned it.
+    // Qincode as an MCP server, spoken to on stdin and stdout by an agent that spawned it.
     // Handled here for the same reason as the workspace viewer: it is a different program in
     // the same binary — no alternate screen, no raw mode, no editor — and anything printed to
     // stdout by the TUI would be a protocol violation the client could never recover from.
@@ -299,7 +301,7 @@ fn main() -> Result<()> {
         mcp::serve_stdio();
         return Ok(());
     }
-    // Give the files to the CleeCode already running and say nothing. The third program in this
+    // Give the files to the Qincode already running and say nothing. The third program in this
     // binary, and the one that draws least: it writes a request into a live session's directory
     // and exits before anything has been taken over. The macOS launcher runs it on every double
     // click, so a file opened from Finder goes to the window the user is already in; exit 3 is
@@ -315,11 +317,11 @@ fn main() -> Result<()> {
             .map(std::path::PathBuf::from)
             .collect();
         if files.is_empty() {
-            eprintln!("clee --reuse needs at least one file to hand over");
+            eprintln!("qincode --reuse needs at least one file to hand over");
             std::process::exit(2);
         }
         if !mcp::hand_to_running(&files) {
-            eprintln!("clee --reuse: no CleeCode is running to take these files");
+            eprintln!("qincode --reuse: no Qincode is running to take these files");
             std::process::exit(3);
         }
         return Ok(());
@@ -333,7 +335,7 @@ fn main() -> Result<()> {
         match args.get(i + 1) {
             Some(path) => edit_file = Some(std::path::PathBuf::from(path)),
             None => {
-                eprintln!("clee -e needs a file to edit");
+                eprintln!("qincode -e needs a file to edit");
                 return Ok(());
             }
         }
@@ -345,11 +347,11 @@ fn main() -> Result<()> {
             && !file.exists()
             && let Some(dir) = editor::Editor::missing_dir(file)
         {
-            eprintln!("clee -e: no folder {} — create it first", dir.display());
+            eprintln!("qincode -e: no folder {} — create it first", dir.display());
             std::process::exit(2);
         }
     }
-    // `clee -w` with no name is a question, not a mistake: list what there is and stop, while
+    // `qincode -w` with no name is a question, not a mistake: list what there is and stop, while
     // the output can still be seen.
     if let Some(i) = args.iter().position(|a| a == "-w" || a == "--workspace") {
         match args.get(i + 1) {
@@ -406,7 +408,7 @@ fn main() -> Result<()> {
     // whole point. Each writes a query to stdout and then reads stdin for the terminal's reply.
     // With mouse reporting already on, every twitch of the pointer over the window puts an
     // `ESC [ < 35 ; col ; row M` into that same stdin — so a hand resting on the trackpad while
-    // CleeCode starts can bury the answer, and the query gives up and reports the terminal
+    // Qincode starts can bury the answer, and the query gives up and reports the terminal
     // cannot do the thing it can do.
     //
     // What that costs is silent and looks like a bug in something else: no graphics protocol
@@ -457,7 +459,7 @@ fn main() -> Result<()> {
     }
     // Push (save) the terminal's current title, then set our own; tmux/the shell would
     // otherwise leave their own title showing in the window chrome for the whole session.
-    let _ = write!(stdout(), "\x1b[22;2t\x1b]0;CleeCode\x07");
+    let _ = write!(stdout(), "\x1b[22;2t\x1b]0;Qincode\x07");
     let _ = stdout().flush();
     // Even a panic the loop couldn't shield must not skip the teardown below: leaving the
     // terminal in raw mode on the alternate screen hands the user an unusable shell.
@@ -484,7 +486,7 @@ fn main() -> Result<()> {
     match result {
         Ok(r) => r,
         Err(text) => {
-            eprintln!("clee closed after an internal error: {text}");
+            eprintln!("qincode closed after an internal error: {text}");
             Ok(())
         }
     }
@@ -492,7 +494,7 @@ fn main() -> Result<()> {
 
 /// The path typed on the command line, wherever it sits among the flags.
 ///
-/// Not `args[0]`: `clee -w work .` and `clee . -w work` are the same request, and the first
+/// Not `args[0]`: `qincode -w work .` and `qincode . -w work` are the same request, and the first
 /// spelling is the one that reads naturally — the flag, then where to apply it. Only the values
 /// of the two flags that take one are stepped over, so `-e notes.md` is not also read as a
 /// project directory; everything beginning with a dash is a flag and none of our business here.
@@ -515,7 +517,7 @@ fn positional_path(args: &[String]) -> Option<std::path::PathBuf> {
 
 /// A saved workspace as it applies in `root`.
 ///
-/// A workspace file pins the project it was saved in, and that is usually the point: `clee -w
+/// A workspace file pins the project it was saved in, and that is usually the point: `qincode -w
 /// work` from anywhere is how you get back to it. A directory typed alongside says otherwise —
 /// open this set-up *here* — and then the files the workspace remembers belong to a project you
 /// are not in. They stay behind, along with the root; the shape comes over: frames, shells and
@@ -565,7 +567,7 @@ fn run(
     let named = open_workspace.as_deref().map(|n| (n.to_string(), workspace::load(n)));
     let resumed = match &named {
         Some((_, found)) => found.clone(),
-        // A bare `clee` never reopens a named workspace. Opening one is a decision — `-w`, or
+        // A bare `qincode` never reopens a named workspace. Opening one is a decision — `-w`, or
         // picking it from the menu — and having yesterday's `claude` shell start itself because
         // it happened to be the last one used is a surprise, not a convenience. What does carry
         // over is the layout, which lives in the settings and is restored either way, so you get
@@ -579,10 +581,10 @@ fn run(
             .filter(|p| p.is_dir())
             .unwrap_or_else(|| cwd.clone()),
         // A directory you typed is the project, whatever else is on the line. It comes before the
-        // workspace arm on purpose: `clee -w work .` says open that set-up *here*, and a
+        // workspace arm on purpose: `qincode -w work .` says open that set-up *here*, and a
         // workspace that dragged its saved root along would land you in yesterday's project with
         // the directory you were standing in ignored. `.` is how you say it, and it works in any
-        // position — `clee . -w work` too.
+        // position — `qincode . -w work` too.
         Some(p) if p.is_dir() => p.clone(),
         _ if resumed.is_some() && named.is_some() => resumed
             .as_ref()
@@ -602,7 +604,7 @@ fn run(
     };
 
     // Resolved once, here, before anything is built on it. A root typed as `.` or `./` — or as any
-    // relative name, `clee src` — is the right folder with a spelling that cannot name what is
+    // relative name, `qincode src` — is the right folder with a spelling that cannot name what is
     // above it: `Path::new(".").parent()` is the empty path, so the drawer showed its ".." row,
     // walked into nothing and left the tree blank, the project apparently sealed inside the folder
     // it was opened in. Everything downstream reads this one value — the tree's parent, git, the
@@ -629,7 +631,7 @@ fn run(
         // to the settings, and from here on nothing in this session may reach the file. The exit
         // path already knew to skip it; the fifteen writes that happen mid-session — a theme
         // picked, a row changed in the settings modal, a run command typed — did not, and any one
-        // of them saved the stripped layout over the real one. The next plain `clee`, or the
+        // of them saved the stripped layout over the real one. The next plain `qincode`, or the
         // launcher in the Dock, then came up with no sidebar, no terminals and no menu bar.
         app.settings.ephemeral = true;
         app.settings.show_sidebar = false;
@@ -641,7 +643,7 @@ fn run(
     }
 
     // A name given on the command line settles what to open, so the argument and resume paths
-    // below are skipped entirely — `clee -w work` should not also try to open "-w" as a file.
+    // below are skipped entirely — `qincode -w work` should not also try to open "-w" as a file.
     let opened_by_name = edit_file.is_some()
         || match named {
             Some((name, found)) => {
@@ -660,7 +662,7 @@ fn run(
                     None => match workspace::built_in(&name, &app.workspace_shape()) {
                         Some(ws) => app.apply_workspace(ws),
                         // Unknown, but not necessarily meaningless: the four agent presets used to
-                        // live here, and `clee -w claude` was a published command before the drawer
+                        // live here, and `qincode -w claude` was a published command before the drawer
                         // replaced it. Someone still typing it deserves the retirement said out loud
                         // rather than the generic "no such workspace" — every other unknown name gets
                         // that one.
@@ -731,10 +733,10 @@ fn run(
     // Here, once, and after every route above has finished putting tabs on screen — because the
     // two routes bypass each other. A resume reopens `last_open_files` inside the `else` of the
     // `match`; a named workspace never reaches that code at all. Hooking either one would leave
-    // the offer missing from exactly half of the ways CleeCode starts, and the half it was
+    // the offer missing from exactly half of the ways Qincode starts, and the half it was
     // missing from would be nobody's fault and nobody's bug report.
     //
-    // Not in minimal mode. `clee -e` is one file with everything else switched off, and a chooser
+    // Not in minimal mode. `qincode -e` is one file with everything else switched off, and a chooser
     // opening over it unasked is everything else.
     if edit_file.is_none() {
         app.offer_recovery();
@@ -917,12 +919,12 @@ fn run(
     // whose changes were discarded at the quit prompt still has a file to compare against, and
     // the offer for it costs one Esc against the alternative of throwing the work away twice.
     //
-    // Before the minimal-mode return below, because `clee -e` exits cleanly too.
+    // Before the minimal-mode return below, because `qincode -e` exits cleanly too.
     recovery::sweep_own_unnamed();
 
     // Minimal mode leaves no trace: not the hidden frames, not the file, not the project. It is
-    // a one-off edit, and coming back to a CleeCode with everything switched off — because of a
-    // `clee -e` last Tuesday — would be the opposite of what it is for.
+    // a one-off edit, and coming back to a Qincode with everything switched off — because of a
+    // `qincode -e` last Tuesday — would be the opposite of what it is for.
     if edit_file.is_some() {
         return Ok(());
     }
@@ -974,7 +976,7 @@ mod tests {
         line.split_whitespace().map(str::to_string).collect()
     }
 
-    /// The whole point of reading the path separately from the flags: `clee -w work .` is a
+    /// The whole point of reading the path separately from the flags: `qincode -w work .` is a
     /// sentence, and the directory in it is the directory — not the workspace's name, and not
     /// something only `args[0]` is allowed to be.
     #[test]
@@ -984,7 +986,7 @@ mod tests {
         assert_eq!(positional_path(&argv("src/main.rs")), Some("src/main.rs".into()));
         assert_eq!(positional_path(&argv("--resume")), None);
         // `-w`'s name and `-e`'s file are values, not paths: reading either as a project
-        // directory is how `clee -w work` used to open a folder called "work".
+        // directory is how `qincode -w work` used to open a folder called "work".
         assert_eq!(positional_path(&argv("-w work")), None);
         assert_eq!(positional_path(&argv("-e notes.md")), None);
         assert_eq!(positional_path(&argv("-e notes.md .")), Some(".".into()));

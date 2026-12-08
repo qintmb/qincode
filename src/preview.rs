@@ -4,13 +4,13 @@
 //! already emptied it, so the tab said nothing and could do nothing. This draws the file
 //! instead.
 //!
-//! The pixels come from CleeCode's own output, not from a program inside a terminal pane. That
+//! The pixels come from Qincode's own output, not from a program inside a terminal pane. That
 //! is not a preference — a pane is parsed into a grid of cells by `vt100` and repainted, and
 //! `vt100` handles neither DCS nor APC, so the graphics escapes a program writes there are
 //! recognised and dropped. Written from here they go straight down the same stdout ratatui
 //! already uses, which is also why this keeps working over ssh.
 
-// The search for a program CleeCode does not ship lives in `tools.rs` rather than here: it began
+// The search for a program Qincode does not ship lives in `tools.rs` rather than here: it began
 // as this module's question about pandoc and Ghostscript, and the agent drawer asks exactly the
 // same one about `claude`. The rationale for not trusting the PATH alone moved with it.
 use crate::tools::tool;
@@ -50,7 +50,7 @@ pub fn detect_terminal() {
 ///
 /// Named values only, and a name that is not one of them is ignored rather than guessed at:
 ///
-///     CLEE_GRAPHICS_PROTOCOL=kitty python3 scripts/drive_panegfx.py target/debug/clee
+///     CLEE_GRAPHICS_PROTOCOL=kitty python3 scripts/drive_panegfx.py target/debug/qincode
 ///
 /// It overrides only *which* protocol is used. The cell size still comes from the terminal —
 /// or, where nothing answered, from `ratatui-image`'s own fallback — because inventing one
@@ -140,7 +140,7 @@ fn query_background() -> Option<(u8, u8, u8)> {
             return Some(rgb);
         }
         // A terminal that keeps talking without ever completing the reply — or a key held down
-        // while CleeCode starts — must not keep this loop going to the deadline on a string that
+        // while Qincode starts — must not keep this loop going to the deadline on a string that
         // grows forever.
         if reply.len() > 512 {
             return None;
@@ -212,7 +212,7 @@ fn component(text: &str) -> Option<u8> {
 
 /// Which road a picture can take to the host terminal, other than by value.
 ///
-/// `Direct` is the road CleeCode takes today and the only one it has ever taken: the pixels go
+/// `Direct` is the road Qincode takes today and the only one it has ever taken: the pixels go
 /// down the pty inside the escape sequence itself, converted to RGBA and base64-encoded, which
 /// is a megabyte of escape for one frame of video. The other two are ways of not sending the
 /// pixels at all — `File` names a file the terminal opens, `Shared` names a POSIX shared-memory
@@ -270,7 +270,7 @@ static ABILITIES: OnceLock<HostAbilities> = OnceLock::new();
 /// this long, because the Primary Device Attributes request sent behind the queries is answered
 /// by every terminal there is — so the probe ends when that answer lands, not when the clock
 /// runs out. What this actually covers is the terminal that answers neither, which is a pty with
-/// nothing on the other end of it: a driven session, and CleeCode running under a test.
+/// nothing on the other end of it: a driven session, and Qincode running under a test.
 const PROBE_TIMEOUT: std::time::Duration = std::time::Duration::from_millis(150);
 
 /// The questions, in the order the answers are preferred.
@@ -413,7 +413,7 @@ fn medium_named(value: &str) -> Option<HostAbilities> {
 /// Writes the ladder of queries, waits for the replies, and cleans up after itself.
 ///
 /// The fixtures are made first and one per question. A terminal that reads a segment is entitled
-/// to unlink it — that is what the protocol asks of the receiving side, and it is what CleeCode's
+/// to unlink it — that is what the protocol asks of the receiving side, and it is what Qincode's
 /// own receiving side does — so two questions sharing one fixture would have the second answer
 /// `ENOENT` about a road the host can perfectly well take. They are also destroyed here whatever
 /// happened, by `Fixture`'s `Drop`: a host that consumed them leaves nothing to remove, and a
@@ -437,12 +437,12 @@ fn ask_host(sent: &[(u32, Medium, Format)]) -> HostAbilities {
         // macOS caps a shared-memory name at 31 characters including the leading slash
         // (`PSHMNAMLEN`) and answers `ENAMETOOLONG` to anything longer. That failure arrives
         // here as a segment that was never created and would then read as a host that said no,
-        // which is why the name is this short: `/clee-probe-<pid>-<id>` is twenty-seven
+        // which is why the name is this short: `/qincode-probe-<pid>-<id>` is twenty-seven
         // characters at the widest a pid can be written, and there is a test that says so.
         let fixture = match medium {
-            Medium::Shared => make_shared(&format!("/clee-probe-{pid}-{id}"), bytes),
+            Medium::Shared => make_shared(&format!("/qincode-probe-{pid}-{id}"), bytes),
             Medium::File => {
-                make_file(std::env::temp_dir().join(format!("clee-probe-{pid}-{id}")), bytes)
+                make_file(std::env::temp_dir().join(format!("qincode-probe-{pid}-{id}")), bytes)
             }
             Medium::Direct => None,
         };
@@ -488,7 +488,7 @@ fn ask_host(_sent: &[(u32, Medium, Format)]) -> HostAbilities {
 /// and we want nothing else. The second is `i=`: a query with no id gives the terminal nothing
 /// to key a reply to and it sends none at all, which would make "cannot" and "does not
 /// implement any of this" the same silence. The third is that the payload is the base64 of the
-/// *name*, not the name — the same shape CleeCode's own receiving side decodes before it opens
+/// *name*, not the name — the same shape Qincode's own receiving side decodes before it opens
 /// anything, so what goes out is what we already know how to read.
 #[cfg(unix)]
 fn query(id: u32, medium: Medium, format: Format, name: &[u8]) -> Vec<u8> {
@@ -517,7 +517,7 @@ fn query(id: u32, medium: Medium, format: Format, name: &[u8]) -> Vec<u8> {
 /// timeout and takes nothing with it.
 ///
 /// Two things are thrown away here and both are meant to be. Whatever arrived in the same read
-/// as the device attributes but after them is discarded — a key pressed while CleeCode was
+/// as the device attributes but after them is discarded — a key pressed while Qincode was
 /// starting, most likely, which is what the background query already does with it and the price
 /// of asking anything at all before the event loop exists. And a graphics reply that arrives
 /// *behind* the device attributes is never read, so a terminal that answers in that order is a
@@ -528,7 +528,7 @@ fn read_replies() -> Vec<u8> {
     use std::time::Instant;
 
     /// Enough for three replies and a device-attributes answer several times over. A terminal
-    /// that keeps talking without ever finishing — or a key held down while CleeCode starts —
+    /// that keeps talking without ever finishing — or a key held down while Qincode starts —
     /// must not be able to keep this loop going all the way to the deadline.
     const MAX_REPLY: usize = 4096;
 
@@ -577,7 +577,7 @@ fn device_attributes_seen(reply: &[u8]) -> bool {
 ///
 /// **Every doubt resolves to `Direct`.** No reply, a reply that never finished arriving, a reply
 /// carrying an id nobody asked under, an error code, a message that is not exactly `OK`, bytes
-/// that are not a reply at all: all of them are the road CleeCode already takes, which works on
+/// that are not a reply at all: all of them are the road Qincode already takes, which works on
 /// every terminal there is. The next person to read this will be tempted to treat a reply that
 /// is nearly an `OK` as one, or to match a stray id onto the question next to it, and both are
 /// the same mistake in the same direction — a false yes here does not end in a fallback, it ends
@@ -611,7 +611,7 @@ fn decide(replies: &[u8], sent: &[(u32, Medium, Format)]) -> HostAbilities {
 /// and the `ESC \` that closes it.
 ///
 /// Scanned for rather than positioned at, because the replies share stdin with everything else
-/// the terminal has to say: another query's answer, a paste, a key pressed while CleeCode was
+/// the terminal has to say: another query's answer, a paste, a key pressed while Qincode was
 /// starting. A body with no terminator is not returned at all — the read stopped in the middle
 /// of it, and half a reply is not a reply — which is also what keeps a truncated tail from
 /// running off the end of the buffer.
@@ -671,7 +671,7 @@ impl Drop for Fixture {
 /// Creates a shared-memory segment of exactly `bytes` and puts a pixel in it.
 ///
 /// `O_EXCL` rather than a plain create: the name carries this process's pid, so a segment of
-/// that name already existing means somebody else's — a previous clee that was killed before it
+/// that name already existing means somebody else's — a previous qincode that was killed before it
 /// could clean up, or a name collision after a pid wrapped — and writing into it would be
 /// writing into a stranger's pages. A refusal here costs one question out of three.
 ///
@@ -788,7 +788,7 @@ pub fn protocol_name() -> &'static str {
 ///
 /// Asked for by the panes rather than by this module: a program running in one has no other way
 /// to find out. `TIOCGWINSZ` on a pty carries the two numbers, and a terminal that implements
-/// `CSI 16 t` answers with them — CleeCode had neither, so `chafa` in a pane spent a timeout
+/// `CSI 16 t` answers with them — Qincode had neither, so `chafa` in a pane spent a timeout
 /// asking and then guessed square cells, which is why its pictures came out squashed. The
 /// numbers are the host's, which is the honest answer: a pane's cell is the host's cell.
 ///
@@ -1584,7 +1584,7 @@ fn pdf_engine() -> Option<PathBuf> {
 /// file so the preview can be ahead of the last save, but `source` still matters: it is where
 /// pictures the document refers to are looked up from.
 fn markdown_to_pdf(source: &Path, text: &str) -> Result<TempFile, String> {
-    let stem = format!("cleecode-md-{}-{:?}", std::process::id(), std::thread::current().id());
+    let stem = format!("qincode-md-{}-{:?}", std::process::id(), std::thread::current().id());
     let dir = std::env::temp_dir();
     let input = TempFile(dir.join(format!("{stem}.md")));
     let output = TempFile(dir.join(format!("{stem}.pdf")));
@@ -1987,7 +1987,7 @@ fn rasterisers() -> [&'static str; 2] {
 /// Renders one page to a temporary PNG and decodes it. One-based, as printed on the page.
 fn render_page(path: &Path, page: usize, width_px: u32) -> Result<image::DynamicImage, String> {
     let out = std::env::temp_dir().join(format!(
-        "cleecode-page-{}-{:?}-{page}.png",
+        "qincode-page-{}-{:?}-{page}.png",
         std::process::id(),
         std::thread::current().id()
     ));
@@ -2403,9 +2403,9 @@ mod tests {
     fn a_light_terminal_gets_the_light_theme() {
         use crate::theme::{Theme, ThemeChoice};
         let of = |reply| ThemeChoice::Auto.resolve(parse_background(reply));
-        assert_eq!(of("\x1b]11;rgb:ffff/ffff/ffff\x1b\\"), Theme::CleeCodeLight);
-        assert_eq!(of("\x1b]11;rgb:1e1e/1e1e/1e1e\x1b\\"), Theme::CleeCode);
-        assert_eq!(of("garbage"), Theme::CleeCode);
+        assert_eq!(of("\x1b]11;rgb:ffff/ffff/ffff\x1b\\"), Theme::QincodeLight);
+        assert_eq!(of("\x1b]11;rgb:1e1e/1e1e/1e1e\x1b\\"), Theme::Qincode);
+        assert_eq!(of("garbage"), Theme::Qincode);
     }
 
     /// A graphics reply as the protocol spells one, for the tests below to be written in the
@@ -2474,7 +2474,7 @@ mod tests {
     }
 
     /// The replies share stdin with everything else the terminal has to say — another query's
-    /// answer, a key pressed while CleeCode was starting, a paste. An answer buried in that is
+    /// answer, a key pressed while Qincode was starting, a paste. An answer buried in that is
     /// still an answer, and the noise around it is not one.
     #[test]
     fn an_answer_buried_in_other_output_is_still_an_answer() {
@@ -2569,7 +2569,7 @@ mod tests {
     }
 
     /// Bytes that are not a conversation at all. None of them is an answer and none of them is
-    /// a panic: the probe runs on whatever was in stdin when CleeCode started.
+    /// a panic: the probe runs on whatever was in stdin when Qincode started.
     #[test]
     fn rubbish_on_the_wire_decides_nothing_and_panics_on_nothing() {
         for rubbish in [
@@ -2612,13 +2612,13 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn a_query_carries_an_id_a_default_q_and_the_name_in_base64() {
-        let bytes = query(9931, Medium::Shared, Format::Rgb, b"/clee-probe-1-9931");
+        let bytes = query(9931, Medium::Shared, Format::Rgb, b"/qincode-probe-1-9931");
         let text = String::from_utf8(bytes).unwrap();
         assert!(text.starts_with("\x1b_Ga=q,i=9931,f=24,t=s,s=1,v=1;"), "{text:?}");
         assert!(text.ends_with("\x1b\\"), "{text:?}");
         assert!(!text.contains(",q="), "q must stay at its default or the OK is suppressed");
-        assert!(!text.contains("/clee-probe"), "the name goes in base64, not as itself");
-        assert!(text.contains("L2NsZWUtcHJvYmUtMS05OTMx"), "{text:?}");
+        assert!(!text.contains("/qincode-probe"), "the name goes in base64, not as itself");
+        assert!(text.contains("L3FpbmNvZGUtcHJvYmUtMS05OTMx"), "{text:?}");
 
         // The other two rungs of the ladder, spelled from the same table the probe sends.
         let rgba = String::from_utf8(query(9932, Medium::Shared, Format::Rgba, b"x")).unwrap();
@@ -2633,7 +2633,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn a_fixture_does_not_outlive_the_question_it_was_made_for() {
-        let name = format!("/clee-test-{}", std::process::id());
+        let name = format!("/qincode-test-{}", std::process::id());
         assert!(name.len() <= 31, "macOS caps a shared-memory name at 31: {name:?}");
 
         let segment = make_shared(&name, 3).expect("the segment could not be created");
@@ -2642,7 +2642,7 @@ mod tests {
         let again = make_shared(&name, 3).expect("the name was not unlinked");
         drop(again);
 
-        let path = std::env::temp_dir().join(format!("clee-test-{}", std::process::id()));
+        let path = std::env::temp_dir().join(format!("qincode-test-{}", std::process::id()));
         let _ = std::fs::remove_file(&path);
         let file = make_file(path.clone(), 3).expect("the file could not be created");
         assert!(path.exists());
@@ -2658,7 +2658,7 @@ mod tests {
     fn every_shared_memory_name_fits_what_macos_allows() {
         for pid in [1u32, u32::MAX] {
             for (id, ..) in PROBES {
-                let name = format!("/clee-probe-{pid}-{id}");
+                let name = format!("/qincode-probe-{pid}-{id}");
                 assert!(name.len() <= 31, "{name:?} is {} characters", name.len());
             }
         }
@@ -2682,7 +2682,7 @@ mod tests {
     }
 
     /// The gate that comes before any of it. With no picker there is no graphics protocol to
-    /// speak, so nothing is written, nothing is waited for, and the answer is the road CleeCode
+    /// speak, so nothing is written, nothing is waited for, and the answer is the road Qincode
     /// already takes — which is also what every test in this file runs under.
     #[test]
     fn a_host_with_no_graphics_protocol_is_not_asked_anything() {
@@ -2717,7 +2717,7 @@ mod tests {
         if !has_pandoc() || pdf_engine().is_none() {
             return;
         }
-        let dir = std::env::temp_dir().join(format!("cleecode-md-picture-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("qincode-md-picture-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         // A one-pixel PNG, written out rather than fetched: the test must not need a network.
         let png: &[u8] = &[
@@ -3032,7 +3032,7 @@ mod tests {
     /// page, so anything reading the exit status alone would page on for ever.
     #[test]
     fn a_missing_page_is_an_error_not_a_blank() {
-        let dir = std::env::temp_dir().join(format!("clee_pdf_{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("qincode_pdf_{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let not_a_pdf = dir.join("broken.pdf");
         std::fs::write(&not_a_pdf, b"%PDF-1.4 and then nothing valid at all").unwrap();
@@ -3069,7 +3069,7 @@ mod tests {
     }
 
     fn scratch(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("clee_gif_{}_{name}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("qincode_gif_{}_{name}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         dir
     }
@@ -3215,7 +3215,7 @@ mod tests {
     /// fit in memory is refused instead of being allocated first.
     #[test]
     fn an_unreadable_file_fails_rather_than_panicking() {
-        let dir = std::env::temp_dir().join(format!("clee_prev_{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("qincode_prev_{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
 
         // Not an image at all, despite the name: reported, not crashed on.

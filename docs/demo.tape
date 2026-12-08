@@ -28,11 +28,13 @@
 #
 # ---- What vhs can and cannot send --------------------------------------------------------------
 #
-# It used to run CleeCode inside tmux, with the keystrokes in a companion script, because vhs
+# It used to run Qincode inside tmux, with the keystrokes in a companion script, because vhs
 # cannot send function keys or real Alt chords while `tmux send-keys` can. That stopped working —
 # keys sent through tmux no longer reach the application — so tmux is gone and the keys are
 # pressed here. What survives the loss is everything reachable through plain Ctrl chords, the
-# arrows, and the command palette; that turns out to be the whole demo, because the palette is
+# arrows. The palette has moved to Cmd+P, which no program in a pane ever sees and
+# which vhs cannot send either: these tapes no longer record as written and need a terminal
+# that reports the Command key to be re-recorded. The palette was the whole demo, because it is
 # how most people find an action they have not memorised anyway. Ctrl+Tab and every Ctrl+Shift
 # chord are beyond vhs too, so the git panel and the theme list are opened from the palette rather
 # than from the menu bar a real user would pull down — the same action, reached the way this
@@ -51,7 +53,7 @@
 # ---- What is not here, and why -----------------------------------------------------------------
 #
 # No picture, no PDF, no typeset page. vhs answers the capability query claiming sixel and then
-# draws none of it, so anything CleeCode hands over as pixels records as an empty rectangle —
+# draws none of it, so anything Qincode hands over as pixels records as an empty rectangle —
 # which reads as a broken program rather than as a limitation of the recorder. The real image and
 # PDF previews are photographed by hand in docs/screenshots/ for exactly that reason.
 #
@@ -87,7 +89,7 @@
 #   ffmpeg -i docs/demo.gif -vf fps=1 /tmp/f/%03d.png
 #
 # and read the frames for the six things. In the take that shipped, at one frame a second, they
-# are 002 (the turtle on the splash), 013 (Hello from CleeCode in the terminal), 025 (the guide
+# are 002 (the turtle on the splash), 013 (Hello from Qincode in the terminal), 025 (the guide
 # rendered beside its source), 033 (the commit graph in lanes), 041 (Turbo's blue filling the
 # screen) and 056 (the two editors side by side). Those numbers move by a second when a sleep
 # does; the six pictures are what has to be there.
@@ -106,26 +108,26 @@ Set Padding 12
 Set Framerate 20
 
 # Off camera: a throwaway config, so the author's own layout cannot leak into the recording and
-# the recording cannot overwrite it; the one setting this recorder needs (see above); and `clee`
+# the recording cannot overwrite it; the one setting this recorder needs (see above); and `qincode`
 # on PATH pointing at the build under test, so the only command typed on screen is the one anyone
 # would type.
 Hide
 Type "export XDG_CONFIG_HOME=$(mktemp -d) BIN=$(mktemp -d)"
 Enter
-Type "mkdir -p $XDG_CONFIG_HOME/cleecode"
+Type "mkdir -p $XDG_CONFIG_HOME/qincode"
 Enter
-Type `echo 'preview_markdown_text = true' > $XDG_CONFIG_HOME/cleecode/settings.toml`
+Type `echo 'preview_markdown_text = true' > $XDG_CONFIG_HOME/qincode/settings.toml`
 Enter
-Type "ln -sf $PWD/target/release/clee $BIN/clee && export PATH=$BIN:$PATH && clear"
+Type "ln -sf $PWD/target/release/qincode $BIN/qincode && export PATH=$BIN:$PATH && clear"
 Enter
 Sleep 1s
 Show
 
 # ---- 1. The name, on the splash --------------------------------------------------------- ~4s
-# `clee` with no argument opens the directory it was invoked from, which is also the only way to
+# `qincode` with no argument opens the directory it was invoked from, which is also the only way to
 # see the splash: a path argument skips it. It holds for 1.8s of its own accord, so the sleep
 # below is that plus the beat it takes to land on the editor behind it.
-Type "clee"
+Type "qincode"
 Enter
 Sleep 3.5s
 
@@ -189,7 +191,7 @@ Escape
 Sleep 0.8s
 
 # ---- 5. The whole screen changes colour ---------------------------------------------------- ~12s
-# The list opens on the theme in use, which in a fresh config is CleeCode, one row below Auto.
+# The list opens on the theme in use, which in a fresh config is Qincode, one row below Auto.
 # One Down lands on Turbo — the six bright EGA colours on that blue — and Enter repaints
 # everything at once: chrome, syntax, terminal, tabs. Then back, because the film ends in the
 # colours the README is about.

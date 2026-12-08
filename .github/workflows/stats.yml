@@ -1,7 +1,7 @@
 name: Stats snapshot
 
 # A weekly point in a history nothing else keeps: release asset downloads (the `src` asset
-# from release.yml is what makes `brew install clee` finally count towards something),
+# from release.yml is what makes `brew install qincode` finally count towards something),
 # repo traffic, stars, and the marunja site counter. One append-only line per run — the
 # chart lives in whatever later reads docs/stats/snapshots.jsonl, not in this workflow.
 on:
@@ -39,7 +39,7 @@ jobs:
 
           # Every release asset except the .sha256 checksums counts towards the total;
           # the per-family splits classify by the filename conventions release.yml uses
-          # (clee-vX.Y.Z-src.tar.gz, -windows-*.zip, -linux-*.tar.gz, -macos-*.tar.gz,
+          # (qincode-vX.Y.Z-src.tar.gz, -windows-*.zip, -linux-*.tar.gz, -macos-*.tar.gz,
           # linux *.deb).
           downloads_total="$(jq '[.[].assets[] | select(.name | endswith(".sha256") | not) | .download_count] | add // 0' <<<"$releases_json")"
           downloads_src="$(jq '[.[].assets[] | select(.name | endswith("-src.tar.gz")) | .download_count] | add // 0' <<<"$releases_json")"

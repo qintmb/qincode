@@ -89,7 +89,7 @@ pub struct Snapshot {
     /// The top of the working tree.
     ///
     /// Kept because every path in `changes` is relative to it — `--porcelain` says so — while
-    /// the panel is running in whatever directory CleeCode was opened on. Acting on
+    /// the panel is running in whatever directory Qincode was opened on. Acting on
     /// `src/app.rs` from a root two levels down would name a file that is not there, and git
     /// would answer that the pathspec matched nothing, which is true and unhelpful.
     pub top: Option<PathBuf>,
@@ -305,7 +305,7 @@ pub fn stage_all(root: &Path) -> Result<String, String> {
 /// Commits what is staged.
 ///
 /// The message goes as an argument rather than through an editor: there is no terminal to hand
-/// git for one, and a commit that opened an editor CleeCode cannot show would hang with no way
+/// git for one, and a commit that opened an editor Qincode cannot show would hang with no way
 /// out. Hooks and signing still run — that is the whole reason this shells out.
 pub fn commit(root: &Path, message: &str) -> Result<String, String> {
     write(root, &["commit", "-m", message])
@@ -920,7 +920,7 @@ mod tests {
     /// `None` when there is no git to run: this whole file is a wrapper around a program that may
     /// not be installed, and everywhere else it says so rather than falling over.
     fn throwaway_repo(name: &str) -> Option<PathBuf> {
-        let dir = std::env::temp_dir().join(format!("cleecode_git_{name}_{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("qincode_git_{name}_{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).ok()?;
         git(&dir, &["init", "-q"]).ok()?;
@@ -930,8 +930,8 @@ mod tests {
         // been told a name. The hooks path names a directory that is not there, which is how git
         // is told to run none.
         for (key, value) in [
-            ("user.email", "test@cleecode.invalid"),
-            ("user.name", "CleeCode Test"),
+            ("user.email", "test@qincode.invalid"),
+            ("user.name", "Qincode Test"),
             ("commit.gpgsign", "false"),
             ("core.hooksPath", "hooks-that-do-not-exist"),
         ] {
@@ -972,7 +972,7 @@ mod tests {
     /// clean tree, which is the opposite of the truth.
     #[test]
     fn outside_a_repository_it_says_so_rather_than_looking_clean() {
-        let dir = std::env::temp_dir().join(format!("cleecode_git_test_{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("qincode_git_test_{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         // /tmp on macOS is not inside a repo; if the temp dir ever were, this would be a false

@@ -1,7 +1,7 @@
 //! Finding a file and a line inside a line of terminal output.
 //!
 //! A traceback names where the problem is, and then you retype it into the editor. Double-click
-//! the line instead and CleeCode opens it there. Nothing about this is specific to the IDE
+//! the line instead and Qincode opens it there. Nothing about this is specific to the IDE
 //! presets: `cargo`, `gcc`, `eslint`, `pytest` and `grep -n` all say `path:line:column`, and the
 //! same double-click works on all of them.
 //!
@@ -62,7 +62,7 @@ fn octave(text: &str) -> Option<Location> {
 }
 
 /// `path/to/file.rs:12:5`, `path/to/file.rs:12`, and `path/to/file.rs:12:some text` — which is
-/// what `grep -n` prints, and what CleeCode's own project search prints.
+/// what `grep -n` prints, and what Qincode's own project search prints.
 ///
 /// The colon is split at from the left, taking the first place where what comes before it looks
 /// like a path. That is what keeps `C:\src\main.rs:12:5` intact: splitting at the drive letter
@@ -353,7 +353,7 @@ mod tests {
 
     /// A Windows path carries a colon of its own, which is why the numbers are read from the
     /// right rather than the left.
-    /// What `grep -n` prints, and `ripgrep`, and CleeCode's own project search: the third field
+    /// What `grep -n` prints, and `ripgrep`, and Qincode's own project search: the third field
     /// is the matched line, not a column. Found by double-clicking one and landing nowhere.
     #[test]
     fn a_grep_hit_is_a_location_even_though_the_third_field_is_text() {
@@ -386,7 +386,7 @@ mod tests {
 
     #[test]
     fn a_relative_path_is_resolved_against_the_project() {
-        let root = std::env::temp_dir().join(format!("cleecode_locate_{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("qincode_locate_{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(root.join("src")).unwrap();
         std::fs::write(root.join("src/app.rs"), "").unwrap();

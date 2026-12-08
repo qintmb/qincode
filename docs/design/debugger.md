@@ -5,7 +5,7 @@ Decided before the code, as the roadmap requires. This document is the choice; t
 
 ## What exists already, and is kept
 
-CleeCode has been a debugger once before, for Octave: `Ctrl+Shift+P` toggles breakpoints held
+Qincode has been a debugger once before, for Octave: `Ctrl+Shift+P` toggles breakpoints held
 in `App::breakpoints` and drawn first in the gutter; the sessions are told about them
 (`publish_breakpoints`); the stopped line is highlighted in the editor (ui.rs, "the line the
 session is stopped on"); the workspace window shows the *frame's* variables while stopped; and
@@ -21,7 +21,7 @@ One protocol, DAP, spoken to whichever adapter the machine has:
 - Linux: `lldb-dap` from `PATH`, else `gdb -i=dap` (native since gdb 14 — Ubuntu 24.04 has
   it; Debian 12's gdb 13 does not, and there the LLVM packages provide `lldb-dap`). This is
   the platform that matters most: in this editor's home posture the debuggee, the adapter
-  and CleeCode all live on the same machine at the far end of ssh.
+  and Qincode all live on the same machine at the far end of ssh.
 - Windows: `gdb -i=dap` from MSYS2 for GNU-toolchain binaries (DWARF — full fidelity), and
   `lldb-dap` from the LLVM installer for MSVC ones, whose PDB reading is honest but partial:
   stepping and variables work, complex types come out rougher than DWARF's. Microsoft's own

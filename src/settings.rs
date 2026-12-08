@@ -115,7 +115,7 @@ pub struct Settings {
     /// asked for.
     #[serde(default = "default_drawer_pinned")]
     pub drawer_pinned: bool,
-    /// Whether an agent started from the drawer is handed CleeCode's own MCP server already
+    /// Whether an agent started from the drawer is handed Qincode's own MCP server already
     /// registered — a flag for claude and codex, a name in the environment for opencode and
     /// gemini. See `mcp.rs`, where all four mechanisms and their failure modes are written down.
     ///
@@ -144,10 +144,10 @@ pub struct Settings {
     #[serde(default = "default_agent_edits")]
     pub agent_edits: String,
     // Menu bar visibility. On by default so newcomers keep the discoverable drop-down bar;
-    // power users can hide it (Ctrl+B / View menu) and still reach menus via Ctrl+Shift+B.
+    // power users can hide it (Cmd+B / View menu) and still reach menus via Ctrl+Shift+B.
     #[serde(default = "default_true")]
     pub show_menubar: bool,
-    /// Set for a session that must not be remembered — `clee -e`, whose whole promise is that a
+    /// Set for a session that must not be remembered — `qincode -e`, whose whole promise is that a
     /// quick edit is not the state you come back to. While it is on, `save` writes nothing.
     ///
     /// Not in the file, and it could not be: it describes how this process was started, not a
@@ -155,7 +155,7 @@ pub struct Settings {
     /// honour it, and a rule enforced at fifteen call sites is a rule with fifteen ways to be
     /// forgotten — the exit path remembered it, and every mid-session write did not. Which was
     /// the bug: minimal mode hides the sidebar, the terminals and the menu bar *in the settings*,
-    /// so one theme change during a `clee -e` wrote that stripped layout to disk and the next
+    /// so one theme change during a `qincode -e` wrote that stripped layout to disk and the next
     /// ordinary launch came up with everything switched off.
     #[serde(skip)]
     pub ephemeral: bool,
@@ -192,7 +192,7 @@ pub struct Settings {
     // Whether Run hands a file to an interpreter that is already at a prompt, instead of
     // starting a fresh one in a shell.
     //
-    // On by default, because the alternative is what CleeCode used to do for Python and it was
+    // On by default, because the alternative is what Qincode used to do for Python and it was
     // the wrong answer three ways at once: a script that ran in a process that exited took its
     // variables with it, so the workspace panel stayed empty, and the figures were drawn by
     // something that no longer existed. The run-target drop-down turns it off — choosing a venv
@@ -273,13 +273,13 @@ pub struct Settings {
     //
     // On by default, and it costs nothing where no server is installed — that is simply an
     // editor without underlines and a popup with only the words of the file in it, which is what
-    // CleeCode was until this existed.
+    // Qincode was until this existed.
     #[serde(default = "default_true", alias = "diagnostics")]
     pub language_server: bool,
     // Where a plot drawn in a live Octave or Python session goes. On — the default — it is
     // captured and opens as a tab, beside the code that drew it. Off, the interpreter keeps its
     // own windows: qt for Octave, matplotlib's usual backend for Python, exactly as they behave
-    // outside CleeCode.
+    // outside Qincode.
     //
     // Read as a *preference*, not as an instruction: a session with nowhere to put a window
     // captures anyway. See `wsnap::can_open_a_window` — over ssh, or on a Linux box with no
@@ -296,9 +296,9 @@ pub struct Settings {
     #[serde(default)]
     pub follow_agent_edits: bool,
     // Whether a copy of every unsaved buffer is kept in the config directory while you type, and
-    // offered back if CleeCode was not the one who decided to stop.
+    // offered back if Qincode was not the one who decided to stop.
     //
-    // On by default, because the alternative is the state CleeCode was in before it existed: a
+    // On by default, because the alternative is the state Qincode was in before it existed: a
     // `kill -9`, a stack overflow, a laptop losing power, and everything unsaved was gone with
     // no record that it had ever been there. Off is still a real answer — the copies are a
     // second version of your file sitting in ~/.config, and somebody working on something they
@@ -309,7 +309,7 @@ pub struct Settings {
     pub autosave_recovery: bool,
     // Whether the title card appears at startup. On, because it is where a named workspace
     // announces itself and it costs under two seconds — but it is still two seconds in front of
-    // the file you opened the editor to change, and somebody starting CleeCode twenty times a
+    // the file you opened the editor to change, and somebody starting Qincode twenty times a
     // day has seen the turtle. Off, the first frame is the editor.
     //
     // The command line already skips it when it was given a file to open: this is the same
@@ -351,21 +351,21 @@ pub struct Settings {
     #[serde(default)]
     pub theme: crate::theme::ThemeChoice,
     // Workspace resume: which project folder and which of its files were open, so
-    // launching cleecode with no arguments picks up where the last session left off.
+    // launching qincode with no arguments picks up where the last session left off.
     #[serde(default)]
     pub last_root: Option<std::path::PathBuf>,
     #[serde(default)]
     pub last_open_files: Vec<std::path::PathBuf>,
     #[serde(default)]
     pub last_active_file: Option<std::path::PathBuf>,
-    // The named workspace in use, if any. Reopened on a bare `clee` (taking precedence over
+    // The named workspace in use, if any. Reopened on a bare `qincode` (taking precedence over
     // the plain last_root/last_open_files resume) and kept up to date on exit, so a saved
     // layout — terminal names and startup commands included — survives the session.
     #[serde(default)]
     pub last_workspace: Option<String>,
     /// Chords the user has moved: action name -> chord, overriding the built-in table one entry
     /// at a time. See `keymap.rs` for what the names and the chords are; everything not named
-    /// here keeps the key CleeCode ships with, and a name or a chord this does not understand is
+    /// here keeps the key Qincode ships with, and a name or a chord this does not understand is
     /// a warning on the status line rather than a file that fails to load.
     ///
     /// Not written back out while it is empty, which is what keeps the Keybindings menu entry
@@ -793,7 +793,7 @@ fn resolve_link(path: &std::path::Path) -> std::path::PathBuf {
 ///
 /// The temp file must be a *sibling*, because rename is only atomic within one filesystem and
 /// the system temp directory is routinely a different one. Its name carries the pid so two
-/// CleeCode instances saving the same file cannot land on the same scratch file and interleave.
+/// Qincode instances saving the same file cannot land on the same scratch file and interleave.
 ///
 /// Permissions are copied from the file being replaced rather than left to the umask: a script
 /// that was executable has to stay executable, and a private file must not come back
@@ -805,7 +805,7 @@ pub fn write_atomic(path: &std::path::Path, contents: &[u8]) -> std::io::Result<
         _ => std::path::PathBuf::from("."),
     };
     let name = target.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-    let temp = dir.join(format!(".{name}.clee{}.tmp", std::process::id()));
+    let temp = dir.join(format!(".{name}.qincode{}.tmp", std::process::id()));
 
     let existing = std::fs::metadata(&target).ok();
     let written = std::fs::write(&temp, contents)
@@ -871,7 +871,7 @@ impl Settings {
         // a `.m` file has that string saved in their settings.toml, so leaving it would leave
         // the bug fixed only for new installs.
         //
-        // Matched exactly, and only against the strings CleeCode itself wrote. A command the
+        // Matched exactly, and only against the strings Qincode itself wrote. A command the
         // user has edited is theirs, whatever it says.
         let stale = matches!(
             self.run_commands.get("m").map(String::as_str),
@@ -953,7 +953,7 @@ pub const PROJECT_FILE: &str = ".cleecode.toml";
 /// person, not the project, and stay in settings.toml where changing them once is the point.
 ///
 /// It lives in the project, so it is meant to be committed and shared: hand-written entries and
-/// comments survive untouched unless the same extension is edited from inside CleeCode.
+/// comments survive untouched unless the same extension is edited from inside Qincode.
 #[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
 pub struct ProjectSettings {
     #[serde(default)]
@@ -1012,7 +1012,7 @@ mod tests {
         assert_eq!(empty.theme, fresh.theme);
     }
 
-    /// `clee -e` hides the sidebar, the terminals and the menu bar by writing those three into
+    /// `qincode -e` hides the sidebar, the terminals and the menu bar by writing those three into
     /// the settings, which is why it must never write the settings out: one theme picked during
     /// a quick edit used to save that stripped layout over the real one, and the next ordinary
     /// launch came up with everything switched off.
@@ -1026,7 +1026,7 @@ mod tests {
         minimal.show_sidebar = false;
         minimal.show_terminal = false;
         minimal.show_menubar = false;
-        assert!(!minimal.persists(), "a `clee -e` session must leave the settings file alone");
+        assert!(!minimal.persists(), "a `qincode -e` session must leave the settings file alone");
 
         assert!(Settings::default().persists(), "every other session still saves");
 
@@ -1339,15 +1339,15 @@ mod tests {
         assert!(!settings.transparent_background, "every theme paints its own surface by default");
 
         // On a dark theme it goes both ways, from wherever it is.
-        assert_eq!(settings.next_transparent_background(Theme::CleeCode), Some(true));
+        assert_eq!(settings.next_transparent_background(Theme::Qincode), Some(true));
         settings.transparent_background = true;
-        assert_eq!(settings.next_transparent_background(Theme::CleeCode), Some(false));
+        assert_eq!(settings.next_transparent_background(Theme::Qincode), Some(false));
 
         // A light theme refuses either way round: its dark text has no terminal colours left to
         // reveal, so there is nothing for the switch to turn.
         for asked in [true, false] {
             settings.transparent_background = asked;
-            assert_eq!(settings.next_transparent_background(Theme::CleeCodeLight), None);
+            assert_eq!(settings.next_transparent_background(Theme::QincodeLight), None);
         }
 
         // And what the switch writes survives the file it is written to, which is the whole
@@ -1378,7 +1378,7 @@ mod tests {
 
         // What that leaves the switch meaning: whichever dark theme was chosen, the next press
         // is a request for transparency rather than the one that hands it back.
-        for theme in [crate::theme::Theme::CleeCode, crate::theme::Theme::Turbo] {
+        for theme in [crate::theme::Theme::Qincode, crate::theme::Theme::Turbo] {
             assert_eq!(settings.next_transparent_background(theme), Some(true), "{}", theme.name());
         }
     }
@@ -1466,7 +1466,7 @@ mod tests {
     /// there is not, rather than leaving an empty stub behind.
     #[test]
     fn a_project_file_round_trips_and_removes_itself_when_emptied() {
-        let dir = std::env::temp_dir().join(format!("clee_proj_{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("qincode_proj_{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = ProjectSettings::path(&dir);
 
@@ -1540,7 +1540,8 @@ mod tests {
     /// is kept where they can read it.
     #[test]
     fn a_broken_settings_file_is_set_aside_rather_than_written_over() {
-        let dir = std::env::temp_dir().join(format!("clee_broken_settings_{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("qincode_broken_settings_{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("settings.toml");
@@ -1580,7 +1581,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn an_atomic_write_goes_through_a_symlink_rather_than_over_it() {
-        let dir = std::env::temp_dir().join(format!("clee_atomic_{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("qincode_atomic_{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let real = dir.join("real.toml");
@@ -1764,7 +1765,7 @@ impl Settings {
             // Three steps, so picking the row walks down them and round. See
             // `next_pane_pixel_pct`, and `preview::pane_cell_pixel_size` for what the number
             // does — it is the only setting here that changes what a *program in a pane* draws
-            // rather than what CleeCode draws.
+            // rather than what Qincode draws.
             18 => self.pane_pixel_pct = next_pane_pixel_pct(self.pane_pixel_pct),
             19 => self.lang = self.lang.next(),
             _ => {}

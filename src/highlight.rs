@@ -75,11 +75,78 @@ fn typist_syntax() -> Theme {
     }
 }
 
-/// syntect's defaults plus the themes CleeCode writes itself. One function, so the highlighter
+/// Build a syntax theme from the same source colours used by the editor chrome.
+fn terminal_syntax(name: &str, palette: crate::theme::Palette) -> Theme {
+    use std::str::FromStr;
+    use syntect::highlighting::{
+        Color as Rgba, ScopeSelectors, StyleModifier, ThemeItem, ThemeSettings,
+    };
+    let rgba = |colour| match colour {
+        Color::Rgb(r, g, b) => Rgba { r, g, b, a: 0xFF },
+        _ => panic!("terminal theme colours must be RGB"),
+    };
+    let rules: [(&str, _, Option<FontStyle>); 13] = [
+        (
+            "comment, punctuation.definition.comment",
+            rgba(palette.text_dim),
+            Some(FontStyle::ITALIC),
+        ),
+        ("keyword, storage, variable.language, entity.name.tag", rgba(palette.special), None),
+        ("keyword.operator, punctuation, meta.brace", rgba(palette.text_muted), None),
+        ("constant, support.constant, string.regexp", rgba(palette.warning), None),
+        ("string, markup.raw", rgba(palette.success), None),
+        ("constant.character.escape", rgba(palette.warning), None),
+        ("entity.name.function, support.function", rgba(palette.accent), Some(FontStyle::BOLD)),
+        (
+            "entity.name.type, entity.name.class, support.type, support.class",
+            rgba(palette.info),
+            Some(FontStyle::ITALIC),
+        ),
+        (
+            "entity.other.attribute-name, variable.other.member, support.type.property-name",
+            rgba(palette.text_muted),
+            None,
+        ),
+        ("markup.heading, entity.name.section", rgba(palette.special), Some(FontStyle::BOLD)),
+        ("markup.underline.link, string.other.link", rgba(palette.accent), None),
+        ("markup.inserted", rgba(palette.success), None),
+        ("markup.deleted, invalid", rgba(palette.danger), None),
+    ];
+    Theme {
+        name: Some(name.into()),
+        author: None,
+        settings: ThemeSettings {
+            foreground: Some(rgba(palette.text)),
+            background: Some(rgba(palette.background)),
+            caret: Some(rgba(palette.accent)),
+            selection: Some(rgba(palette.selection)),
+            line_highlight: Some(rgba(palette.current_line)),
+            ..ThemeSettings::default()
+        },
+        scopes: rules
+            .into_iter()
+            .map(|(scope, colour, font_style)| ThemeItem {
+                scope: ScopeSelectors::from_str(scope).expect("a scope written here parses"),
+                style: StyleModifier { foreground: Some(colour), background: None, font_style },
+            })
+            .collect(),
+    }
+}
+
+/// syntect's defaults plus the themes Qincode writes itself. One function, so the highlighter
 /// and the test that checks every theme names a real syntax theme are reading the same set.
 pub fn theme_set() -> ThemeSet {
     let mut set = ThemeSet::load_defaults();
     set.themes.insert("Typist".to_string(), typist_syntax());
+    for theme in [
+        crate::theme::Theme::AyuDark,
+        crate::theme::Theme::CatppuccinMocha,
+        crate::theme::Theme::DraculaDefault,
+        crate::theme::Theme::TokyoNightDefault,
+    ] {
+        let name = theme.name();
+        set.themes.insert(name.to_string(), terminal_syntax(name, theme.palette()));
+    }
     set
 }
 
@@ -410,6 +477,30 @@ mod tests {
 
     /// The set the editor is expected to know. TypeScript in particular was plain text for as
     /// long as the grammars were syntect's own defaults, which stop at the Sublime packages.
+    #[test]
+    fn the_imported_terminal_themes_have_matching_syntax_backgrounds() {
+        let set = theme_set();
+        for (name, background) in [
+            ("Ayu Dark", (11, 14, 20)),
+            ("Catppuccin Mocha", (30, 30, 46)),
+            ("Dracula Default", (40, 42, 54)),
+            ("Tokyo Night Default", (26, 27, 38)),
+        ] {
+            let theme =
+                set.themes.get(name).unwrap_or_else(|| panic!("missing syntax theme {name}"));
+            assert_eq!(
+                theme.settings.background,
+                Some(syntect::highlighting::Color {
+                    r: background.0,
+                    g: background.1,
+                    b: background.2,
+                    a: 0xFF,
+                }),
+                "{name}"
+            );
+        }
+    }
+
     #[test]
     fn the_languages_people_open_are_highlighted() {
         for (file, expected) in [

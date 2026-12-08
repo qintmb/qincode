@@ -165,7 +165,7 @@ mod tests {
 
     fn temp_project(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!(
-            "cleecode_search_test_{}_{}",
+            "qincode_search_test_{}_{}",
             std::process::id(),
             name
         ));

@@ -1,7 +1,7 @@
 //! What an interpreter says about its own workspace, read from the file it writes.
 //!
 //! The interpreter publishes a JSON snapshot whenever a command finishes — Octave from an idle
-//! hook, Python from its prompt — and CleeCode reads it. Nothing is typed at the prompt to ask:
+//! hook, Python from its prompt — and Qincode reads it. Nothing is typed at the prompt to ask:
 //! injecting `whos` there would pollute the user's transcript, fight whatever they are half-way
 //! through typing, and do nothing at all while the interpreter is busy.
 //!
@@ -53,7 +53,7 @@ impl Var {
 
 #[derive(Deserialize, Clone, Debug, Default)]
 pub struct Snapshot {
-    /// The contract's version. Read rather than ignored: a file written by a newer CleeCode is
+    /// The contract's version. Read rather than ignored: a file written by a newer Qincode is
     /// said to be one, instead of being half-read into a table that looks right and is not.
     #[serde(default)]
     pub v: u32,
@@ -73,7 +73,7 @@ pub struct Snapshot {
     pub vars: Vec<Var>,
     /// Something about the session the panel should say out loud — at present, only that it
     /// has no graphics toolkit and so cannot plot at all. It belongs in the snapshot rather
-    /// than in the transcript for the reason everything else does: CleeCode does not write
+    /// than in the transcript for the reason everything else does: Qincode does not write
     /// into the user's session. Empty in the ordinary case, and in every older writer's output.
     #[serde(default)]
     pub warn: String,
@@ -81,7 +81,7 @@ pub struct Snapshot {
     /// that has never plotted, and from the Octave prototype before figures were wired up.
     #[serde(default)]
     pub figures: Vec<Figure>,
-    /// The last few commands the user typed, newest last, with CleeCode's own injections
+    /// The last few commands the user typed, newest last, with Qincode's own injections
     /// already left out by the producer — it is the side that knows which were its.
     #[serde(default)]
     pub history: Vec<String>,
@@ -94,14 +94,14 @@ pub struct Snapshot {
 /// A session sitting at a breakpoint.
 ///
 /// Reported by the same idle hook that reports everything else — it keeps firing at the `debug>`
-/// prompt, which is what makes being stopped something CleeCode can see rather than something
+/// prompt, which is what makes being stopped something Qincode can see rather than something
 /// the user has to say. While stopped, `vars` above is the *frame's* workspace and not the base
 /// one, which is the difference between watching a program run and looking at what it left.
 #[derive(Deserialize, Clone, Debug, Default)]
 pub struct Debug {
     #[serde(default)]
     pub stopped: bool,
-    /// The function stopped in, its file, and the line — all from `dbstack`, with CleeCode's own
+    /// The function stopped in, its file, and the line — all from `dbstack`, with Qincode's own
     /// frames removed.
     #[serde(default)]
     pub name: String,
@@ -304,10 +304,10 @@ impl SliceWatch {
     }
 }
 
-/// Where this CleeCode's snapshots live. Under the process id, so the files of one that is no
+/// Where this Qincode's snapshots live. Under the process id, so the files of one that is no
 /// longer running are recognisable as such and two open at once do not collide.
 pub fn snapshot_dir() -> PathBuf {
-    std::env::temp_dir().join(format!("cleecode-{}", std::process::id()))
+    std::env::temp_dir().join(format!("qincode-{}", std::process::id()))
 }
 
 /// Where one pane's snapshot lives. One file per pane, so two prompts describe two sessions
@@ -488,7 +488,7 @@ fn plots_in_tabs() -> bool {
 /// The environment carries the same word, and cannot be changed once a shell is running: a shell
 /// is a process, its environment is a copy, and the preference is flipped in the editor long
 /// after. So a session opened before the switch went on capturing figures after it, and the only
-/// way anybody found to make it take was to restart CleeCode — reported as exactly that.
+/// way anybody found to make it take was to restart Qincode — reported as exactly that.
 ///
 /// A file is read when an interpreter *starts*, which is the moment the answer is needed. The
 /// next `octave` or `python3` typed at a shell that has been open all day gets the current
@@ -511,7 +511,7 @@ fn write_plots_file() {
 /// The environment an interpreter needs to publish its workspace, for a shell that may end up
 /// running either language — or neither, in which case the hooks are inert and cost nothing.
 ///
-/// Both are set on every shell CleeCode starts. Octave's block only fires when the variable is
+/// Both are set on every shell Qincode starts. Octave's block only fires when the variable is
 /// there, Python's startup file does nothing without it, and a shell that never starts either
 /// interpreter simply carries two unread variables.
 pub fn shell_env(
@@ -554,11 +554,11 @@ pub fn shell_env(
             "CLEECODE_OCTAVE_SLICE".to_string(),
             dir.join(format!("slice-{pane_id}.json")).to_string_lossy().into_owned(),
         ),
-        // Where CleeCode leaves the question. Asking through a file rather than by typing at
+        // Where Qincode leaves the question. Asking through a file rather than by typing at
         // the prompt keeps the user's transcript theirs — the rule this whole design started
         // from — and means the answer does not depend on catching a line editor at the right
         // moment.
-        // Where CleeCode leaves the breakpoints it wants. Applied by the hook through
+        // Where Qincode leaves the breakpoints it wants. Applied by the hook through
         // `evalin`, which was measured to work — so a breakpoint set in the editor never
         // appears in the user's transcript.
         (
@@ -589,7 +589,7 @@ pub fn shell_env(
         // The load path Octave starts with, whoever started it. The library directory holds a
         // PKG_ADD, which Octave runs when the directory joins the path — so an Octave typed at
         // a shell tab, or started by the Run button on a .m file, installs the hook exactly
-        // like the preset's does. Before this, only the preset's own `--eval cleecode_boot`
+        // like the preset's does. Before this, only the preset's own `--eval qincode_boot`
         // did, and every other Octave opened its plots in real windows behind the terminal.
         //
         // Prepended to whatever the user already had rather than replacing it: Octave builds
@@ -615,7 +615,7 @@ pub fn shell_env(
     // Qt's own logging, off — and only the part of it that is noise. Octave's figures are
     // rendered by Qt, and on a Mac without the font it looks for it says so on every print:
     // "qt.qpa.fonts: Populating font family aliases took 31 ms. Replace uses of missing font
-    // family FreeSans…". That lands in the user's transcript, caused by a print CleeCode asked
+    // family FreeSans…". That lands in the user's transcript, caused by a print Qincode asked
     // for rather than by anything they typed, and it is advice about a font they do not choose.
     //
     // Narrow on purpose: one category, and only its warnings. A rule of `*=false` would also
@@ -628,13 +628,13 @@ pub fn shell_env(
     env.push(("QT_LOGGING_RULES".to_string(), "qt.qpa.fonts.warning=false".to_string()));
     // Draw without opening a window of its own. matplotlib's default backend on a desktop puts
     // up a separate GUI window, which is the thing the figure tabs exist to avoid; the capture
-    // backend keeps the figure in the session and hands CleeCode the PNG.
+    // backend keeps the figure in the session and hands Qincode the PNG.
     //
     // Set here and not chosen later because matplotlib picks its backend when it is imported,
     // and by the time a user types `plot` it is long past that. Left unset in windows mode —
     // then matplotlib does what it does anywhere else, which is the whole point of the setting.
     if in_tabs {
-        env.push(("MPLBACKEND".to_string(), "module://cleecode_mpl".to_string()));
+        env.push(("MPLBACKEND".to_string(), "module://qincode_mpl".to_string()));
     }
     env
 }
@@ -717,7 +717,7 @@ mod tests {
     /// to mention one would be a script taking down somebody else's plot.
     #[test]
     fn the_figures_a_language_is_holding_are_its_own() {
-        let dir = std::env::temp_dir().join(format!("cleecode_open_figs_{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("qincode_open_figs_{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let write = |pane: u64, lang: &str, figs: &[i64]| {
@@ -747,7 +747,7 @@ mod tests {
     /// the prompt is back, and a run closed at the prompt records no figures at all.
     #[test]
     fn a_generation_moves_when_a_session_of_that_language_writes() {
-        let dir = std::env::temp_dir().join(format!("cleecode_generation_{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("qincode_generation_{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let write = |pane: u64, lang: &str, seq: u64| {
@@ -841,7 +841,7 @@ mod tests {
 
     #[test]
     fn a_watch_reads_once_per_change() {
-        let dir = std::env::temp_dir().join(format!("cleecode_wsnap_{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("qincode_wsnap_{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("ws.json");
         let mut watch = Watch::new(path.clone());
@@ -884,7 +884,7 @@ mod tests {
     /// about panes — and with two interpreters open it shows the one being worked in.
     #[test]
     fn the_newest_snapshot_is_the_one_shown() {
-        let dir = std::env::temp_dir().join(format!("cleecode_newest_{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("qincode_newest_{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         assert_eq!(newest_in(&dir), None, "nothing written yet");
@@ -936,7 +936,7 @@ mod tests {
             shell_env(Path::new("/snaps"), 2, Path::new("/lib/octave"), Path::new("/lib/python"));
         let names: Vec<&str> = env.iter().map(|(k, _)| k.as_str()).collect();
         assert!(names.contains(&"CLEECODE_OCTAVE_WS"));
-        // Every Octave started from a CleeCode terminal, not only the preset's: the library
+        // Every Octave started from a Qincode terminal, not only the preset's: the library
         // holds a PKG_ADD, and Octave runs that when the directory joins the load path.
         assert!(names.contains(&"OCTAVE_PATH"), "the hook has to reach an Octave typed by hand");
         let value = |name: &str| {
@@ -944,7 +944,7 @@ mod tests {
         };
         assert!(
             value("OCTAVE_PATH").starts_with(&value("CLEECODE_OCTAVE_LIB")),
-            "CleeCode's own directory goes first, and whatever the user had keeps its place"
+            "Qincode's own directory goes first, and whatever the user had keeps its place"
         );
         assert!(names.contains(&"CLEECODE_OCTAVE_LIB"));
         assert!(names.contains(&"PYTHONSTARTUP"));
