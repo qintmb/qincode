@@ -24,7 +24,7 @@ use std::sync::mpsc::Sender;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 /// The one thing asked of the network, and the address it is asked at.
-const LATEST_URL: &str = "https://api.github.com/repos/msavox/qincode/releases/latest";
+const LATEST_URL: &str = "https://api.github.com/repos/qintmb/qincode/releases/latest";
 
 /// How long after startup the first (and only) ask of a session waits. The shells, the LSP and
 /// the first frame all outrank news about a version that will still be new in ten seconds.
