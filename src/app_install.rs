@@ -27,7 +27,7 @@ mod macos {
 
     /// The icon, drawn by assets/icon/make-icon.py and compiled in so that installing needs
     /// nothing but the binary itself — no source tree, no download.
-    const ICON: &[u8] = include_bytes!("../assets/icon/CleeCode.icns");
+    const ICON: &[u8] = include_bytes!("../assets/icon/Qincode.icns");
     const ICON_NAME: &str = "qincode";
     const APP: &str = "Qincode.app";
     const BUNDLE_ID: &str = "com.qintmb.qincode";

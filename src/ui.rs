@@ -1332,19 +1332,19 @@ fn focused_border_style(pal: Palette, is_focused: bool, resizing: bool) -> Style
     }
 }
 
-/// The name as the product writes it — Qincode, not CLEECODE — in half-block pixels drawn on
-/// the letterforms the site sets its wordmark in: round bowls on the C, e and o, bare stems with
-/// no feet on the l and the d, the e's bar a single pixel row. Block-capital banners exist
-/// because that idiom has no lowercase; this one does, so the splash stops being the one place
-/// the name loses its case. Every row is the same width on purpose: the lines are centered as
-/// they are, trailing spaces included, and rows of uneven width would each find their own middle.
+/// The name as the product writes it — CleeCode — in half-block pixels drawn on
+/// the letterforms: round bowls on the C, O and Q, bare stems on the I and N, the E's bar a
+/// single pixel row. Block-capital banners exist because that idiom has no lowercase; this one
+/// does, so the splash stops being the one place the name loses its case. Every row is the same
+/// width on purpose: the lines are centered as they are, trailing spaces included, and rows of
+/// uneven width would each find their own middle.
 const SPLASH_BANNER: &[&str] = &[
-    r" ▄█▀▀▀█▄  ██                    ▄█▀▀▀█▄                 ██          ",
-    r"██     ▀▀ ██                   ██     ▀▀                ██          ",
-    r"██        ██  ▄█▀▀█▄   ▄█▀▀█▄  ██         ▄█▀▀█▄   ▄█▀▀███  ▄█▀▀█▄  ",
-    r"██        ██ ██▄▄▄▄██ ██▄▄▄▄██ ██        ██    ██ ██    ██ ██▄▄▄▄██ ",
-    r"██     ▄▄ ██ ██    ▄▄ ██    ▄▄ ██     ▄▄ ██    ██ ██    ██ ██    ▄▄ ",
-    r" ▀█▄▄▄█▀  ██  ▀█▄▄█▀   ▀█▄▄█▀   ▀█▄▄▄█▀   ▀█▄▄█▀   ▀█▄▄███  ▀█▄▄█▀  ",
+    r"     ▄█▀▀▀█▄   ▄█▀▀▀█▄  ▄▄▄  ▄█▀  █   ▄█▀▀▀█▄   ▄█▀▀▀█▄   ▄█▀▀▀█   ▄▄▄▄▄    ",
+    r"    ██     ▀▀  ██     ▀▀  █   █  █ █  ██     ▀▀  █     █  ██     ▀  █       ",
+    r"    ██         ██         █   ██ ▄██  ██         █     █  ██        █▄▄▄    ",
+    r"    ██         ██   █     █   ██  █   ██         █     █  ██        █       ",
+    r"    ██     ▄▄  ██ ▄▄██    █   ▀▀  █   ██     ▄▄  █     █  ██     ▀  █       ",
+    r"      ▀█▄▄▄█▀   ▀█▄▄█     █       █    ▀█▄▄▄█▀   ▀█▄▄█▀   ▀█▄▄▄▀   ▀▀▀▀▀    ",
 ];
 
 fn draw_splash(f: &mut Frame, app: &App, full: Rect) {
@@ -1380,7 +1380,7 @@ fn draw_splash_body(pal: Palette, lang: Lang, workspace: Option<&str>, f: &mut F
         .alignment(ratatui::layout::Alignment::Center),
     );
     lines.push(
-        Line::from(Span::styled("msavox 2026", Style::default().fg(pal.text_dim)))
+        Line::from(Span::styled("Qintomb 2026", Style::default().fg(pal.text_dim)))
             .alignment(ratatui::layout::Alignment::Center),
     );
     // Started with a workspace — `qincode -w name`, or a resumed one — so say which, while the

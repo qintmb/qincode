@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cuts every CleeCode icon from the one master rendering, and packs the .icns.
+"""Cuts every QinCode icon from the one master rendering, and packs the .icns.
 
 The icon is no longer drawn here: it is `site/icon-master.png`, a finished rendering,
 and this script's whole job is the *cut* — masking everything outside the mark's own
@@ -10,10 +10,10 @@ after the master changes, from anywhere:
     python3 assets/icon/make-icon.py        # needs Pillow; iconutil ships with macOS
 
 It writes:
-  assets/icon/cleecode.png   the 1024 app-icon master: the mark on Apple's icon grid
+  assets/icon/qincode.png   the 1024 app-icon master: the mark on Apple's icon grid
                              (the rounded square at 824 of 1024), transparent margins —
                              what a macOS icon is expected to be shaped like
-  assets/icon/CleeCode.icns  what the app bundle uses, and what --install-app has
+  assets/icon/Qincode.icns  what the app bundle uses, and what --install-app has
                              compiled into it
   site/icon-512.png          the favicon family: the cleaned mark full-bleed,
   site/icon-180.png          transparent outside its rounded corners
@@ -82,7 +82,7 @@ def main():
         square(mark, size).save(path)
         print(f"wrote {path}")
 
-    png = os.path.join(HERE, "cleecode.png")
+    png = os.path.join(HERE, "qincode.png")
     master = on_apple_grid(mark)
     master.save(png)
     print(f"wrote {png}")
@@ -91,7 +91,7 @@ def main():
         print("skipping the .icns: iconutil is macOS-only")
         return
     with tempfile.TemporaryDirectory() as tmp:
-        iconset = os.path.join(tmp, "CleeCode.iconset")
+        iconset = os.path.join(tmp, "Qincode.iconset")
         os.makedirs(iconset)
         # The sizes Finder, the Dock, Launchpad and the Get Info panel actually ask for.
         for size in (16, 32, 128, 256, 512):
@@ -99,7 +99,7 @@ def main():
             master.resize((size * 2, size * 2), Image.LANCZOS).save(
                 os.path.join(iconset, f"icon_{size}x{size}@2x.png")
             )
-        icns = os.path.join(HERE, "CleeCode.icns")
+        icns = os.path.join(HERE, "Qincode.icns")
         subprocess.run(["iconutil", "-c", "icns", iconset, "-o", icns], check=True)
         print(f"wrote {icns} ({os.path.getsize(icns) // 1024} KB)")
 
