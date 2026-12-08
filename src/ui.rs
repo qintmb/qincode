@@ -1332,7 +1332,7 @@ fn focused_border_style(pal: Palette, is_focused: bool, resizing: bool) -> Style
     }
 }
 
-/// The name as the product writes it — CleeCode — in half-block pixels drawn on
+/// The name as the product writes it — QinCode — in half-block pixels drawn on
 /// the letterforms: round bowls on the C, O and Q, bare stems on the I and N, the E's bar a
 /// single pixel row. Block-capital banners exist because that idiom has no lowercase; this one
 /// does, so the splash stops being the one place the name loses its case. Every row is the same
