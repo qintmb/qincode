@@ -9,7 +9,7 @@ class Qincode < Formula
   # with the wrong checksum does not fail loudly — it downloads, mismatches, and looks like a
   # hung install.
   url "https://github.com/qintmb/qincode/archive/refs/tags/v0.30.2.tar.gz"
-  sha256 "SHA256_PLACEHOLDER"
+  sha256 "f4aa5c3722975ce59118a74df363a8c9f439ab20f04f1f2e63a80b9e99e76fe7"
   license "MIT"
   head "https://github.com/qintmb/qincode.git", branch: "main"
   depends_on "rust" => :build
