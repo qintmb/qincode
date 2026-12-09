@@ -15,9 +15,11 @@ It writes:
                              what a macOS icon is expected to be shaped like
   assets/icon/Qincode.icns  what the app bundle uses, and what --install-app has
                              compiled into it
-  site/icon-512.png          the favicon family: the cleaned mark full-bleed,
-  site/icon-180.png          transparent outside its rounded corners
-  site/icon-32.png
+  site/qincode_*.icns       the site's own .icns, cut from the same rendering
+
+The favicons in site/ (icon-32, icon-180, icon-512) are not written here: they are
+committed assets, cut from the artwork by the site's own tooling, and this script has no
+business replacing them.
 """
 import os
 import subprocess
@@ -30,25 +32,58 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 MASTER = os.path.join(ROOT, "site", "icon-master.png")
 
-# Where the mark's rounded square sits in the master, measured off the rendering itself:
-# the outer edge of the luminous rim, plus two pixels so the rim keeps its antialiasing.
-# Everything outside this box — which is exactly the halo bleeding into the black — goes.
-BOX = (42, 32, 679, 686)
-# The rim's own corner radius at that edge, measured the same way.
-RADIUS = 126
 # Supersampling for the mask: drawn at 4x and downsampled, so the cut edge is as smooth
 # as the rim it follows.
 SS = 4
+# What counts as the mark's own colour, for the measurements below: the artwork is a
+# rounded square of one saturated colour, and the halo around it is the same colour
+# faded to nothing. A pixel is "the mark" when it carries enough of that colour to
+# have been painted deliberately.
+BLUE_MIN = 30
+
+
+def measure(img):
+    """The mark's rounded square, measured off the rendering rather than hardcoded.
+
+    The artwork changes; the numbers that describe it must not be left behind in this
+    file, or the next master is cut with the last one's geometry and comes out wrong.
+    So the square is found by its colour and its corner radius is read off the curve:
+    the topmost painted row starts the radius away from the square's own left edge.
+    """
+    px = img.load()
+
+    def is_mark(x, y):
+        r, g, b, a = px[x, y]
+        return a > 16 and b > r + BLUE_MIN and b > 80
+
+    xs = [x for x in range(img.width) if any(is_mark(x, y) for y in range(img.height))]
+    ys = [y for y in range(img.height) if any(is_mark(x, y) for x in range(img.width))]
+    if not xs or not ys:
+        raise SystemExit("make-icon: the master has no mark in it")
+    left, right = min(xs), max(xs)
+    top, bottom = min(ys), max(ys)
+    # Two pixels of slack, so the edge keeps its antialiasing.
+    box = (max(left - 2, 0), max(top - 2, 0), min(right + 2, img.width), min(bottom + 2, img.height))
+    # The radius: how far the topmost painted row's left edge sits from the square's
+    # own left edge. A rounded square's corner curves exactly that far.
+    radius = 0
+    for y in range(top, bottom + 1):
+        row = [x for x in range(left, right + 1) if is_mark(x, y)]
+        if not row:
+            continue
+        radius = max(radius, min(row) - left)
+    return box, radius
 
 
 def cleaned():
     """The master with everything outside its rounded square made transparent."""
     img = Image.open(MASTER).convert("RGBA")
+    box, radius = measure(img)
     mask = Image.new("L", (img.width * SS, img.height * SS), 0)
-    x0, y0, x1, y1 = (v * SS for v in BOX)
-    ImageDraw.Draw(mask).rounded_rectangle([x0, y0, x1, y1], radius=RADIUS * SS, fill=255)
+    x0, y0, x1, y1 = (v * SS for v in box)
+    ImageDraw.Draw(mask).rounded_rectangle([x0, y0, x1, y1], radius=radius * SS, fill=255)
     img.putalpha(mask.resize(img.size, Image.LANCZOS))
-    return img.crop(BOX)
+    return img.crop(box)
 
 
 def on_apple_grid(mark):
@@ -76,11 +111,7 @@ def square(mark, side):
 
 def main():
     mark = cleaned()
-
-    for size in (512, 180, 32):
-        path = os.path.join(ROOT, "site", f"icon-{size}.png")
-        square(mark, size).save(path)
-        print(f"wrote {path}")
+    master_img = Image.open(MASTER).convert("RGBA")
 
     png = os.path.join(HERE, "qincode.png")
     master = on_apple_grid(mark)
@@ -102,6 +133,20 @@ def main():
         icns = os.path.join(HERE, "Qincode.icns")
         subprocess.run(["iconutil", "-c", "icns", iconset, "-o", icns], check=True)
         print(f"wrote {icns} ({os.path.getsize(icns) // 1024} KB)")
+
+        # The site's own .icns, full-bleed at the two sizes they are cut at. They sit
+        # beside the favicons in site/ and are named after the product.
+        for side in (32, 512):
+            site_iconset = os.path.join(tmp, f"site-{side}.iconset")
+            os.makedirs(site_iconset)
+            art = master_img.resize((side, side), Image.LANCZOS)
+            for size in (16, 32, 128, 256, 512):
+                art.resize((size, size), Image.LANCZOS).save(
+                    os.path.join(site_iconset, f"icon_{size}x{size}.png")
+                )
+            site_icns = os.path.join(ROOT, "site", f"qincode_{side}x{side}_{side}x{side}.icns")
+            subprocess.run(["iconutil", "-c", "icns", site_iconset, "-o", site_icns], check=True)
+            print(f"wrote {site_icns}")
 
 
 if __name__ == "__main__":
