@@ -1,3 +1,14 @@
+## What's new in 0.30.4
+
+**The splash says QINCODE in block pixels.** The wordmark on the loading screen is the
+figlet-style wordmark now, drawn from full blocks and double-line box characters.
+
+**The icon is the current artwork.** The icon pipeline reads the mark's geometry off the
+rendering instead of hardcoded numbers, so a new master is cut correctly instead of being
+cut with the last one's numbers. The drawing the About box and the splash carry is
+generated from that same master, so the mark on screen and the icon in the Dock are the
+same picture.
+
 ## What's new in 0.30.3
 
 **The splash says QinCode.** The wordmark on the loading screen is redrawn as half-block pixels
