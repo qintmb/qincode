@@ -10,8 +10,8 @@ use ratatui::layout::{Constraint, Direction, Layout, Rect};
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{
-    Block, Borders, Clear, List, ListItem, ListState, Paragraph, Scrollbar, ScrollbarOrientation,
-    ScrollbarState, Wrap,
+    Block, BorderType, Borders, Clear, List, ListItem, ListState, Paragraph, Scrollbar,
+    ScrollbarOrientation, ScrollbarState, Wrap,
 };
 use ratatui_image::StatefulImage;
 use std::time::Duration;
@@ -1003,8 +1003,6 @@ const THEME_BUTTON: &str = " ◩ ";
 /// ignores the selector keeps today's emoji. The selector also changes what the cup measures —
 /// which is exactly why nothing here counts characters: `columns` is asked every time, and the
 /// neighbours it leans on move with it rather than being spelled out anywhere.
-const KOFI_BUTTON: &str = " ☕\u{FE0E} ";
-
 /// The badge naming the open workspace, right-aligned on the menu bar. Empty when none is open.
 /// Built here rather than in the drawing code because the button beside it has to know how wide
 /// it is, and a click has to land where the eye says it should.
@@ -1051,18 +1049,6 @@ pub fn menu_bar_theme_range(app: &App, width: u16) -> std::ops::Range<u16> {
 /// of those wanted. So the order the room is given up in is ☕, then ◩, then ◐.
 ///
 /// It is only ever a shortcut: the same thing sits in the Help menu, which no width takes away.
-pub fn menu_bar_kofi_range(app: &App, width: u16) -> std::ops::Range<u16> {
-    let themes = menu_bar_theme_range(app, width);
-    if themes.is_empty() {
-        return 0..0;
-    }
-    let titles = menu_titles_within(&app.menu, app.settings.lang, width)
-        .last()
-        .map(|(_, end)| *end)
-        .unwrap_or(0);
-    kofi_range(themes.start, titles)
-}
-
 /// The arithmetic of the above. `background_start` is where the button it leans on begins, which
 /// is the only thing about that button this needs to know.
 fn theme_range(background_start: u16, titles_end: u16) -> std::ops::Range<u16> {
@@ -1073,13 +1059,6 @@ fn theme_range(background_start: u16, titles_end: u16) -> std::ops::Range<u16> {
 }
 
 /// The same arithmetic one button further left, leaning on the theme button instead.
-fn kofi_range(theme_start: u16, titles_end: u16) -> std::ops::Range<u16> {
-    let button = columns(KOFI_BUTTON);
-    let end = theme_start;
-    let start = end.saturating_sub(button);
-    if start < titles_end || end - start < button { start..start } else { start..end }
-}
-
 /// The arithmetic of the above, away from the app it reads those three numbers out of.
 fn button_range(width: u16, titles_end: u16, badge: u16) -> std::ops::Range<u16> {
     let button = columns(BACKGROUND_BUTTON[0]);
@@ -1774,23 +1753,14 @@ fn draw_menu_bar(f: &mut Frame, app: &App, area: Rect) {
     let button_width = button.end - button.start;
     let themes = menu_bar_theme_range(app, area.width);
     let themes_width = themes.end - themes.start;
-    let kofi = menu_bar_kofi_range(app, area.width);
-    let kofi_width = kofi.end - kofi.start;
     let pad = area
         .width
         .saturating_sub(used)
         .saturating_sub(columns(&workspace))
         .saturating_sub(button_width)
-        .saturating_sub(themes_width)
-        .saturating_sub(kofi_width);
+        .saturating_sub(themes_width);
     if pad > 0 {
         spans.push(Span::styled(" ".repeat(pad as usize), Style::default().bg(pal.bar)));
-    }
-    if kofi_width > 0 {
-        // Never lit, unlike the two beside it: it holds no setting and opens no list, so there
-        // is no state for a highlight to report. It is pressed, something happens, and the row
-        // looks exactly as it did.
-        spans.push(Span::styled(KOFI_BUTTON, Style::default().fg(pal.on_bar).bg(pal.bar)));
     }
     if themes_width > 0 {
         // Lit while its list is open, the same way an open menu title is lit.
@@ -4185,7 +4155,7 @@ fn draw_file_tree(f: &mut Frame, app: &mut App, area: Rect) {
             }
             let indent = "  ".repeat(entry.depth);
             let (icon, icon_color) = if entry.is_dir {
-                (if entry.expanded { "\u{f07c}" } else { "\u{f07b}" }, pal.folder)
+                (if entry.expanded { "▾" } else { "▸" }, pal.folder)
             } else {
                 file_icon(&entry.name)
             };
@@ -4278,7 +4248,7 @@ fn draw_shell_list(f: &mut Frame, app: &mut App, area: Rect) {
                 return ListItem::new(Line::from("  .."));
             }
             let (icon, icon_color) =
-                if row.is_dir { ("\u{f07b}", pal.folder) } else { file_icon(&row.name) };
+                if row.is_dir { ("▸", pal.folder) } else { file_icon(&row.name) };
             // The dots come from the sweep the tree's already use, so a folder inside the project
             // is annotated here too — and one outside it simply has nothing to say, which is the
             // truthful answer rather than a missing feature.
@@ -5068,11 +5038,10 @@ fn draw_preview_pane(
     let pal = app.palette();
     use crate::preview::State as Preview;
     let lang = app.settings.lang;
-    let block = Block::default().borders(Borders::ALL).border_style(focused_border_style(
-        pal,
-        focused,
-        app.layout_resize_active(),
-    ));
+    let block = Block::default()
+        .borders(Borders::ALL)
+        .border_type(BorderType::Plain)
+        .border_style(focused_border_style(pal, focused, app.layout_resize_active()));
     f.render_widget(block, content_area);
     let inner = preview_image_rect(content_area);
     if inner.width == 0 || inner.height == 0 {
@@ -5182,11 +5151,10 @@ fn draw_editor(f: &mut Frame, app: &mut App, area: Rect) {
 /// a strip with no tabs on it is a bar of nothing, and the frame is already saying that.
 fn draw_no_file_open(f: &mut Frame, app: &App, area: Rect, focused: bool) {
     let pal = app.palette();
-    let block = Block::default().borders(Borders::ALL).border_style(focused_border_style(
-        pal,
-        focused,
-        app.layout_resize_active(),
-    ));
+    let block = Block::default()
+        .borders(Borders::ALL)
+        .border_type(BorderType::Plain)
+        .border_style(focused_border_style(pal, focused, app.layout_resize_active()));
     let inner = block.inner(area);
     f.render_widget(block, area);
     let lines: Vec<Line> = i18n::msg_no_file_open(app.settings.lang)
@@ -5233,11 +5201,10 @@ fn draw_editor_pane(
     }
 
     // No title here: the open tab right above already shows the filename and dirty marker.
-    let block = Block::default().borders(Borders::ALL).border_style(focused_border_style(
-        pal,
-        focused,
-        app.layout_resize_active(),
-    ));
+    let block = Block::default()
+        .borders(Borders::ALL)
+        .border_type(BorderType::Plain)
+        .border_style(focused_border_style(pal, focused, app.layout_resize_active()));
 
     // A picture takes the whole frame and none of the text machinery: no gutter, no wrapping,
     // no syntax, and no scrollbars, because there is nothing to scroll through.
@@ -5996,6 +5963,7 @@ fn draw_single_terminal(
 
     let mut block = Block::default()
         .borders(Borders::ALL)
+        .border_type(BorderType::Plain)
         .border_style(focused_border_style(pal, focused, resizing));
     // The close box goes on before any other title, because left titles are laid out in the order
     // they were added: first in means the cell just inside the top-left corner, which is the cell
@@ -7129,11 +7097,6 @@ mod tests {
                     let background = button_range(width, titles, badge);
                     let themes = theme_range(background.start, titles);
                     if themes.is_empty() {
-                        // And nothing leans on a button that is not there.
-                        assert!(
-                            kofi_range(themes.start, titles).is_empty(),
-                            "a kofi button hanging off an absent theme button at {width}x{titles}"
-                        );
                         continue;
                     }
                     assert!(
@@ -7145,18 +7108,6 @@ mod tests {
                         "the theme button sits on a title at {width}x{titles}: {themes:?}"
                     );
                     assert!(!background.is_empty(), "a theme button with no background button");
-                    let kofi = kofi_range(themes.start, titles);
-                    if kofi.is_empty() {
-                        continue;
-                    }
-                    assert!(
-                        kofi.end <= themes.start,
-                        "the kofi button overlaps the themes at {width}x{titles}: {kofi:?} into {themes:?}"
-                    );
-                    assert!(
-                        kofi.start >= titles,
-                        "the kofi button sits on a title at {width}x{titles}: {kofi:?}"
-                    );
                 }
             }
         }
@@ -7173,31 +7124,6 @@ mod tests {
         let background = button_range(width, titles, 0);
         assert!(!background.is_empty(), "the background button should still fit");
         assert!(theme_range(background.start, titles).is_empty(), "the theme button should not");
-    }
-
-    /// And ahead of the theme button goes the ☕, which is the one thing on that end of the row
-    /// nobody is stuck without: it does not hold a setting, and the Help menu carries it anyway.
-    /// So the room is surrendered ☕, then ◩, then ◐, and never the other way round.
-    #[test]
-    fn the_kofi_button_gives_up_its_room_before_the_theme_button() {
-        let width = 40;
-        // Room for the background and theme buttons and not a column more.
-        let titles = width - columns(BACKGROUND_BUTTON[0]) - columns(THEME_BUTTON);
-        let background = button_range(width, titles, 0);
-        let themes = theme_range(background.start, titles);
-        assert!(!themes.is_empty(), "the theme button should still fit");
-        assert!(kofi_range(themes.start, titles).is_empty(), "the kofi button should not");
-
-        // One button's worth wider and it appears, hard against the theme button and exactly
-        // its own width — measured, because the cup is two columns and the padding two more.
-        let titles = titles - columns(KOFI_BUTTON);
-        let themes = theme_range(button_range(width, titles, 0).start, titles);
-        let kofi = kofi_range(themes.start, titles);
-        assert_eq!(kofi.end, themes.start);
-        assert_eq!(kofi.end - kofi.start, columns(KOFI_BUTTON));
-
-        // With no theme button there is no kofi button either, whatever room is left of it.
-        assert!(kofi_range(theme_range(0, 0).start, 0).is_empty());
     }
 
     #[test]
@@ -7547,16 +7473,6 @@ mod tests {
         // it every time it was pressed.
         assert_eq!(columns(BACKGROUND_BUTTON[0]), columns(BACKGROUND_BUTTON[1]));
         assert_eq!(columns(BACKGROUND_BUTTON[0]), 3);
-        // The cup carries VARIATION SELECTOR-15 — the line-drawn face — which is a character
-        // that adds no column and takes one away: asked as text, the cup measures narrow, so
-        // the pair is two chars on one column. Counting characters here would err in the other
-        // direction from the turtle, which is the same lesson taught twice: measure, never
-        // count.
-        assert_eq!(columns(KOFI_BUTTON), 3);
-        assert!(
-            KOFI_BUTTON.chars().count() > columns(KOFI_BUTTON) as usize,
-            "the selector takes no room of its own"
-        );
     }
 
     /// The button has to be where the click looks for it, which is the same arithmetic run

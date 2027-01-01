@@ -19106,10 +19106,6 @@ impl App {
             self.open_theme_menu();
             return;
         }
-        let kofi = ui::menu_bar_kofi_range(self, width);
-        if !kofi.is_empty() && kofi.contains(&col) {
-            self.support_kofi();
-        }
     }
 
     /// The ☕, from the bar or from the Help menu. It opens the page in a browser where there is
