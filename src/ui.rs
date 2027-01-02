@@ -996,13 +996,6 @@ const BACKGROUND_BUTTON: [&str; 2] = [" ◐ ", " ● "];
 /// neighbour, so the two read as a pair rather than as one control and an ornament.
 const THEME_BUTTON: &str = " ◩ ";
 
-/// The Ko-fi button, left of the theme one and the leftmost of the three. The cup carries
-/// VARIATION SELECTOR-15, asking for the text presentation: a line-drawn cup in the bar's own
-/// foreground colour, the same one the website draws with stroke=currentColor, instead of the
-/// emoji font's full-colour sticker that matched nothing else on the row. A terminal that
-/// ignores the selector keeps today's emoji. The selector also changes what the cup measures —
-/// which is exactly why nothing here counts characters: `columns` is asked every time, and the
-/// neighbours it leans on move with it rather than being spelled out anywhere.
 /// The badge naming the open workspace, right-aligned on the menu bar. Empty when none is open.
 /// Built here rather than in the drawing code because the button beside it has to know how wide
 /// it is, and a click has to land where the eye says it should.
@@ -1043,12 +1036,6 @@ pub fn menu_bar_theme_range(app: &App, width: u16) -> std::ops::Range<u16> {
     theme_range(background.start, titles)
 }
 
-/// Where the Ko-fi button sits: hard against the theme button, and gone whenever that one is.
-/// Last onto the bar and first off it — the other two are how the screen is made readable and
-/// how it is made to keep its own ground, and asking for a coffee is not worth a column either
-/// of those wanted. So the order the room is given up in is ☕, then ◩, then ◐.
-///
-/// It is only ever a shortcut: the same thing sits in the Help menu, which no width takes away.
 /// The arithmetic of the above. `background_start` is where the button it leans on begins, which
 /// is the only thing about that button this needs to know.
 fn theme_range(background_start: u16, titles_end: u16) -> std::ops::Range<u16> {

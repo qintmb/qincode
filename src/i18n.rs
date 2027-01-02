@@ -273,7 +273,6 @@ pub enum Key {
     /// The Extras panel: the README's optional tools, one Enter away. Ellipsised because it
     /// opens a list and stops there — what installs anything is a choice made on it.
     ItemExtras,
-    ItemSupportKofi,
     ManualTitle,
     ManualHint,
     MsgNoWorkspaces,
@@ -691,8 +690,8 @@ pub fn t(lang: Lang, key: Key) -> &'static str {
             "Una IDE da terminale: editor stile micro con sidebar file, terminali integrati ed evidenziazione sintattica."
         }
 
-        (Lang::En, AboutAuthor) => "Created by Matteo Savoia",
-        (Lang::It, AboutAuthor) => "Creato da Matteo Savoia",
+        (Lang::En, AboutAuthor) => "Created by Qintomb",
+        (Lang::It, AboutAuthor) => "Creato da Qintomb",
 
         (Lang::En, AboutRepo) => "github.com/qintmb/qincode",
         (Lang::It, AboutRepo) => "github.com/qintmb/qincode",
@@ -971,9 +970,6 @@ pub fn t(lang: Lang, key: Key) -> &'static str {
         (Lang::It, ItemShowManual) => "Manuale...",
         (Lang::En, ItemExtras) => "Extras...",
         (Lang::It, ItemExtras) => "Corredo...",
-
-        (Lang::En, ItemSupportKofi) => "☕\u{FE0E} Buy me a coffee",
-        (Lang::It, ItemSupportKofi) => "☕\u{FE0E} Offrimi un caffè",
 
         (Lang::En, ManualTitle) => "Qincode manual",
         (Lang::It, ManualTitle) => "Manuale Qincode",
@@ -3843,28 +3839,6 @@ pub fn msg_opened_url(lang: Lang, url: &str) -> String {
         Lang::It => format!("Apertura di {url} nel browser"),
     }
 }
-
-/// The Ko-fi page went to the browser. Nothing more to say than thank you — the page itself is
-/// now in front of them, and repeating its address here would be telling them where they are.
-pub fn msg_kofi_opened(lang: Lang) -> &'static str {
-    match lang {
-        Lang::En => "☕\u{FE0E} Thank you!",
-        Lang::It => "☕\u{FE0E} Grazie!",
-    }
-}
-
-/// The browser could not be reached — over ssh, most of the time, where `open_url` refuses on
-/// purpose. The address is *in* the message and not only on the clipboard: that clipboard is an
-/// OSC 52 write into a terminal on another machine, which some terminals quietly drop, and a
-/// line the eye can read off the status bar works even then.
-pub fn msg_kofi_copied(lang: Lang, url: &str) -> String {
-    let url = url.trim_start_matches("https://");
-    match lang {
-        Lang::En => format!("☕\u{FE0E} {url} copied to the clipboard"),
-        Lang::It => format!("☕\u{FE0E} {url} copiato negli appunti"),
-    }
-}
-
 /// Why a URL could not be handed over. Over ssh there is no browser on this side either.
 pub fn msg_open_url_failed(lang: Lang, url: &str, err: &str) -> String {
     match (lang, err) {
