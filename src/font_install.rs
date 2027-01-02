@@ -57,7 +57,7 @@ pub fn installed() -> bool {
 
 /// The whole first-launch decision, pure so the tests can hold it still. Over ssh the answer
 /// is always no — the font would land on the server, and the rendering happens in the
-/// terminal on the client's desk (the same discernment the Ko-fi button makes). Already
+/// terminal on the client's desk. Already
 /// offered is no, whatever was answered then. Disabled is the drivers' and CI's door out.
 pub fn should_offer(
     file_present: bool,
