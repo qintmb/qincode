@@ -106,6 +106,28 @@ pub fn upgrade_command_line(method: InstallMethod) -> Option<String> {
     upgrade_command(method).map(|argv| argv.join(" "))
 }
 
+fn output_contains_version(output: &str, version: &str) -> bool {
+    let expected = version.trim().trim_start_matches('v');
+    output.split_whitespace().any(|token| token.trim().trim_start_matches('v') == expected)
+}
+
+fn upgrade_applied(method: InstallMethod, version: &str) -> bool {
+    let (program, args): (&str, &[&str]) = match method {
+        InstallMethod::Brew => ("brew", &["list", "--versions", "qincode"]),
+        InstallMethod::Scoop => ("scoop", &["list", "qincode"]),
+        InstallMethod::Source | InstallMethod::Other => return false,
+    };
+    std::process::Command::new(program)
+        .args(args)
+        .stdin(std::process::Stdio::null())
+        .output()
+        .ok()
+        .is_some_and(|output| {
+            output.status.success()
+                && output_contains_version(&String::from_utf8_lossy(&output.stdout), version)
+        })
+}
+
 /// `v0.25.0` (or `0.25.0`) as three numbers, or `None` for anything else. Numeric fields and
 /// exactly three of them: a tag this repo never made is not worth guessing about, and a parse
 /// failure anywhere downstream means "say nothing", never "say something wrong".
@@ -349,7 +371,9 @@ pub fn spawn_upgrade(method: InstallMethod, version: String, tx: Sender<UpdateEv
             }
             .stdin(std::process::Stdio::null())
             .output();
-            let ok = output.as_ref().is_ok_and(|o| o.status.success());
+            let ok = output
+                .as_ref()
+                .is_ok_and(|o| o.status.success() && upgrade_applied(method, &version));
             if let Ok(o) = &output {
                 let mut state = load_state();
                 let text = format!(
@@ -480,6 +504,13 @@ mod tests {
         );
         assert_eq!(upgrade_command(InstallMethod::Source), None);
         assert_eq!(upgrade_command(InstallMethod::Other), None);
+    }
+    #[test]
+    fn an_upgrade_is_applied_only_when_its_version_is_reported() {
+        assert!(output_contains_version("qincode 0.30.5\n", "0.30.5"));
+        assert!(output_contains_version("qincode 0.30.5\n", "v0.30.5"));
+        assert!(!output_contains_version("qincode 0.30.4\n", "0.30.5"));
+        assert!(!output_contains_version("qincode 0.30.50\n", "0.30.5"));
     }
 
     /// The one field pulled out of GitHub's answer, and silence for anything malformed.
