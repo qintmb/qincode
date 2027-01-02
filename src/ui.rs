@@ -1298,6 +1298,10 @@ fn focused_border_style(pal: Palette, is_focused: bool, resizing: bool) -> Style
     }
 }
 
+fn pane_border_style(pal: Palette) -> Style {
+    Style::default().fg(pal.background)
+}
+
 /// The name as the product writes it — QinCode — in block pixels: the figlet-style wordmark,
 /// every letter drawn from full blocks and double-line box characters. Every row is the same
 /// width on purpose: the lines are centered as they are, trailing spaces included, and rows of
@@ -1536,6 +1540,7 @@ fn draw_frame(f: &mut Frame, app: &mut App) {
 
     draw_status(f, app, areas.status);
     draw_menu_bar(f, app, areas.menu_bar);
+    draw_pane_separators(f, &areas, app);
 
     // Above the panes, below every modal. The popup is not modal itself, so anything that does
     // take the keyboard is entitled to cover it — and covering it is also how it stops being
@@ -1646,6 +1651,29 @@ fn draw_frame(f: &mut Frame, app: &mut App) {
     // Topmost: the context menu overlays whatever it was raised over.
     if app.context_menu.is_some() {
         draw_context_menu(f, app, f.area());
+    }
+}
+
+fn draw_pane_separators(f: &mut Frame, areas: &Areas, app: &App) {
+    let style = Style::default().fg(app.palette().text_dim);
+    let mut separators = Vec::new();
+    if let Some(sidebar) = areas.sidebar {
+        separators.push(Rect { x: sidebar.right().saturating_sub(1), width: 1, ..sidebar });
+    }
+    let panes = editor_pane_rects(areas.editor, app.split_view, app.settings.split_pct);
+    for pane in panes.iter().take(panes.len().saturating_sub(1)) {
+        separators.push(Rect { x: pane.right().saturating_sub(1), width: 1, ..*pane });
+    }
+    if let Some(terminals) = &areas.terminals {
+        for pane in terminals.iter().take(terminals.len().saturating_sub(1)) {
+            separators.push(Rect { x: pane.right().saturating_sub(1), width: 1, ..*pane });
+        }
+    }
+    for separator in separators {
+        f.render_widget(
+            Paragraph::new("│".repeat(separator.height as usize)).style(style),
+            separator,
+        );
     }
 }
 
@@ -4058,7 +4086,12 @@ fn file_icon(name: &str) -> (&'static str, Color) {
         ".gitignore" | ".gitattributes" | ".gitmodules" => {
             return ("\u{e702}", Color::Rgb(245, 77, 39));
         }
+        ".gitconfig" | ".gitkeep" => return ("\u{e702}", Color::Rgb(245, 77, 39)),
         ".env" | ".env.local" | ".env.example" => return ("\u{f462}", Color::Rgb(250, 247, 67)),
+        ".npmrc" => return ("\u{e71e}", Color::Rgb(255, 103, 98)),
+        ".bashrc" | ".bash_profile" | ".profile" | ".zshrc" | ".zprofile" | ".zshenv" => {
+            return ("\u{e795}", Color::Rgb(94, 204, 113));
+        }
         "dockerfile" | "docker-compose.yml" | "docker-compose.yaml" => {
             return ("\u{f0868}", Color::Rgb(69, 142, 230));
         }
@@ -4123,11 +4156,10 @@ fn draw_file_tree(f: &mut Frame, app: &mut App, area: Rect) {
     let pal = app.palette();
     // The sidebar holds the keyboard, and one of its two halves holds it in turn. Only the half
     // the arrows are actually moving wears the lit border, or both would claim it at once.
-    let focused = app.focus == Focus::FileTree && app.sidebar_pane_focus == SidebarPane::Tree;
     let block = Block::default()
         .title(format!(" {} ", i18n::t(app.settings.lang, Key::PanelFile)))
         .borders(Borders::ALL)
-        .border_style(focused_border_style(pal, focused, app.layout_resize_active()));
+        .border_style(pane_border_style(pal));
 
     let paths = app.file_tree.visible_paths();
     let inner_width = inner_rect(area).width as usize;
@@ -4141,6 +4173,12 @@ fn draw_file_tree(f: &mut Frame, app: &mut App, area: Rect) {
                 return ListItem::new(Line::from("  .."));
             }
             let indent = "  ".repeat(entry.depth);
+            let hidden = entry.name.starts_with('.') && entry.name != "." && entry.name != "..";
+            let row_style = if hidden {
+                Style::default().fg(pal.text_dim).add_modifier(Modifier::ITALIC)
+            } else {
+                Style::default()
+            };
             let (icon, icon_color) = if entry.is_dir {
                 (if entry.expanded { "▾" } else { "▸" }, pal.folder)
             } else {
@@ -4149,12 +4187,12 @@ fn draw_file_tree(f: &mut Frame, app: &mut App, area: Rect) {
             let dot = path.as_ref().and_then(|p| app.git_status.get(p));
             let (name, pad) = tree_row_name(&indent, &entry.name, inner_width);
             let mut spans = vec![
-                Span::raw(indent),
-                Span::styled(icon, Style::default().fg(icon_color)),
-                Span::raw(format!(" {name}")),
+                Span::styled(indent, row_style),
+                Span::styled(icon, row_style.fg(if hidden { pal.text_dim } else { icon_color })),
+                Span::styled(format!(" {name}"), row_style),
             ];
             if pad > 0 {
-                spans.push(Span::raw(" ".repeat(pad)));
+                spans.push(Span::styled(" ".repeat(pad), row_style));
             }
             spans.push(match dot {
                 Some(status) => {
@@ -4202,7 +4240,6 @@ fn draw_shell_handle(f: &mut Frame, pal: Palette, rect: Rect, resizing: bool) {
 fn draw_shell_list(f: &mut Frame, app: &mut App, area: Rect) {
     let pal = app.palette();
     let lang = app.settings.lang;
-    let focused = app.focus == Focus::FileTree && app.sidebar_pane_focus == SidebarPane::Shell;
     // The folder's own name rather than its path: the column is thirty cells wide, and a path
     // clipped to fit ends up showing the part that is the same for every folder in the project.
     let here = app
@@ -4220,10 +4257,8 @@ fn draw_shell_list(f: &mut Frame, app: &mut App, area: Rect) {
     let who =
         app.shell_pane_label(lang).unwrap_or_else(|| i18n::t(lang, Key::PanelShell).to_string());
     let title = if here.is_empty() { format!(" {who} ") } else { format!(" {who} · {here} ") };
-    let block = Block::default()
-        .title(title)
-        .borders(Borders::ALL)
-        .border_style(focused_border_style(pal, focused, app.layout_resize_active()));
+    let block =
+        Block::default().title(title).borders(Borders::ALL).border_style(pane_border_style(pal));
 
     let inner_width = inner_rect(area).width as usize;
     let mut items: Vec<ListItem> = app
@@ -5020,7 +5055,7 @@ fn draw_preview_pane(
     idx: usize,
     pane: EditorPane,
     content_area: Rect,
-    focused: bool,
+    _focused: bool,
 ) {
     let pal = app.palette();
     use crate::preview::State as Preview;
@@ -5028,7 +5063,7 @@ fn draw_preview_pane(
     let block = Block::default()
         .borders(Borders::ALL)
         .border_type(BorderType::Plain)
-        .border_style(focused_border_style(pal, focused, app.layout_resize_active()));
+        .border_style(pane_border_style(pal));
     f.render_widget(block, content_area);
     let inner = preview_image_rect(content_area);
     if inner.width == 0 || inner.height == 0 {
@@ -5136,12 +5171,12 @@ fn draw_editor(f: &mut Frame, app: &mut App, area: Rect) {
 ///
 /// The state you get by closing your last tab. It takes the whole frame, tab strip included:
 /// a strip with no tabs on it is a bar of nothing, and the frame is already saying that.
-fn draw_no_file_open(f: &mut Frame, app: &App, area: Rect, focused: bool) {
+fn draw_no_file_open(f: &mut Frame, app: &App, area: Rect, _focused: bool) {
     let pal = app.palette();
     let block = Block::default()
         .borders(Borders::ALL)
         .border_type(BorderType::Plain)
-        .border_style(focused_border_style(pal, focused, app.layout_resize_active()));
+        .border_style(pane_border_style(pal));
     let inner = block.inner(area);
     f.render_widget(block, area);
     let lines: Vec<Line> = i18n::msg_no_file_open(app.settings.lang)
@@ -5191,7 +5226,7 @@ fn draw_editor_pane(
     let block = Block::default()
         .borders(Borders::ALL)
         .border_type(BorderType::Plain)
-        .border_style(focused_border_style(pal, focused, app.layout_resize_active()));
+        .border_style(pane_border_style(pal));
 
     // A picture takes the whole frame and none of the text machinery: no gutter, no wrapping,
     // no syntax, and no scrollbars, because there is nothing to scroll through.
@@ -5881,8 +5916,6 @@ fn draw_terminal_tab_strip(
 struct TerminalChrome {
     pal: Palette,
     lang: Lang,
-    /// Whether the layout resize mode is on, which colours the focused border differently.
-    resizing: bool,
     focused: bool,
     /// Whether to offer the window ■ in the corner. False for the last terminal window, which
     /// cannot be closed; true for the drawer, where it hides the column and leaves every pty
@@ -5912,7 +5945,6 @@ fn draw_terminals(f: &mut Frame, app: &mut App, term_areas: &[Rect]) {
     let focus_terminal = app.focus == Focus::Terminal;
     let pal = app.palette();
     let lang = app.settings.lang;
-    let resizing = app.layout_resize_active();
     let closable = app.terminals.len() > 1;
     for (i, area) in term_areas.iter().enumerate() {
         let id = crate::app::ScrollbarId::Terminal(i);
@@ -5922,7 +5954,6 @@ fn draw_terminals(f: &mut Frame, app: &mut App, term_areas: &[Rect]) {
         let chrome = TerminalChrome {
             pal,
             lang,
-            resizing,
             focused: focus_terminal && i == active,
             closable,
             engaged,
@@ -5940,8 +5971,7 @@ fn draw_single_terminal(
     area: Rect,
     chrome: TerminalChrome,
 ) {
-    let TerminalChrome { pal, lang, resizing, focused, closable, engaged, number, lone_chip } =
-        chrome;
+    let TerminalChrome { pal, lang, focused, closable, engaged, number, lone_chip } = chrome;
     let labels = terminal_tab_labels(window, number, lang);
     let active_tab = window.active;
     let tab_count = labels.len();
@@ -5951,7 +5981,7 @@ fn draw_single_terminal(
     let mut block = Block::default()
         .borders(Borders::ALL)
         .border_type(BorderType::Plain)
-        .border_style(focused_border_style(pal, focused, resizing));
+        .border_style(pane_border_style(pal));
     // The close box goes on before any other title, because left titles are laid out in the order
     // they were added: first in means the cell just inside the top-left corner, which is the cell
     // `terminal_close_cell` hands to the mouse. Offered only when there's another terminal to fall
@@ -6319,7 +6349,6 @@ pub fn draw_drawer(f: &mut Frame, app: &mut App, area: Rect) {
             TerminalChrome {
                 pal,
                 lang,
-                resizing,
                 focused,
                 // The ■ in the corner, in the cell every other pane keeps it in. It reads as the
                 // terminal panel's close button and does something quieter: it takes the column
